@@ -1,0 +1,67 @@
+{
+  "meta": {
+    "controller": "expert",
+    "ckpt": null,
+    "seed_base": 100000,
+    "trials_per_skill": 50,
+    "wall_time_s": 19.7
+  },
+  "summary": {
+    "pick_place": {
+      "successes": 50,
+      "trials": 50,
+      "success_rate": 1.0,
+      "wilson95": [
+        0.929,
+        1.0
+      ],
+      "failures": {},
+      "mean_steps": 65.9
+    },
+    "stack": {
+      "successes": 50,
+      "trials": 50,
+      "success_rate": 1.0,
+      "wilson95": [
+        0.929,
+        1.0
+      ],
+      "failures": {},
+      "mean_steps": 64.76
+    },
+    "push": {
+      "successes": 45,
+      "trials": 50,
+      "success_rate": 0.9,
+      "wilson95": [
+        0.786,
+        0.957
+      ],
+      "failures": {
+        "push_off_target": 4,
+        "no_contact": 1
+      },
+      "mean_steps": 81.84
+    },
+    "open_drawer": {
+      "successes": 50,
+      "trials": 50,
+      "success_rate": 1.0,
+      "wilson95": [
+        0.929,
+        1.0
+      ],
+      "failures": {},
+      "mean_steps": 62.44
+    },
+    "all": {
+      "successes": 195,
+      "trials": 200,
+      "success_rate": 0.975,
+      "wilson95": [
+        0.943,
+        0.989
+      ]
+    }
+  }
+}
