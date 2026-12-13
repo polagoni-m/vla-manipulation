@@ -13,7 +13,11 @@ from pathlib import Path
 
 from vlam.planner.llm import DEFAULT_MODEL, HFBackend, LLMPlanner
 from vlam.planner.rule_based import rule_plan
-from vlam.planner.schema import parse_plan, to_json
+from vlam.planner.schema import executed_plan, parse_plan, to_json
+
+
+LABELS = {"rule": "keyword baseline", "free": "LLM free decoding", "constrained_scene": "LLM constrained (scene objects)",
+          "constrained_vocab": "LLM constrained (colour vocab) + scene check"}
 
 
 def score(items, preds):
@@ -31,7 +35,8 @@ def score(items, preds):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--bench", default="benchmarks/planner_instructions.jsonl")
-    ap.add_argument("--modes", default="rule,free,constrained")
+    ap.add_argument("--modes", default="rule,free,constrained_scene,constrained_vocab")
+    ap.add_argument("--prompt", default="v2")
     ap.add_argument("--model", default=DEFAULT_MODEL)
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--cache-dir", default=os.path.expanduser("~/models/hf"))
@@ -43,7 +48,7 @@ def main():
     modes = a.modes.split(",")
     planner = None
     if any(m != "rule" for m in modes):
-        planner = LLMPlanner(HFBackend(a.model, device=a.device, cache_dir=a.cache_dir))
+        planner = LLMPlanner(HFBackend(a.model, device=a.device, cache_dir=a.cache_dir), prompt=a.prompt)
     metrics, rows = {}, []
     for mode in modes:
         preds = []
@@ -57,14 +62,15 @@ def main():
             p = {"id": it["id"], "mode": mode, "category": it["category"], "instruction": it["instruction"],
                  "colors": it["colors"], "output": text, "pred": res.plan, "gt": it["plan"],
                  "parse_ok": res.parse_ok, "scene_ok": res.scene_ok,
-                 "exact": res.scene_ok and res.plan == it["plan"], "error": res.error, "latency_s": round(lat, 3)}
+                 "executed": executed_plan(res), "exact": executed_plan(res) == it["plan"], "error": res.error, "latency_s": round(lat, 3)}
             preds.append(p)
             rows.append(p)
             print(mode, it["id"], "OK " if p["exact"] else "BAD", it["instruction"], "->", text, flush=True)
         metrics[mode] = score(items, preds)
         lats = [p["latency_s"] for p in preds]
         metrics[mode]["all"]["mean_latency_s"] = sum(lats) / len(lats)
-    meta = {"model": a.model if planner else None, "n_items": len(items), "decoding": "greedy",
+    meta = {"model": a.model if planner else None, "prompt": a.prompt,
+            "exact_match_definition": "executed plan (the plan if parse- and scene-valid, else the empty plan) equals the ground truth", "n_items": len(items), "decoding": "greedy",
             "few_shot_examples": 4, "fine_tuned": False}
     json.dump({"meta": meta, "metrics": metrics}, open(out / "planner_metrics.json", "w"), indent=2)
     with open(out / "planner_predictions.jsonl", "w") as f:
@@ -74,7 +80,7 @@ def main():
     lines = ["| planner | " + " | ".join(f"{c} (n={metrics[modes[0]][c]['n']})" for c in cats) + " | parse-valid (all) |",
              "|---" * (len(cats) + 2) + "|"]
     for m in modes:
-        lines.append(f"| {m} | " + " | ".join(f"{metrics[m][c]['exact_match']:.2f}" for c in cats)
+        lines.append(f"| {LABELS.get(m, m)} | " + " | ".join(f"{metrics[m][c]['exact_match']:.2f}" for c in cats)
                      + f" | {metrics[m]['all']['parse_valid']:.2f} |")
     (out / "planner_table.md").write_text("Exact-match rate of the full skill sequence\n\n" + "\n".join(lines) + "\n")
     print("\n".join(lines))

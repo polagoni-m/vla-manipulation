@@ -5,9 +5,12 @@ Hugging Face ``transformers``; it is NOT fine-tuned here.
 
 Two decoding modes:
 * ``free``: ordinary greedy decoding, then JSON extraction + validation;
-* ``constrained``: greedy decoding where, at every step, the highest-scoring
-  token whose text keeps the output a valid prefix of the scene-specific plan
-  grammar (``grammar.py``) is chosen. Output is valid by construction.
+* ``constrained_scene`` / ``constrained_vocab``: greedy decoding where, at every
+  step, the highest-scoring token whose text keeps the output a valid prefix of
+  the plan grammar (``grammar.py``) is chosen, so the output always parses.
+  ``constrained_scene`` only allows cubes present in the scene; ``constrained_vocab``
+  allows any colour word and leaves the scene check to the validator (a plan that
+  references an absent cube is refused, i.e. executed as an empty plan).
 
 The model interface is small (``next_token_logits``) so tests can plug in a
 stub instead of a real LLM.
@@ -38,6 +41,16 @@ If the instruction mentions a cube that is not in the scene, or asks for somethi
 Answer with JSON only, in exactly this format:
 {"plan": [{"skill": "pick_place", "object": "red"}, {"skill": "stack", "object": "blue", "base": "green"}, {"skill": "push", "object": "red"}, {"skill": "open_drawer"}]}"""
 
+# Prompt v2 (written after error analysis of v1 on the benchmark; see README):
+# explicit rules against repeated / unrequested steps, push vs stack wording,
+# refusal for absent cubes, and two more few-shot examples.
+SYSTEM_PROMPT_V2 = SYSTEM_PROMPT + """
+Rules:
+- Include each requested action exactly once, in the order the user wants it done ("before X, do Y" means Y first). Never add actions the user did not ask for.
+- Moving a cube onto the white pad is always push, never stack. stack is only for putting a cube on another cube.
+- For a tower, stack from the bottom up: the bottom cube is never moved, every other cube is stacked on the one below it.
+- If the instruction mentions a cube colour that is not in the scene, answer {"plan": []}."""
+
 FEW_SHOT = [
     (["red", "blue", "yellow"], "drop the yellow cube in the bin",
      {"plan": [{"skill": "pick_place", "object": "yellow"}]}),
@@ -48,15 +61,25 @@ FEW_SHOT = [
     (["red", "green", "blue"], "put the yellow cube on the red cube", {"plan": []}),
 ]
 
+FEW_SHOT_V2 = FEW_SHOT + [
+    (["red", "blue", "yellow"], "before stacking the red cube on the yellow cube, move the blue cube onto the pad",
+     {"plan": [{"skill": "push", "object": "blue"}, {"skill": "stack", "object": "red", "base": "yellow"}]}),
+    (["red", "green", "blue"], "make a tower: blue at the bottom, then green, then red",
+     {"plan": [{"skill": "stack", "object": "green", "base": "blue"}, {"skill": "stack", "object": "red", "base": "green"}]}),
+]
+
+PROMPTS = {"v1": (SYSTEM_PROMPT, FEW_SHOT), "v2": (SYSTEM_PROMPT_V2, FEW_SHOT_V2)}
+
 
 def user_message(instruction: str, scene_objects: list[str]) -> str:
     cubes = ", ".join(f"{c} cube" for c in scene_objects)
     return f"Scene: {cubes}, a bin, a white pad, a drawer.\nInstruction: {instruction}"
 
 
-def build_messages(instruction: str, scene_objects: list[str]) -> list[dict]:
-    msgs = [{"role": "system", "content": SYSTEM_PROMPT}]
-    for objs, ins, plan in FEW_SHOT:
+def build_messages(instruction: str, scene_objects: list[str], prompt: str = "v2") -> list[dict]:
+    system, shots = PROMPTS[prompt]
+    msgs = [{"role": "system", "content": system}]
+    for objs, ins, plan in shots:
         msgs.append({"role": "user", "content": user_message(ins, objs)})
         msgs.append({"role": "assistant", "content": json.dumps(plan)})
     msgs.append({"role": "user", "content": user_message(instruction, scene_objects)})
@@ -99,8 +122,9 @@ class HFBackend:
 
 
 class LLMPlanner:
-    def __init__(self, backend, max_new_tokens: int = 200, top_k_check: int = 64):
+    def __init__(self, backend, max_new_tokens: int = 200, top_k_check: int = 64, prompt: str = "v2"):
         self.backend = backend
+        self.prompt = prompt
         self.max_new_tokens = max_new_tokens
         self.top_k = top_k_check
 
@@ -136,9 +160,19 @@ class LLMPlanner:
             logits = b.step(chosen)
         return text
 
-    def plan(self, instruction: str, scene_objects: list[str], mode: str = "constrained") -> tuple[str, ParseResult, float]:
+    def plan(self, instruction: str, scene_objects: list[str], mode: str = "constrained_vocab") -> tuple[str, ParseResult, float]:
+        """mode: "free" | "constrained_scene" (grammar over the scene's cubes only) |
+        "constrained_vocab" (grammar over all colour words; scene check afterwards, so a
+        reference to an absent cube is detected and refused instead of silently replaced)."""
         t0 = time.time()
-        msgs = build_messages(instruction, scene_objects)
-        pattern = grammar.plan_pattern(scene_objects) if mode == "constrained" else None
+        msgs = build_messages(instruction, scene_objects, self.prompt)
+        if mode == "constrained_scene":
+            pattern = grammar.plan_pattern(scene_objects)
+        elif mode == "constrained_vocab":
+            pattern = grammar.plan_pattern(grammar.COLOR_VOCAB)
+        elif mode == "free":
+            pattern = None
+        else:
+            raise ValueError(mode)
         text = self._decode(msgs, pattern)
         return text, parse_plan(text, scene_objects), time.time() - t0

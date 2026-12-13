@@ -77,21 +77,21 @@ class StubBackend:
 def test_constrained_decoding_always_valid():
     for seed in range(5):
         planner = LLMPlanner(StubBackend(seed=seed), max_new_tokens=400, top_k_check=0)
-        text, res, _ = planner.plan("anything", SCENE, mode="constrained")
+        text, res, _ = planner.plan("anything", SCENE, mode="constrained_scene")
         assert res.parse_ok and res.scene_ok, text
 
 
 def test_constrained_decoding_follows_model_preference():
     want = '{"plan": [{"skill": "push", "object": "green"}]}'
     planner = LLMPlanner(StubBackend(preferred=want), max_new_tokens=200, top_k_check=0)
-    text, res, _ = planner.plan("push green", SCENE, mode="constrained")
+    text, res, _ = planner.plan("push green", SCENE, mode="constrained_scene")
     assert text == want and res.plan == [{"skill": "push", "object": "green"}]
 
 
 def test_constrained_decoding_blocks_absent_object():
     bad = '{"plan": [{"skill": "push", "object": "yellow"}]}'
     planner = LLMPlanner(StubBackend(preferred=bad), max_new_tokens=200, top_k_check=0)
-    _, res, _ = planner.plan("push yellow", SCENE, mode="constrained")
+    _, res, _ = planner.plan("push yellow", SCENE, mode="constrained_scene")
     assert res.scene_ok
     assert all(s.get("object") != "yellow" for s in res.plan)
 
@@ -107,7 +107,18 @@ def test_prompt_contains_scene_and_fewshot():
     msgs = build_messages("open the drawer", ["red", "green", "yellow"])
     assert msgs[0]["role"] == "system"
     assert "red cube, green cube, yellow cube" in msgs[-1]["content"]
-    assert len(msgs) == 1 + 2 * 4 + 1
+    assert len(msgs) == 1 + 2 * 6 + 1
+    assert len(build_messages("x", ["red"], prompt="v1")) == 1 + 2 * 4 + 1
+
+
+def test_vocab_constrained_decoding_refuses_absent_object():
+    from vlam.planner.schema import executed_plan
+
+    bad = '{"plan": [{"skill": "push", "object": "yellow"}]}'
+    planner = LLMPlanner(StubBackend(preferred=bad), max_new_tokens=200, top_k_check=0)
+    text, res, _ = planner.plan("push yellow", SCENE, mode="constrained_vocab")
+    assert text == bad and res.parse_ok and not res.scene_ok
+    assert executed_plan(res) == []
 
 
 @pytest.mark.parametrize("ins,plan", [

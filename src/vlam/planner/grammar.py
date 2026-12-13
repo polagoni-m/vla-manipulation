@@ -14,6 +14,8 @@ import regex
 
 WS = r"[ ]?"  # at most one space between JSON tokens
 MAX_STEPS = 8
+# Colour words the schema-level grammar accepts; the scene check happens afterwards.
+COLOR_VOCAB = ["red", "green", "blue", "yellow", "purple", "orange", "pink", "black", "white", "brown", "gray"]
 
 
 def _q(s: str) -> str:

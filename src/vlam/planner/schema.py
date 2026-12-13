@@ -103,5 +103,10 @@ def parse_plan(text: str, scene_objects: list[str]) -> ParseResult:
     return ParseResult(steps, True, True)
 
 
+def executed_plan(res: ParseResult) -> list[dict]:
+    """What the robot would actually run: the plan if it is fully valid, else nothing (refusal)."""
+    return res.plan if (res.parse_ok and res.scene_ok) else []
+
+
 def to_json(steps: list[dict]) -> str:
     return json.dumps({"plan": steps})
