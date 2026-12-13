@@ -78,7 +78,7 @@ def main():
 - **Format:** {stats['format']}, {stats['fps']} Hz. Layout: `meta/info.json`, `meta/stats.json`, `meta/tasks.parquet`,
   `meta/episodes/`, `data/chunk-*/file-*.parquet`, `videos/<camera>/chunk-*/file-*.mp4` (AV1, lossy).
   Extra per-episode metadata (skill, arguments, seed, noise, pre-conditioning): `meta/vlam_episodes.jsonl`.
-- **Source:** MuJoCo simulation, Franka Panda (mujoco_menagerie), privileged scripted expert. No real-robot data.
+- **Source:** MuJoCo simulation, Franka Panda (mujoco_menagerie), privileged scripted expert. Simulation only.
 - **Episodes / frames:** {stats['total_episodes']} / {stats['total_frames']}; per skill: {stats['episodes_per_skill']}.
 - **Episode length (steps) mean per skill:** {stats['episode_length_mean_per_skill']}.
 - **Observations:** `observation.state` (TCP xyz, finger opening, 7 joint angles), `observation.images.front`,

@@ -3,7 +3,7 @@
 - **Format:** LeRobot dataset v3.0 (written with lerobot.datasets.LeRobotDataset), 10 Hz. Layout: `meta/info.json`, `meta/stats.json`, `meta/tasks.parquet`,
   `meta/episodes/`, `data/chunk-*/file-*.parquet`, `videos/<camera>/chunk-*/file-*.mp4` (AV1, lossy).
   Extra per-episode metadata (skill, arguments, seed, noise, pre-conditioning): `meta/vlam_episodes.jsonl`.
-- **Source:** MuJoCo simulation, Franka Panda (mujoco_menagerie), privileged scripted expert. No real-robot data.
+- **Source:** MuJoCo simulation, Franka Panda (mujoco_menagerie), privileged scripted expert. Simulation only.
 - **Episodes / frames:** 767 / 56737; per skill: {'pick_place': 200, 'stack': 200, 'push': 167, 'open_drawer': 200}.
 - **Episode length (steps) mean per skill:** {'pick_place': 70.0, 'stack': 74.4, 'push': 86.6, 'open_drawer': 67.0}.
 - **Observations:** `observation.state` (TCP xyz, finger opening, 7 joint angles), `observation.images.front`,

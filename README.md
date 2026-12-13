@@ -9,9 +9,9 @@ stored in the LeRobot format, executes every skill from camera images on a simul
 
 ![demo](results/media/demo.gif)
 
-*Full system (LLM planner, then the learned ACT policy), long-horizon trial 5: "open the drawer, put the green cube in the bin, then stack the red cube on the yellow cube". The drawer and bin steps succeed. The planner replaced the stack step with `pick_place(red)` (its most common error), and the policy then failed to place the red cube, so the instruction counts as a failure. Overview camera, with the policy's two 96x96 camera inputs on the right; rendered from MuJoCo.*
+*Full system (LLM planner, then the learned ACT policy), long-horizon trial 5: "open the drawer, put the green cube in the bin, then stack the red cube on the yellow cube". The drawer and bin steps succeed. The planner replaced the stack step with `pick_place(red)` (its most common error). The policy then dropped the red cube on top of the green cube already in the bin, with its centre above the rim height, so that step is scored as failed; the stack goal was never attempted, so the instruction counts as a failure. The demos contain no placement into an occupied bin. Overview camera, with the policy's two 96x96 camera inputs on the right; rendered from MuJoCo.*
 
-**Everything here is simulation (MuJoCo).** Nothing was run on a real robot.
+**Everything here is simulation (MuJoCo).** No physical robot was used at any stage.
 
 ## What is trained here and what is pretrained
 
@@ -78,7 +78,7 @@ The scripted expert reads privileged simulator state and is the upper reference.
 | pick_place | 50/50 (0.93–1.00) | 32/50 (0.50–0.76) | grasp missed 15, dropped 3 |
 | stack | 50/50 (0.93–1.00) | 3/50 (0.02–0.16) | grasp missed 42, dropped/misplaced 4, wrong cube 1 |
 | push | 45/50 (0.79–0.96) | 14/50 (0.17–0.42) | pushed off target 26, no contact 10 |
-| open_drawer | 50/50 (0.93–1.00) | 48/50 (0.86–0.99) | opened only partly 2 |
+| open_drawer | 50/50 (0.93–1.00) | 48/50 (0.87–0.99) | opened only partly 2 |
 | **all** | **195/200 (0.94–0.99)** | **97/200 (0.42–0.55)** | |
 
 ![per-skill success](results/plots/success_per_skill.png)
@@ -195,15 +195,16 @@ results/            metrics, logs, plots, GIFs
 
 ## Limitations
 
-- **Simulation only.** Nothing ran on hardware. There is no domain randomisation of lighting, textures or camera pose, and no real images.
+- **Simulation only.** No physical robot was used for data, training or evaluation. There is no domain randomisation of lighting, textures or camera pose, and no real images.
 - **The learned policy is far below the expert.** 97/200 against 195/200. Stacking is the weakest skill (3/50): it needs centimetre accuracy twice, and 42 of its 47 failures are missed grasps. Pushing is 14/50. A 96x96 image, 767 demos and 30k training steps are small for this precision.
 - **Long-horizon success compounds.** Per-skill success multiplies across 2–3 skills, so the planner + learned policy chain is weak end to end (see the long-horizon table). There is no re-planning or retry; one failed skill fails the instruction. The demos contain no placement into an already-occupied bin (see Design decisions), and that case occurs in long-horizon instructions with two pick_place steps.
 - **The final model was chosen on the evaluation seeds.** v1, v2 and v3 were all scored on the same 200 evaluation episodes, and v3 was picked because it scored best. There is no separate validation-rollout split, so the v3 number is slightly optimistic. The differences between variants (72 vs 58 vs 97 of 200) are larger than the Wilson intervals, but they come from a single training seed each; seed-to-seed variance was not measured.
-- **Planner benchmark caveats.** The 70 instructions, their labels and the keyword baseline were all written by the same person, so the baseline is tuned to that phrasing and its score is optimistic. Prompt v2 was written after reading prompt v1's errors on the same 70 instructions, so v2's scores are optimistic too (there is no held-out split). The LLM is a 1.5B model used few-shot. Its weakest category is implicit instructions such as tower building or "all except" (0.43).
+- **Planner benchmark caveats.** The 70 instructions, their labels and the keyword baseline were all written by the same person, so the baseline is tuned to that phrasing and its score is optimistic. Prompt v2 was written after reading prompt v1's errors on the same 70 instructions, so v2's scores are optimistic too (there is no held-out split). Two of v2's added few-shot examples (a "before ..." ordering instruction and a tower instruction) have the same shape as benchmark categories v1 got wrong, though different wording and colours. The LLM is a 1.5B model used few-shot. Its weakest category is implicit instructions such as tower building or "all except" (0.43).
 - **Language generalisation is barely tested for the policy.** Skill evaluation uses the canonical phrasing, one of the three training paraphrases. The planner maps free text to canonical skills, so the policy never sees new wording.
+- **Only ACT was trained.** Diffusion Policy (or any other action head) was not implemented or compared; it is listed under Next steps.
 - **Scripted demonstrations.** They are smoother and more consistent than human teleoperation, so results do not transfer directly to human-demo datasets.
 - **Small skill library.** Four skills with a fixed top-down gripper. The drawer is a simplified open-top tray with a handle post.
-- **Success detectors read privileged simulator state.** They are for evaluation only and would not exist on a real robot.
+- **Success detectors read privileged simulator state.** They are for evaluation only; a physical setup would need perception-based success checks instead.
 
 ## Next steps
 

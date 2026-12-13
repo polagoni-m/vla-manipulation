@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import csv
 import json
+import math
 from pathlib import Path
 
 import matplotlib
@@ -55,7 +56,8 @@ def success_bars(name="success_per_skill.png"):
         S = res["summary"]
         xs = [j + (i - (len(runs) - 1) / 2) * w for j in range(len(SKILLS))]
         ys = [S[s]["success_rate"] for s in SKILLS]
-        err = [[y - S[s]["wilson95"][0] for s, y in zip(SKILLS, ys)], [S[s]["wilson95"][1] - y for s, y in zip(SKILLS, ys)]]
+        ci = [wilson(S[s]["successes"], S[s]["trials"]) for s in SKILLS]
+        err = [[y - lo for (lo, _), y in zip(ci, ys)], [hi - y for (_, hi), y in zip(ci, ys)]]
         ax.bar(xs, ys, w, yerr=err, capsize=2, label=lab, color=col)
         for x, s, y in zip(xs, SKILLS, ys):
             ax.text(x, y + 0.02, f"{S[s]['successes']}", ha="center", fontsize=7)
@@ -115,9 +117,19 @@ def long_horizon_bars(lh):
     fig.tight_layout(); fig.savefig(P / "long_horizon.png", dpi=120); plt.close(fig)
 
 
+def wilson(k, n, z=1.96):
+    """95% Wilson interval, recomputed from the integer counts (summary.json stores it pre-rounded)."""
+    p = k / n
+    d = 1 + z * z / n
+    c = (p + z * z / (2 * n)) / d
+    h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+    return c - h, c + h
+
+
 def fmt(S, k):
     x = S[k]
-    return f"{x['success_rate']:.2f} ({x['successes']}/{x['trials']}, CI {x['wilson95'][0]:.2f}-{x['wilson95'][1]:.2f})"
+    lo, hi = wilson(x["successes"], x["trials"])
+    return f"{x['success_rate']:.2f} ({x['successes']}/{x['trials']}, CI {lo:.2f}-{hi:.2f})"
 
 
 def results_md():
