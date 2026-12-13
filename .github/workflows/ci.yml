@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    env:
+      MUJOCO_GL: osmesa
+      PYOPENGL_PLATFORM: osmesa
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: System packages (headless OpenGL)
+        run: sudo apt-get update && sudo apt-get install -y libosmesa6 libgl1 libegl1
+      - name: Fetch Franka Panda model (mujoco_menagerie, pinned)
+        run: bash scripts/fetch_assets.sh
+      - name: Install (CPU-only torch; no model downloads)
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          pip install -e ".[dev,data]"
+      - name: Tests (LLM stubbed, tiny fixtures)
+        run: pytest -q
