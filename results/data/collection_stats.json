@@ -1,0 +1,43 @@
+{
+  "dataset_root": "/home/mayank/data/vla/demos_v1",
+  "episodes_kept": {
+    "pick_place": 200,
+    "stack": 200,
+    "push": 167,
+    "open_drawer": 200
+  },
+  "episodes_attempted": {
+    "pick_place": 231,
+    "stack": 231,
+    "push": 330,
+    "open_drawer": 202
+  },
+  "expert_success_rate_during_collection": {
+    "pick_place": 0.8658008658008658,
+    "stack": 0.8658008658008658,
+    "push": 0.5060606060606061,
+    "open_drawer": 0.9900990099009901
+  },
+  "note": "attempts include DART-noised and pre-conditioned episodes; failed attempts are discarded",
+  "config": {
+    "out": "~/data/vla/demos_v1",
+    "episodes_per_skill": 200,
+    "skills": [
+      "pick_place",
+      "stack",
+      "push",
+      "open_drawer"
+    ],
+    "seed_base": 0,
+    "image_size": 96,
+    "cameras": [
+      "front",
+      "wrist"
+    ],
+    "noise_std": 0.008,
+    "noise_fraction": 0.7,
+    "prior_prob": 0.35,
+    "workers": 4
+  },
+  "wall_time_s": 1517.5646758079529
+}

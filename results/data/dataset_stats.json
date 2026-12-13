@@ -1,0 +1,111 @@
+{
+  "format": "LeRobot dataset v3.0 (written with lerobot.datasets.LeRobotDataset)",
+  "fps": 10,
+  "total_episodes": 767,
+  "total_frames": 56737,
+  "episodes_per_skill": {
+    "pick_place": 200,
+    "stack": 200,
+    "push": 167,
+    "open_drawer": 200
+  },
+  "episode_length_mean_per_skill": {
+    "pick_place": 70.0,
+    "stack": 74.4,
+    "push": 86.6,
+    "open_drawer": 67.0
+  },
+  "episode_length_minmax_per_skill": {
+    "pick_place": [
+      57,
+      92
+    ],
+    "stack": [
+      59,
+      102
+    ],
+    "push": [
+      50,
+      117
+    ],
+    "open_drawer": [
+      57,
+      96
+    ]
+  },
+  "noised_episodes": 490,
+  "preconditioned_episodes": 235,
+  "instruction_templates_used": {
+    "0": 256,
+    "1": 255,
+    "2": 256
+  },
+  "unique_instructions": 63,
+  "features": {
+    "observation.state": {
+      "dtype": "float32",
+      "shape": [
+        11
+      ]
+    },
+    "action": {
+      "dtype": "float32",
+      "shape": [
+        4
+      ]
+    },
+    "observation.images.front": {
+      "dtype": "video",
+      "shape": [
+        96,
+        96,
+        3
+      ]
+    },
+    "observation.images.wrist": {
+      "dtype": "video",
+      "shape": [
+        96,
+        96,
+        3
+      ]
+    },
+    "timestamp": {
+      "dtype": "float32",
+      "shape": [
+        1
+      ]
+    },
+    "frame_index": {
+      "dtype": "int64",
+      "shape": [
+        1
+      ]
+    },
+    "episode_index": {
+      "dtype": "int64",
+      "shape": [
+        1
+      ]
+    },
+    "index": {
+      "dtype": "int64",
+      "shape": [
+        1
+      ]
+    },
+    "task_index": {
+      "dtype": "int64",
+      "shape": [
+        1
+      ]
+    }
+  },
+  "disk_size_mb": 77.7,
+  "frames_failed_to_decode": {
+    "observation.images.front": [],
+    "observation.images.wrist": [
+      14199
+    ]
+  }
+}
