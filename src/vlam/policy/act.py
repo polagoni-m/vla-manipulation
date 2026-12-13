@@ -9,7 +9,8 @@ re-implementation with these changes:
   ``text_encoder.py``) is projected into the transformer and additionally
   FiLM-modulates the visual feature maps, so one policy covers all skills and
   can tell "red cube" from "blue cube";
-* ResNet-18 truncated after layer3 (stride 16) so 96x96 images give 6x6 tokens;
+* ResNet-18 truncated after layer3 (stride 16, 6x6 tokens at 96x96) or, in the final
+  model, after layer2 (stride 8, 12x12 tokens), since grasping needs finer localisation;
 * one backbone shared across cameras plus a learned camera embedding.
 
 Training objective: L1 on normalised action chunks + beta * KL (CVAE over chunks).
@@ -44,6 +45,7 @@ class ACTConfig:
     dropout: float = 0.1
     kl_weight: float = 10.0
     pretrained_backbone: bool = True
+    backbone_stride: int = 16  # 16: ResNet-18 to layer3 (6x6 tokens at 96 px); 8: to layer2 (12x12 tokens)
 
 
 def sinusoid_2d(h: int, w: int, dim: int, device=None) -> torch.Tensor:
@@ -68,7 +70,11 @@ def sinusoid_1d(n: int, dim: int, device=None) -> torch.Tensor:
 
 
 class Backbone(nn.Module):
-    """ResNet-18 up to layer3 (256 ch, stride 16), FiLM-conditioned on the text embedding."""
+    """Truncated ResNet-18, FiLM-conditioned on the text embedding.
+
+    stride 16: up to layer3 (256 ch), FiLM after layer2.
+    stride 8:  up to layer2 (128 ch), FiLM after layer1 -> 4x more image tokens (finer localisation).
+    """
 
     def __init__(self, cfg: ACTConfig):
         super().__init__()
@@ -76,12 +82,20 @@ class Backbone(nn.Module):
 
         weights = torchvision.models.ResNet18_Weights.IMAGENET1K_V1 if cfg.pretrained_backbone else None
         r = torchvision.models.resnet18(weights=weights)
-        self.stem = nn.Sequential(r.conv1, r.bn1, r.relu, r.maxpool, r.layer1, r.layer2)
-        self.layer3 = r.layer3
-        self.film = nn.Linear(cfg.text_dim, 2 * 128)  # FiLM after layer2 (128 ch)
+        if cfg.backbone_stride == 16:
+            self.stem = nn.Sequential(r.conv1, r.bn1, r.relu, r.maxpool, r.layer1, r.layer2)
+            self.layer3 = r.layer3
+            film_ch, out_ch = 128, 256
+        elif cfg.backbone_stride == 8:
+            self.stem = nn.Sequential(r.conv1, r.bn1, r.relu, r.maxpool, r.layer1)
+            self.layer3 = r.layer2  # name kept for checkpoint compatibility: "the block after FiLM"
+            film_ch, out_ch = 64, 128
+        else:
+            raise ValueError(cfg.backbone_stride)
+        self.film = nn.Linear(cfg.text_dim, 2 * film_ch)
         nn.init.zeros_(self.film.weight)
         nn.init.zeros_(self.film.bias)
-        self.proj = nn.Conv2d(256, cfg.d_model, 1)
+        self.proj = nn.Conv2d(out_ch, cfg.d_model, 1)
         self.register_buffer("mean", torch.tensor([0.485, 0.456, 0.406]).view(1, 3, 1, 1))
         self.register_buffer("std", torch.tensor([0.229, 0.224, 0.225]).view(1, 3, 1, 1))
 

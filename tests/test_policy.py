@@ -40,6 +40,16 @@ def test_forward_shapes_and_loss():
     assert np.isfinite(info["loss"])
 
 
+def test_stride8_backbone_token_count():
+    cfg = tiny_cfg()
+    cfg.backbone_stride = 8
+    m = ACTPolicy(cfg)
+    feats = m.backbone(torch.rand(2, 3, 48, 48), torch.randn(2, 384))
+    assert feats.shape == (2, 64, 6, 6)
+    pred, _ = m(torch.rand(2, 2, 3, 48, 48), torch.randn(2, 11), torch.randn(2, 384))
+    assert pred.shape == (2, 5, 4)
+
+
 def test_language_changes_prediction():
     torch.manual_seed(0)
     m = ACTPolicy(tiny_cfg()).eval()

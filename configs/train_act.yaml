@@ -1,7 +1,7 @@
 # ACT training (scripts/train_policy.py)
 dataset: ~/data/vla/demos_v1
-out_dir: ~/data/vla/ckpt/act_v1     # checkpoints (outside the repo)
-log_dir: results/train/act_v1       # small CSV/JSON logs (committed)
+out_dir: ~/data/vla/ckpt/act_v2     # checkpoints (outside the repo)
+log_dir: results/train/act_v2       # small CSV/JSON logs (committed)
 cameras: [front, wrist]
 max_episodes_per_skill: null        # set to e.g. 50 for the data-scaling ablation
 val_fraction: 0.05
@@ -29,3 +29,4 @@ model:
   dropout: 0.1
   kl_weight: 10.0
   pretrained_backbone: true
+  backbone_stride: 8                # act_v1 used 16 (configs/train_act_v1.yaml)
