@@ -1,0 +1,11 @@
+# Demonstration collection (scripts/collect_demos.py)
+out: ~/data/vla/demos_v1          # LeRobot dataset root (outside the repo)
+episodes_per_skill: 200           # successful demos kept per skill
+skills: [pick_place, stack, push, open_drawer]
+seed_base: 0                      # demo seeds: seed_base + k (eval uses 100000+)
+image_size: 96
+cameras: [front, wrist]
+noise_std: 0.008                  # DART-style xyz noise on executed actions (m)
+noise_fraction: 0.7               # fraction of episodes with noise injected
+prior_prob: 0.35                  # fraction of episodes starting after a random prior skill
+workers: 4
