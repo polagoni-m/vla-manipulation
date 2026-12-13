@@ -1,0 +1,53 @@
+{
+  "steps": 30000,
+  "params": 13617540,
+  "train_episodes": 190,
+  "val_episodes": 10,
+  "train_frames": 13892,
+  "best_val_l1": 0.22973248548805714,
+  "undecodable_frames_filled": {
+    "/home/mayank/data/vla/demos_v1/videos/observation.images.front/chunk-000/file-000.mp4": [],
+    "/home/mayank/data/vla/demos_v1/videos/observation.images.wrist/chunk-000/file-000.mp4": [
+      14199
+    ]
+  },
+  "wall_time_s": 5535.2,
+  "device": "NVIDIA GeForce RTX 4050 Laptop GPU",
+  "peak_vram_gb": 0.95,
+  "config": {
+    "dataset": "~/data/vla/demos_v1",
+    "out_dir": "/home/mayank/data/vla/ckpt/act_n50",
+    "log_dir": "results/train/act_n50",
+    "cameras": [
+      "front",
+      "wrist"
+    ],
+    "max_episodes_per_skill": 50,
+    "val_fraction": 0.05,
+    "seed": 0,
+    "steps": 30000,
+    "batch_size": 64,
+    "lr": 0.0001,
+    "backbone_lr": 1e-05,
+    "weight_decay": 0.0001,
+    "warmup_steps": 500,
+    "grad_clip": 10.0,
+    "augment_shift": 4,
+    "amp": true,
+    "eval_every": 1000,
+    "text_encoder": "minilm",
+    "model": {
+      "chunk_size": 20,
+      "d_model": 256,
+      "n_heads": 8,
+      "ff_dim": 1024,
+      "enc_layers": 4,
+      "dec_layers": 4,
+      "vae_enc_layers": 4,
+      "latent_dim": 32,
+      "dropout": 0.1,
+      "kl_weight": 10.0,
+      "pretrained_backbone": true
+    }
+  }
+}
