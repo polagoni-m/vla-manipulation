@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vlam"
+version = "0.1.0"
+description = "Language-conditioned visuomotor policy (ACT) + local LLM task planner for tabletop manipulation in MuJoCo"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = [
+  "mujoco>=3.3",
+  "numpy",
+  "pyyaml",
+  "imageio",
+  "imageio-ffmpeg",
+  "matplotlib",
+  "torch",
+  "torchvision",
+  "regex",
+]
+
+[project.optional-dependencies]
+data = ["lerobot[dataset]==0.7.1"]
+llm = ["transformers>=4.45", "accelerate"]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
