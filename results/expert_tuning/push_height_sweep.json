@@ -1,0 +1,41 @@
+{
+  "seeds": "1000-1029",
+  "note": "push expert success vs TCP height while pushing; 0.045 chosen",
+  "results": [
+    {
+      "push_z": 0.022,
+      "successes": 17,
+      "trials": 30
+    },
+    {
+      "push_z": 0.03,
+      "successes": 21,
+      "trials": 30
+    },
+    {
+      "push_z": 0.036,
+      "successes": 24,
+      "trials": 30
+    },
+    {
+      "push_z": 0.042,
+      "successes": 26,
+      "trials": 30
+    },
+    {
+      "push_z": 0.045,
+      "successes": 27,
+      "trials": 30
+    },
+    {
+      "push_z": 0.048,
+      "successes": 27,
+      "trials": 30
+    },
+    {
+      "push_z": 0.054,
+      "successes": 4,
+      "trials": 30
+    }
+  ]
+}
