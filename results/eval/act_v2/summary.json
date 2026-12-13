@@ -1,0 +1,76 @@
+{
+  "meta": {
+    "controller": "policy",
+    "ckpt": "/home/mayank/data/vla/ckpt/act_v2/last.pt",
+    "seed_base": 100000,
+    "trials_per_skill": 50,
+    "wall_time_s": 375.1
+  },
+  "summary": {
+    "pick_place": {
+      "successes": 6,
+      "trials": 50,
+      "success_rate": 0.12,
+      "wilson95": [
+        0.056,
+        0.238
+      ],
+      "failures": {
+        "grasp_missed": 32,
+        "dropped_or_misplaced": 3,
+        "wrong_object": 9
+      },
+      "mean_steps": 110.0
+    },
+    "stack": {
+      "successes": 0,
+      "trials": 50,
+      "success_rate": 0.0,
+      "wilson95": [
+        0.0,
+        0.071
+      ],
+      "failures": {
+        "grasp_missed": 43,
+        "wrong_object": 5,
+        "dropped_or_misplaced": 2
+      },
+      "mean_steps": 110.0
+    },
+    "push": {
+      "successes": 2,
+      "trials": 50,
+      "success_rate": 0.04,
+      "wilson95": [
+        0.011,
+        0.135
+      ],
+      "failures": {
+        "push_off_target": 12,
+        "no_contact": 26,
+        "wrong_object": 10
+      },
+      "mean_steps": 120.0
+    },
+    "open_drawer": {
+      "successes": 50,
+      "trials": 50,
+      "success_rate": 1.0,
+      "wilson95": [
+        0.929,
+        1.0
+      ],
+      "failures": {},
+      "mean_steps": 100.0
+    },
+    "all": {
+      "successes": 58,
+      "trials": 200,
+      "success_rate": 0.29,
+      "wilson95": [
+        0.232,
+        0.356
+      ]
+    }
+  }
+}
