@@ -1,0 +1,33 @@
+# Second model: v1 without random-shift augmentation (ablation). 20k steps.
+# ACT training (scripts/train_policy.py)
+dataset: ~/data/vla/demos_v1
+out_dir: ~/data/vla/ckpt/act_v2     # checkpoints (outside the repo)
+log_dir: results/train/act_v2       # small CSV/JSON logs (committed)
+cameras: [front, wrist]
+max_episodes_per_skill: null        # set to e.g. 50 for the data-scaling ablation
+val_fraction: 0.05
+seed: 0
+steps: 20000                      # act_v1 used 30000; val L1 had flattened by ~20k (results/train/act_v1)
+batch_size: 64
+lr: 1.0e-4
+backbone_lr: 1.0e-5
+weight_decay: 1.0e-4
+warmup_steps: 500
+grad_clip: 10.0
+augment_shift: 0                  # act_v1 used 4 px random shift: it breaks the fixed-camera pixel-to-table geometry
+amp: true
+eval_every: 1000
+text_encoder: minilm
+model:
+  chunk_size: 20
+  d_model: 256
+  n_heads: 8
+  ff_dim: 1024
+  enc_layers: 4
+  dec_layers: 4
+  vae_enc_layers: 4
+  latent_dim: 32
+  dropout: 0.1
+  kl_weight: 10.0
+  pretrained_backbone: true
+  backbone_stride: 16

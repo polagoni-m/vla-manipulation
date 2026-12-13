@@ -1,7 +1,8 @@
+# Final model (act_v3). Variants: configs/train_act_v1.yaml, configs/train_act_v2.yaml
 # ACT training (scripts/train_policy.py)
 dataset: ~/data/vla/demos_v1
-out_dir: ~/data/vla/ckpt/act_v2     # checkpoints (outside the repo)
-log_dir: results/train/act_v2       # small CSV/JSON logs (committed)
+out_dir: ~/data/vla/ckpt/act_v3     # checkpoints (outside the repo)
+log_dir: results/train/act_v3       # small CSV/JSON logs (committed)
 cameras: [front, wrist]
 max_episodes_per_skill: null        # set to e.g. 50 for the data-scaling ablation
 val_fraction: 0.05
@@ -13,7 +14,7 @@ backbone_lr: 1.0e-5
 weight_decay: 1.0e-4
 warmup_steps: 500
 grad_clip: 10.0
-augment_shift: 4
+augment_shift: 4                  # DrQ-style random shift; removing it (act_v2) lowered success
 amp: true
 eval_every: 1000
 text_encoder: minilm
@@ -29,4 +30,4 @@ model:
   dropout: 0.1
   kl_weight: 10.0
   pretrained_backbone: true
-  backbone_stride: 8                # act_v1 used 16 (configs/train_act_v1.yaml)
+  backbone_stride: 8                # act_v1/act_v2 used 16 (6x6 tokens); 8 gives 12x12 tokens

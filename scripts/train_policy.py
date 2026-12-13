@@ -117,8 +117,19 @@ def main():
     n_run = 0
     best = float("inf")
     t0 = time.time()
+    from concurrent.futures import ThreadPoolExecutor
+
+    pool = ThreadPoolExecutor(max_workers=1)  # prepare the next batch on the CPU while the GPU trains
+
+    def _next():
+        b = train_ds.sample(cfg["batch_size"], rng)
+        return {k: v.pin_memory() for k, v in b.items()} if dev.type == "cuda" else b
+
+    fut = pool.submit(_next)
     for step in range(1, cfg["steps"] + 1):
-        batch = to_device(train_ds.sample(cfg["batch_size"], rng), dev, augment_shift=cfg["augment_shift"])
+        cpu_batch = fut.result()
+        fut = pool.submit(_next)
+        batch = to_device(cpu_batch, dev, augment_shift=cfg["augment_shift"])
         with torch.autocast("cuda", dtype=torch.bfloat16, enabled=use_amp):
             loss, info = model.compute_loss(batch)
         opt.zero_grad(set_to_none=True)
