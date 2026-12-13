@@ -106,7 +106,7 @@ Exact match means the executed skill sequence (the plan if it parses and fits th
 | prompt v2, constrained to scene objects | 0.70 | 0.94 | 0.88 | 0.88 | 0.71 | 0.43 | 0.12 | 1.00 |
 | **prompt v2, constrained to colour vocabulary + scene check** (default) | **0.80** | 0.94 | 0.88 | 0.88 | 0.71 | 0.43 | 1.00 | 1.00 |
 
-Mean planner latency on the RTX 4050 with prompt v2: 1.11 s (default constrained mode), 2.38 s (free decoding). The LLM does not beat the keyword baseline overall on this benchmark (0.80 vs 0.80); it is better on ordering words ("before", "after", "first") and slightly worse on implicit requests. See Limitations for why the baseline number is optimistic.
+Mean planner latency on the RTX 4050 with prompt v2: 1.11 s (default constrained mode), 2.38 s (free decoding). These are single measurements on a shared machine: a later re-run gave identical plans for all 210 predictions but latencies of 1.35 s and 1.68 s, so treat the timings as rough. The LLM does not beat the keyword baseline overall on this benchmark (0.80 vs 0.80); it is better on ordering words ("before", "after", "first") and slightly worse on implicit requests. See Limitations for why the baseline number is optimistic.
 
 ### Long-horizon instructions end to end (50 trials, 2–3 skills each)
 
