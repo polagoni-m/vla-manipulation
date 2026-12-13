@@ -60,7 +60,8 @@ def main():
 
     t0 = time.time()
     arr = load_dataset_arrays(os.path.expanduser(cfg["dataset"]), cameras=cams)
-    print(f"loaded {len(arr['state'])} frames in {time.time() - t0:.0f}s", flush=True)
+    print(f"loaded {len(arr['state'])} frames in {time.time() - t0:.0f}s; undecodable frames: "
+          f"{ {k: len(v) for k, v in arr['decode_report'].items()} }", flush=True)
 
     eps = select_episodes(arr["episodes"], cfg.get("max_episodes_per_skill"), rng)
     perm = rng.permutation(eps)
@@ -144,7 +145,8 @@ def main():
                 best = val_l1
                 torch.save(ckpt, out_dir / "best.pt")
     summary = {"steps": cfg["steps"], "params": n_params, "train_episodes": len(train_eps), "val_episodes": len(val_eps),
-               "train_frames": len(train_ds), "best_val_l1": best, "wall_time_s": round(time.time() - t0, 1),
+               "train_frames": len(train_ds), "best_val_l1": best,
+               "undecodable_frames_filled": {k: v for k, v in arr["decode_report"].items()}, "wall_time_s": round(time.time() - t0, 1),
                "device": torch.cuda.get_device_name(0) if dev.type == "cuda" else "cpu",
                "peak_vram_gb": round(torch.cuda.max_memory_allocated() / 1e9, 2) if dev.type == "cuda" else 0,
                "config": cfg}

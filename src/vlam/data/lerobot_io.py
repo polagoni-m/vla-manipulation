@@ -81,12 +81,41 @@ class DemoWriter:
         self.ds.finalize()
 
 
-def _decode_video(path: Path) -> np.ndarray:
+DECODE_REPORT: dict[str, list[int]] = {}
+
+
+def _decode_video(path: Path, fps: int = FPS) -> np.ndarray:
+    """Decode a whole video into (T, H, W, 3), placing frames by timestamp.
+
+    Robust to an undecodable packet: frames are indexed by their pts (not by
+    decode order), and any missing frame is filled with the previous frame.
+    Missing indices are recorded in ``DECODE_REPORT[str(path)]``.
+    """
     import av
 
+    frames: dict[int, np.ndarray] = {}
     with av.open(str(path)) as c:
-        frames = [f.to_ndarray(format="rgb24") for f in c.decode(video=0)]
-    return np.stack(frames)
+        st = c.streams.video[0]
+        tb = float(st.time_base)
+        for pkt in c.demux(st):
+            try:
+                for f in pkt.decode():
+                    frames[int(round(f.pts * tb * fps))] = f.to_ndarray(format="rgb24")
+            except av.error.InvalidDataError:
+                continue
+    n = max(frames) + 1
+    first = frames[min(frames)]
+    out = np.empty((n, *first.shape), dtype=np.uint8)
+    missing = []
+    prev = first
+    for i in range(n):
+        if i in frames:
+            prev = frames[i]
+        else:
+            missing.append(i)
+        out[i] = prev
+    DECODE_REPORT[str(path)] = missing
+    return out
 
 
 def load_dataset_arrays(root: str | Path, cameras=("front", "wrist")) -> dict:
@@ -126,7 +155,7 @@ def load_dataset_arrays(root: str | Path, cameras=("front", "wrist")) -> dict:
             )
             if rel not in cache:
                 cache.clear()
-                cache[rel] = _decode_video(root / rel)
+                cache[rel] = _decode_video(root / rel, ds.fps)
             vid = cache[rel]
             start = int(round(float(row[f"videos/{key}/from_timestamp"]) * ds.fps))
             sel = np.where(ep_idx == int(row["episode_index"]))[0]
@@ -139,4 +168,5 @@ def load_dataset_arrays(root: str | Path, cameras=("front", "wrist")) -> dict:
     meta_path = root / "meta" / "vlam_episodes.jsonl"
     episodes = [json.loads(line) for line in open(meta_path)] if meta_path.exists() else []
     return {"state": state, "action": action, "episode_index": ep_idx, "frame_index": fr_idx,
-            "timestamp": ts, "task": tasks, "images": images, "episodes": episodes}
+            "timestamp": ts, "task": tasks, "images": images, "episodes": episodes,
+            "decode_report": {k: v for k, v in DECODE_REPORT.items() if str(root) in k}}
