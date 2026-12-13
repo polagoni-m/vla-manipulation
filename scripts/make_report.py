@@ -104,10 +104,10 @@ def planner_bars(pm, name="planner_exact_match.png"):
 def long_horizon_bars(lh):
     if lh is None:
         return
-    cfgs = [c for c in ("llm+expert", "oracle+policy", "llm+policy") if c in lh]
-    fig, ax = plt.subplots(figsize=(6, 3.4))
+    cfgs = [c for c in ("oracle+expert", "llm+expert", "oracle+policy", "llm+policy") if c in lh]
+    fig, ax = plt.subplots(figsize=(7, 3.4))
     ys = [lh[c]["success_rate"] for c in cfgs]
-    ax.bar(cfgs, ys, color=[C_EXPERT, C_ALT, C_POLICY][: len(cfgs)])
+    ax.bar(cfgs, ys, color=[C_EXPERT if c.endswith("expert") else C_POLICY for c in cfgs])
     for i, c in enumerate(cfgs):
         ax.text(i, ys[i] + 0.02, f"{lh[c]['successes']}/{lh[c]['trials']}", ha="center")
     ax.set_ylim(0, 1.1); ax.set_ylabel("full-instruction success")
@@ -160,11 +160,16 @@ def results_md():
         L += [f"## Long-horizon instructions ({lh['n_trials']} trials, 2-3 skills each, seeds 200000+)", "",
               f"Planner (constrained colour vocab + scene check, prompt v2) exact plan match: {lh['planner_exact_match']:.2f}", "",
               "| configuration | full-instruction success | goal completion | by #skills |", "|---|---|---|---|"]
-        for c in ("llm+expert", "oracle+policy", "llm+policy"):
+        for c in ("oracle+expert", "llm+expert", "oracle+policy", "llm+policy"):
             if c in lh:
                 x = lh[c]
                 L.append(f"| {c} | {x['success_rate']:.2f} ({x['successes']}/{x['trials']}) | {x['goal_completion_rate']:.2f} | " + ", ".join(f"{k} skills: {v:.2f}" for k, v in x["by_n_steps"].items()) + " |")
         L.append("")
+        old = load("long_horizon_before_bin_fix/summary.json")
+        if old:
+            L += ["Before the expert's bin-slot fix (a second cube dropped onto the first one at the bin centre ended up above the rim), "
+                  f"llm+expert scored {old['llm+expert']['successes']}/{old['llm+expert']['trials']} on the same 50 trials "
+                  "(`results/long_horizon_before_bin_fix/`). The policy rows were unchanged by the fix.", ""]
     (R / "RESULTS.md").write_text("\n".join(L))
 
 

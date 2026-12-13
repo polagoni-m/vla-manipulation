@@ -1,0 +1,45 @@
+{
+  "n_trials": 50,
+  "planner_exact_match": 0.66,
+  "wall_time_s": 662.7,
+  "llm+policy": {
+    "successes": 2,
+    "trials": 50,
+    "success_rate": 0.04,
+    "goal_completion_rate": 0.36607142857142855,
+    "by_n_steps": {
+      "2": 0.05263157894736842,
+      "3": 0.0
+    }
+  },
+  "oracle+policy": {
+    "successes": 3,
+    "trials": 50,
+    "success_rate": 0.06,
+    "goal_completion_rate": 0.4017857142857143,
+    "by_n_steps": {
+      "2": 0.05263157894736842,
+      "3": 0.08333333333333333
+    }
+  },
+  "llm+expert": {
+    "successes": 31,
+    "trials": 50,
+    "success_rate": 0.62,
+    "goal_completion_rate": 0.8035714285714286,
+    "by_n_steps": {
+      "2": 0.7105263157894737,
+      "3": 0.3333333333333333
+    }
+  },
+  "oracle+expert": {
+    "successes": 46,
+    "trials": 50,
+    "success_rate": 0.92,
+    "goal_completion_rate": 0.9642857142857143,
+    "by_n_steps": {
+      "2": 0.8947368421052632,
+      "3": 1.0
+    }
+  }
+}

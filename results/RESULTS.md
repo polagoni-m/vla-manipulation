@@ -71,6 +71,9 @@ Planner (constrained colour vocab + scene check, prompt v2) exact plan match: 0.
 
 | configuration | full-instruction success | goal completion | by #skills |
 |---|---|---|---|
-| llm+expert | 0.54 (27/50) | 0.77 | 2 skills: 0.61, 3 skills: 0.33 |
+| oracle+expert | 0.92 (46/50) | 0.96 | 2 skills: 0.89, 3 skills: 1.00 |
+| llm+expert | 0.62 (31/50) | 0.80 | 2 skills: 0.71, 3 skills: 0.33 |
 | oracle+policy | 0.06 (3/50) | 0.40 | 2 skills: 0.05, 3 skills: 0.08 |
 | llm+policy | 0.04 (2/50) | 0.37 | 2 skills: 0.05, 3 skills: 0.00 |
+
+Before the expert's bin-slot fix (a second cube dropped onto the first one at the bin centre ended up above the rim), llm+expert scored 27/50 on the same 50 trials (`results/long_horizon_before_bin_fix/`). The policy rows were unchanged by the fix.
