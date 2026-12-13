@@ -59,8 +59,8 @@ def success_bars(name="success_per_skill.png"):
         ax.bar(xs, ys, w, yerr=err, capsize=2, label=lab, color=col)
         for x, s, y in zip(xs, SKILLS, ys):
             ax.text(x, y + 0.02, f"{S[s]['successes']}", ha="center", fontsize=7)
-    ax.set_xticks(range(len(SKILLS))); ax.set_xticklabels(SKILLS); ax.set_ylim(0, 1.15); ax.set_ylabel("success rate")
-    ax.legend(loc="upper left", fontsize=7, ncol=3); ax.set_title("Per-skill success, 50 seeded trials each (95% Wilson CI; bar labels = successes)")
+    ax.set_xticks(range(len(SKILLS))); ax.set_xticklabels(SKILLS); ax.set_ylim(0, 1.38); ax.set_ylabel("success rate")
+    ax.legend(loc="upper center", fontsize=7, ncol=2); ax.set_title("Per-skill success, 50 seeded trials each (95% Wilson CI; bar labels = successes)")
     fig.tight_layout(); fig.savefig(P / name, dpi=120); plt.close(fig)
 
 
@@ -163,7 +163,7 @@ def results_md():
         for c in ("llm+expert", "oracle+policy", "llm+policy"):
             if c in lh:
                 x = lh[c]
-                L.append(f"| {c} | {x['success_rate']:.2f} ({x['successes']}/{x['trials']}) | {x['goal_completion_rate']:.2f} | {x['by_n_steps']} |")
+                L.append(f"| {c} | {x['success_rate']:.2f} ({x['successes']}/{x['trials']}) | {x['goal_completion_rate']:.2f} | " + ", ".join(f"{k} skills: {v:.2f}" for k, v in x["by_n_steps"].items()) + " |")
         L.append("")
     (R / "RESULTS.md").write_text("\n".join(L))
 

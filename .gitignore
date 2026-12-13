@@ -10,3 +10,4 @@ __pycache__/
 *.pt
 *.ckpt
 .venv/
+/results/long_horizon/gifs/
