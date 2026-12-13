@@ -1,0 +1,193 @@
+{
+  "meta": {
+    "model": "Qwen/Qwen2.5-1.5B-Instruct",
+    "prompt": "v1",
+    "exact_match_definition": "executed plan (the plan if parse- and scene-valid, else the empty plan) equals the ground truth",
+    "n_items": 70,
+    "decoding": "greedy",
+    "few_shot_examples": 4,
+    "fine_tuned": false
+  },
+  "metrics": {
+    "rule": {
+      "all": {
+        "n": 70,
+        "parse_valid": 1.0,
+        "scene_valid": 1.0,
+        "exact_match": 0.8,
+        "mean_latency_s": 0.0
+      },
+      "single": {
+        "n": 17,
+        "parse_valid": 1.0,
+        "scene_valid": 1.0,
+        "exact_match": 1.0
+      },
+      "two_step": {
+        "n": 16,
+        "parse_valid": 1.0,
+        "scene_valid": 1.0,
+        "exact_match": 0.9375
+      },
+      "three_step": {
+        "n": 8,
+        "parse_valid": 1.0,
+        "scene_valid": 1.0,
+        "exact_match": 0.875
+      },
+      "implicit": {
+        "n": 14,
+        "parse_valid": 1.0,
+        "scene_valid": 1.0,
+        "exact_match": 0.5
+      },
+      "ordering": {
+        "n": 7,
+        "parse_valid": 1.0,
+        "scene_valid": 1.0,
+        "exact_match": 0.2857142857142857
+      },
+      "infeasible": {
+        "n": 8,
+        "parse_valid": 1.0,
+        "scene_valid": 1.0,
+        "exact_match": 1.0
+      }
+    },
+    "free": {
+      "all": {
+        "n": 70,
+        "parse_valid": 0.9571428571428572,
+        "scene_valid": 0.7857142857142857,
+        "exact_match": 0.7142857142857143,
+        "mean_latency_s": 3.1490714285714287
+      },
+      "single": {
+        "n": 17,
+        "parse_valid": 1.0,
+        "scene_valid": 0.9411764705882353,
+        "exact_match": 0.8823529411764706
+      },
+      "two_step": {
+        "n": 16,
+        "parse_valid": 1.0,
+        "scene_valid": 0.9375,
+        "exact_match": 0.75
+      },
+      "three_step": {
+        "n": 8,
+        "parse_valid": 0.875,
+        "scene_valid": 0.75,
+        "exact_match": 0.625
+      },
+      "implicit": {
+        "n": 14,
+        "parse_valid": 0.9285714285714286,
+        "scene_valid": 0.7857142857142857,
+        "exact_match": 0.42857142857142855
+      },
+      "ordering": {
+        "n": 7,
+        "parse_valid": 0.8571428571428571,
+        "scene_valid": 0.8571428571428571,
+        "exact_match": 0.5714285714285714
+      },
+      "infeasible": {
+        "n": 8,
+        "parse_valid": 1.0,
+        "scene_valid": 0.125,
+        "exact_match": 1.0
+      }
+    },
+    "constrained_scene": {
+      "all": {
+        "n": 70,
+        "parse_valid": 1.0,
+        "scene_valid": 1.0,
+        "exact_match": 0.6142857142857143,
+        "mean_latency_s": 2.686842857142857
+      },
+      "single": {
+        "n": 17,
+        "parse_valid": 1.0,
+        "scene_valid": 1.0,
+        "exact_match": 0.8823529411764706
+      },
+      "two_step": {
+        "n": 16,
+        "parse_valid": 1.0,
+        "scene_valid": 1.0,
+        "exact_match": 0.75
+      },
+      "three_step": {
+        "n": 8,
+        "parse_valid": 1.0,
+        "scene_valid": 1.0,
+        "exact_match": 0.625
+      },
+      "implicit": {
+        "n": 14,
+        "parse_valid": 1.0,
+        "scene_valid": 1.0,
+        "exact_match": 0.42857142857142855
+      },
+      "ordering": {
+        "n": 7,
+        "parse_valid": 1.0,
+        "scene_valid": 1.0,
+        "exact_match": 0.5714285714285714
+      },
+      "infeasible": {
+        "n": 8,
+        "parse_valid": 1.0,
+        "scene_valid": 1.0,
+        "exact_match": 0.125
+      }
+    },
+    "constrained_vocab": {
+      "all": {
+        "n": 70,
+        "parse_valid": 1.0,
+        "scene_valid": 0.8285714285714286,
+        "exact_match": 0.7142857142857143,
+        "mean_latency_s": 2.5223285714285715
+      },
+      "single": {
+        "n": 17,
+        "parse_valid": 1.0,
+        "scene_valid": 0.9411764705882353,
+        "exact_match": 0.8823529411764706
+      },
+      "two_step": {
+        "n": 16,
+        "parse_valid": 1.0,
+        "scene_valid": 1.0,
+        "exact_match": 0.75
+      },
+      "three_step": {
+        "n": 8,
+        "parse_valid": 1.0,
+        "scene_valid": 0.875,
+        "exact_match": 0.625
+      },
+      "implicit": {
+        "n": 14,
+        "parse_valid": 1.0,
+        "scene_valid": 0.7857142857142857,
+        "exact_match": 0.42857142857142855
+      },
+      "ordering": {
+        "n": 7,
+        "parse_valid": 1.0,
+        "scene_valid": 1.0,
+        "exact_match": 0.5714285714285714
+      },
+      "infeasible": {
+        "n": 8,
+        "parse_valid": 1.0,
+        "scene_valid": 0.125,
+        "exact_match": 1.0
+      }
+    }
+  }
+}
