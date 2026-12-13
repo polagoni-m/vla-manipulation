@@ -17,6 +17,9 @@ from vlam.envs.tabletop import HOME_TCP
 from vlam.envs.tasks import Task
 
 CARRY_Z = 0.16
+PUSH_Z = 0.045  # TCP height while pushing (tuned on seeds 1000-1029, see README)
+PUSH_BEHIND = 0.034  # pusher offset behind the cube centre
+PUSH_LAT_TOL = 0.005  # lateral alignment tolerance before advancing
 
 
 @dataclass
@@ -108,19 +111,19 @@ class ScriptedExpert:
                 # otherwise it backs off slightly and re-aligns without dragging the cube.
                 c = cube()[:2]
                 d = direction()
-                behind = c - d * 0.034
+                behind = c - d * PUSH_BEHIND
                 tcp = e.tcp_pos()[:2]
                 lat = (tcp - behind) - np.dot(tcp - behind, d) * d
                 remaining = np.linalg.norm(e.pad_pos()[:2] - c)
-                if np.linalg.norm(lat) < 0.005:
+                if np.linalg.norm(lat) < PUSH_LAT_TOL:
                     tgt = behind + d * min(0.012, remaining) - 0.5 * lat
                 else:
                     tgt = behind - d * 0.012 - 0.5 * lat
-                return self._xyz(tgt, 0.022)
+                return self._xyz(tgt, PUSH_Z)
 
             return [
                 Phase("above_pre", pre(0.10), 1.0, tol=0.012, timeout=40, speed=0.03),
-                Phase("down", pre(0.022), 1.0, tol=0.008, timeout=20, speed=0.02),
+                Phase("down", pre(PUSH_Z), 1.0, tol=0.008, timeout=20, speed=0.02),
                 Phase("push", push_target, 1.0, kind="push", timeout=70, speed=0.008),
                 Phase("up", lambda: self._xyz(self._hold_here()[:2], 0.12), 0.0, tol=0.015, timeout=15),
             ] + self._home_phases()
