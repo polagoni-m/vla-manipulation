@@ -20,6 +20,7 @@ CARRY_Z = 0.16
 PUSH_Z = 0.045  # TCP height while pushing (tuned on seeds 1000-1029, see README)
 PUSH_BEHIND = 0.034  # pusher offset behind the cube centre
 PUSH_LAT_TOL = 0.005  # lateral alignment tolerance before advancing
+BIN_SLOT_OFFSET = 0.040  # corner drop offset when the bin already holds a cube
 
 
 @dataclass
@@ -43,6 +44,7 @@ class ScriptedExpert:
         self.count = 0
         self._hold = None
         self._prev_cmd = None
+        self._slot = None
         self.done = False
 
     # ---------------------------------------------------------------- helpers
@@ -57,6 +59,23 @@ class ScriptedExpert:
     def notify_executed(self, action: np.ndarray) -> None:
         """Tell the expert which action was actually executed (e.g. after noise injection)."""
         self._prev_cmd = np.asarray(action, dtype=float).copy()
+
+    def _bin_slot(self, obj: str) -> np.ndarray:
+        """Where to drop `obj` in the bin: the centre if the bin is empty, otherwise the
+        inner corner farthest from the cubes already in it (a cube dropped onto another
+        one ends up above the rim and does not count as "in the bin")."""
+        if self._slot is None:
+            from vlam.envs.tasks import _in_bin
+
+            e = self.env
+            centre = e.bin_pos()[:2].copy()
+            occupied = [e.cube_pos(c)[:2] for c in e.colors_present() if c != obj and _in_bin(e, c)]
+            if not occupied:
+                self._slot = centre
+            else:
+                corners = [centre + BIN_SLOT_OFFSET * np.array(d) for d in ((1, 1), (1, -1), (-1, 1), (-1, -1))]
+                self._slot = max(corners, key=lambda q: min(np.linalg.norm(q - o) for o in occupied))
+        return self._slot
 
     def _home_phases(self):
         return [
@@ -76,10 +95,10 @@ class ScriptedExpert:
                 Phase("lift", lambda: self._xyz(self._hold_here()[:2], CARRY_Z), 1.0, tol=0.015, timeout=20, speed=0.025),
             ]
             if task.skill == "pick_place":
-                goal = lambda: self._xyz(e.bin_pos()[:2], CARRY_Z)  # noqa: E731
+                goal = lambda: self._xyz(self._bin_slot(obj), CARRY_Z)  # noqa: E731
                 phases += [
                     Phase("transport", goal, 1.0, tol=0.015, timeout=40, speed=0.03),
-                    Phase("lower", lambda: self._xyz(e.bin_pos()[:2], 0.10), 1.0, tol=0.015, timeout=15),
+                    Phase("lower", lambda: self._xyz(self._bin_slot(obj), 0.10), 1.0, tol=0.015, timeout=15),
                     Phase("release", self._hold_here, 0.0, kind="wait", ticks=4),
                 ]
             else:
