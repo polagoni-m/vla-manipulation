@@ -1,0 +1,3 @@
+cpu_f64_implicitfast peg_in_hole: final task div median 0.000 mm, max 0.000 mm; success cpu 8/8 mjx 8/8
+cpu_f64_implicitfast stack3: final task div median 0.026 mm, max 0.049 mm; success cpu 8/8 mjx 8/8
+cpu_f64_implicitfast drawer: final task div median 0.020 mm, max 0.077 mm; success cpu 8/8 mjx 8/8

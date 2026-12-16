@@ -1,0 +1,68 @@
+{
+ "task": "peg_in_hole",
+ "seed": 30000,
+ "precision": "f64",
+ "device": "cpu:0",
+ "mujoco": "4.1.0",
+ "jax": "0.12.1",
+ "configs": {
+  "implicitfast": {
+   "integrator": "implicitfast",
+   "actuator_forcelimited": true,
+   "arm_div_rad_at_tick": {
+    "1": 0.0009045465774395467,
+    "2": 0.0022165114526315755,
+    "5": 0.0005716264546602456,
+    "20": 6.015986187413169e-05,
+    "60": 4.055612807496445e-05,
+    "125": 1.9969809145203854e-07,
+    "250": 1.9316849913467854e-07
+   },
+   "arm_div_rad_max": 0.0033445322901588526,
+   "c_arm_actuators_clamped_first_tick": [
+    3,
+    5
+   ],
+   "c_steps_with_clamped_arm_actuator": [
+    51,
+    2500
+   ]
+  },
+  "euler": {
+   "integrator": "euler",
+   "actuator_forcelimited": true,
+   "arm_div_rad_at_tick": {
+    "1": 1.6046192152785466e-17,
+    "2": 3.3306690738754696e-16,
+    "5": 1.1102230246251565e-15,
+    "20": 2.220446049250313e-16,
+    "60": 9.28590537796481e-13,
+    "125": 1.521560655248777e-13,
+    "250": 9.330314298949816e-13
+   },
+   "arm_div_rad_max": 1.1877610006649775e-11,
+   "c_arm_actuators_clamped_first_tick": [
+    3,
+    5
+   ],
+   "c_steps_with_clamped_arm_actuator": [
+    51,
+    2500
+   ]
+  },
+  "implicitfast_no_forcelimit": {
+   "integrator": "implicitfast",
+   "actuator_forcelimited": false,
+   "arm_div_rad_at_tick": {
+    "1": 1.1102230246251565e-16,
+    "2": 4.440892098500626e-16,
+    "5": 3.3306690738754696e-16,
+    "20": 1.2656542480726785e-14,
+    "60": 3.9968028886505635e-13,
+    "125": 2.5979218776228663e-13,
+    "250": 3.383959779057477e-13
+   },
+   "arm_div_rad_max": 5.4564797125067344e-11
+  }
+ }
+}

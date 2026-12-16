@@ -1,0 +1,1041 @@
+{
+ "seeds_from": 10000,
+ "dr_configs": {
+  "nominal": {
+   "friction": [
+    1.0,
+    1.0
+   ],
+   "mass": [
+    1.0,
+    1.0
+   ],
+   "damping": [
+    1.0,
+    1.0
+   ],
+   "frictionloss": [
+    1.0,
+    1.0
+   ],
+   "actuator_gain": [
+    1.0,
+    1.0
+   ],
+   "timestep": [
+    1.0,
+    1.0
+   ],
+   "object_xy": 0.03,
+   "object_yaw": 0.0,
+   "name": "nominal",
+   "extra": {}
+  },
+  "full": {
+   "friction": [
+    0.6,
+    1.4
+   ],
+   "mass": [
+    0.7,
+    1.5
+   ],
+   "damping": [
+    0.5,
+    1.5
+   ],
+   "frictionloss": [
+    0.5,
+    1.5
+   ],
+   "actuator_gain": [
+    0.8,
+    1.2
+   ],
+   "timestep": [
+    0.9,
+    1.1
+   ],
+   "object_xy": 0.04,
+   "object_yaw": 0.2617993877991494,
+   "name": "full",
+   "extra": {}
+  },
+  "friction_lo": {
+   "friction": [
+    0.6,
+    0.6
+   ],
+   "mass": [
+    1.0,
+    1.0
+   ],
+   "damping": [
+    1.0,
+    1.0
+   ],
+   "frictionloss": [
+    1.0,
+    1.0
+   ],
+   "actuator_gain": [
+    1.0,
+    1.0
+   ],
+   "timestep": [
+    1.0,
+    1.0
+   ],
+   "object_xy": 0.03,
+   "object_yaw": 0.0,
+   "name": "friction_lo",
+   "extra": {}
+  },
+  "friction_hi": {
+   "friction": [
+    1.4,
+    1.4
+   ],
+   "mass": [
+    1.0,
+    1.0
+   ],
+   "damping": [
+    1.0,
+    1.0
+   ],
+   "frictionloss": [
+    1.0,
+    1.0
+   ],
+   "actuator_gain": [
+    1.0,
+    1.0
+   ],
+   "timestep": [
+    1.0,
+    1.0
+   ],
+   "object_xy": 0.03,
+   "object_yaw": 0.0,
+   "name": "friction_hi",
+   "extra": {}
+  },
+  "mass_lo": {
+   "friction": [
+    1.0,
+    1.0
+   ],
+   "mass": [
+    0.7,
+    0.7
+   ],
+   "damping": [
+    1.0,
+    1.0
+   ],
+   "frictionloss": [
+    1.0,
+    1.0
+   ],
+   "actuator_gain": [
+    1.0,
+    1.0
+   ],
+   "timestep": [
+    1.0,
+    1.0
+   ],
+   "object_xy": 0.03,
+   "object_yaw": 0.0,
+   "name": "mass_lo",
+   "extra": {}
+  },
+  "mass_hi": {
+   "friction": [
+    1.0,
+    1.0
+   ],
+   "mass": [
+    1.5,
+    1.5
+   ],
+   "damping": [
+    1.0,
+    1.0
+   ],
+   "frictionloss": [
+    1.0,
+    1.0
+   ],
+   "actuator_gain": [
+    1.0,
+    1.0
+   ],
+   "timestep": [
+    1.0,
+    1.0
+   ],
+   "object_xy": 0.03,
+   "object_yaw": 0.0,
+   "name": "mass_hi",
+   "extra": {}
+  },
+  "damping_lo": {
+   "friction": [
+    1.0,
+    1.0
+   ],
+   "mass": [
+    1.0,
+    1.0
+   ],
+   "damping": [
+    0.5,
+    0.5
+   ],
+   "frictionloss": [
+    1.0,
+    1.0
+   ],
+   "actuator_gain": [
+    1.0,
+    1.0
+   ],
+   "timestep": [
+    1.0,
+    1.0
+   ],
+   "object_xy": 0.03,
+   "object_yaw": 0.0,
+   "name": "damping_lo",
+   "extra": {}
+  },
+  "damping_hi": {
+   "friction": [
+    1.0,
+    1.0
+   ],
+   "mass": [
+    1.0,
+    1.0
+   ],
+   "damping": [
+    1.5,
+    1.5
+   ],
+   "frictionloss": [
+    1.0,
+    1.0
+   ],
+   "actuator_gain": [
+    1.0,
+    1.0
+   ],
+   "timestep": [
+    1.0,
+    1.0
+   ],
+   "object_xy": 0.03,
+   "object_yaw": 0.0,
+   "name": "damping_hi",
+   "extra": {}
+  },
+  "frictionloss_lo": {
+   "friction": [
+    1.0,
+    1.0
+   ],
+   "mass": [
+    1.0,
+    1.0
+   ],
+   "damping": [
+    1.0,
+    1.0
+   ],
+   "frictionloss": [
+    0.5,
+    0.5
+   ],
+   "actuator_gain": [
+    1.0,
+    1.0
+   ],
+   "timestep": [
+    1.0,
+    1.0
+   ],
+   "object_xy": 0.03,
+   "object_yaw": 0.0,
+   "name": "frictionloss_lo",
+   "extra": {}
+  },
+  "frictionloss_hi": {
+   "friction": [
+    1.0,
+    1.0
+   ],
+   "mass": [
+    1.0,
+    1.0
+   ],
+   "damping": [
+    1.0,
+    1.0
+   ],
+   "frictionloss": [
+    1.5,
+    1.5
+   ],
+   "actuator_gain": [
+    1.0,
+    1.0
+   ],
+   "timestep": [
+    1.0,
+    1.0
+   ],
+   "object_xy": 0.03,
+   "object_yaw": 0.0,
+   "name": "frictionloss_hi",
+   "extra": {}
+  },
+  "actuator_gain_lo": {
+   "friction": [
+    1.0,
+    1.0
+   ],
+   "mass": [
+    1.0,
+    1.0
+   ],
+   "damping": [
+    1.0,
+    1.0
+   ],
+   "frictionloss": [
+    1.0,
+    1.0
+   ],
+   "actuator_gain": [
+    0.8,
+    0.8
+   ],
+   "timestep": [
+    1.0,
+    1.0
+   ],
+   "object_xy": 0.03,
+   "object_yaw": 0.0,
+   "name": "actuator_gain_lo",
+   "extra": {}
+  },
+  "actuator_gain_hi": {
+   "friction": [
+    1.0,
+    1.0
+   ],
+   "mass": [
+    1.0,
+    1.0
+   ],
+   "damping": [
+    1.0,
+    1.0
+   ],
+   "frictionloss": [
+    1.0,
+    1.0
+   ],
+   "actuator_gain": [
+    1.2,
+    1.2
+   ],
+   "timestep": [
+    1.0,
+    1.0
+   ],
+   "object_xy": 0.03,
+   "object_yaw": 0.0,
+   "name": "actuator_gain_hi",
+   "extra": {}
+  },
+  "timestep_lo": {
+   "friction": [
+    1.0,
+    1.0
+   ],
+   "mass": [
+    1.0,
+    1.0
+   ],
+   "damping": [
+    1.0,
+    1.0
+   ],
+   "frictionloss": [
+    1.0,
+    1.0
+   ],
+   "actuator_gain": [
+    1.0,
+    1.0
+   ],
+   "timestep": [
+    0.9,
+    0.9
+   ],
+   "object_xy": 0.03,
+   "object_yaw": 0.0,
+   "name": "timestep_lo",
+   "extra": {}
+  },
+  "timestep_hi": {
+   "friction": [
+    1.0,
+    1.0
+   ],
+   "mass": [
+    1.0,
+    1.0
+   ],
+   "damping": [
+    1.0,
+    1.0
+   ],
+   "frictionloss": [
+    1.0,
+    1.0
+   ],
+   "actuator_gain": [
+    1.0,
+    1.0
+   ],
+   "timestep": [
+    1.1,
+    1.1
+   ],
+   "object_xy": 0.03,
+   "object_yaw": 0.0,
+   "name": "timestep_hi",
+   "extra": {}
+  },
+  "pose_only": {
+   "friction": [
+    1.0,
+    1.0
+   ],
+   "mass": [
+    1.0,
+    1.0
+   ],
+   "damping": [
+    1.0,
+    1.0
+   ],
+   "frictionloss": [
+    1.0,
+    1.0
+   ],
+   "actuator_gain": [
+    1.0,
+    1.0
+   ],
+   "timestep": [
+    1.0,
+    1.0
+   ],
+   "object_xy": 0.04,
+   "object_yaw": 0.2617993877991494,
+   "name": "pose_only",
+   "extra": {}
+  }
+ },
+ "results": {
+  "peg_in_hole/nominal": {
+   "n": 50,
+   "success": 50,
+   "rate": 1.0,
+   "wilson95": [
+    0.929,
+    1.0
+   ],
+   "unstable": 0,
+   "pen_max_mm": 0.0,
+   "failed_seeds": []
+  },
+  "peg_in_hole/full": {
+   "n": 50,
+   "success": 34,
+   "rate": 0.68,
+   "wilson95": [
+    0.542,
+    0.792
+   ],
+   "unstable": 0,
+   "pen_max_mm": 0.079,
+   "failed_seeds": [
+    10005,
+    10009,
+    10010,
+    10011,
+    10019,
+    10022,
+    10023,
+    10032,
+    10033,
+    10034,
+    10036,
+    10037,
+    10040,
+    10043,
+    10045,
+    10049
+   ]
+  },
+  "peg_in_hole/friction_lo": {
+   "n": 20,
+   "success": 20,
+   "rate": 1.0,
+   "wilson95": [
+    0.839,
+    1.0
+   ],
+   "unstable": 0,
+   "pen_max_mm": 0.0,
+   "failed_seeds": []
+  },
+  "peg_in_hole/friction_hi": {
+   "n": 20,
+   "success": 20,
+   "rate": 1.0,
+   "wilson95": [
+    0.839,
+    1.0
+   ],
+   "unstable": 0,
+   "pen_max_mm": 0.0,
+   "failed_seeds": []
+  },
+  "peg_in_hole/mass_lo": {
+   "n": 20,
+   "success": 20,
+   "rate": 1.0,
+   "wilson95": [
+    0.839,
+    1.0
+   ],
+   "unstable": 0,
+   "pen_max_mm": 0.0,
+   "failed_seeds": []
+  },
+  "peg_in_hole/mass_hi": {
+   "n": 20,
+   "success": 20,
+   "rate": 1.0,
+   "wilson95": [
+    0.839,
+    1.0
+   ],
+   "unstable": 0,
+   "pen_max_mm": 0.0,
+   "failed_seeds": []
+  },
+  "peg_in_hole/damping_lo": {
+   "n": 20,
+   "success": 20,
+   "rate": 1.0,
+   "wilson95": [
+    0.839,
+    1.0
+   ],
+   "unstable": 0,
+   "pen_max_mm": 0.0,
+   "failed_seeds": []
+  },
+  "peg_in_hole/damping_hi": {
+   "n": 20,
+   "success": 20,
+   "rate": 1.0,
+   "wilson95": [
+    0.839,
+    1.0
+   ],
+   "unstable": 0,
+   "pen_max_mm": 0.002,
+   "failed_seeds": []
+  },
+  "peg_in_hole/frictionloss_lo": {
+   "n": 20,
+   "success": 20,
+   "rate": 1.0,
+   "wilson95": [
+    0.839,
+    1.0
+   ],
+   "unstable": 0,
+   "pen_max_mm": 0.0,
+   "failed_seeds": []
+  },
+  "peg_in_hole/frictionloss_hi": {
+   "n": 20,
+   "success": 20,
+   "rate": 1.0,
+   "wilson95": [
+    0.839,
+    1.0
+   ],
+   "unstable": 0,
+   "pen_max_mm": 0.0,
+   "failed_seeds": []
+  },
+  "peg_in_hole/actuator_gain_lo": {
+   "n": 20,
+   "success": 20,
+   "rate": 1.0,
+   "wilson95": [
+    0.839,
+    1.0
+   ],
+   "unstable": 0,
+   "pen_max_mm": 0.105,
+   "failed_seeds": []
+  },
+  "peg_in_hole/actuator_gain_hi": {
+   "n": 20,
+   "success": 0,
+   "rate": 0.0,
+   "wilson95": [
+    -0.0,
+    0.161
+   ],
+   "unstable": 0,
+   "pen_max_mm": 0.064,
+   "failed_seeds": [
+    10000,
+    10001,
+    10002,
+    10003,
+    10004,
+    10005,
+    10006,
+    10007,
+    10008,
+    10009,
+    10010,
+    10011,
+    10012,
+    10013,
+    10014,
+    10015,
+    10016,
+    10017,
+    10018,
+    10019
+   ]
+  },
+  "peg_in_hole/timestep_lo": {
+   "n": 20,
+   "success": 20,
+   "rate": 1.0,
+   "wilson95": [
+    0.839,
+    1.0
+   ],
+   "unstable": 0,
+   "pen_max_mm": 0.0,
+   "failed_seeds": []
+  },
+  "peg_in_hole/timestep_hi": {
+   "n": 20,
+   "success": 20,
+   "rate": 1.0,
+   "wilson95": [
+    0.839,
+    1.0
+   ],
+   "unstable": 0,
+   "pen_max_mm": 0.0,
+   "failed_seeds": []
+  },
+  "peg_in_hole/pose_only": {
+   "n": 20,
+   "success": 20,
+   "rate": 1.0,
+   "wilson95": [
+    0.839,
+    1.0
+   ],
+   "unstable": 0,
+   "pen_max_mm": 0.0,
+   "failed_seeds": []
+  },
+  "stack3/nominal": {
+   "n": 50,
+   "success": 50,
+   "rate": 1.0,
+   "wilson95": [
+    0.929,
+    1.0
+   ],
+   "unstable": 0,
+   "pen_max_mm": 2.167,
+   "failed_seeds": []
+  },
+  "stack3/full": {
+   "n": 50,
+   "success": 49,
+   "rate": 0.98,
+   "wilson95": [
+    0.895,
+    0.996
+   ],
+   "unstable": 1,
+   "pen_max_mm": 17668656.007,
+   "failed_seeds": [
+    10032
+   ]
+  },
+  "stack3/friction_lo": {
+   "n": 20,
+   "success": 20,
+   "rate": 1.0,
+   "wilson95": [
+    0.839,
+    1.0
+   ],
+   "unstable": 0,
+   "pen_max_mm": 1.94,
+   "failed_seeds": []
+  },
+  "stack3/friction_hi": {
+   "n": 20,
+   "success": 20,
+   "rate": 1.0,
+   "wilson95": [
+    0.839,
+    1.0
+   ],
+   "unstable": 0,
+   "pen_max_mm": 2.052,
+   "failed_seeds": []
+  },
+  "stack3/mass_lo": {
+   "n": 20,
+   "success": 20,
+   "rate": 1.0,
+   "wilson95": [
+    0.839,
+    1.0
+   ],
+   "unstable": 0,
+   "pen_max_mm": 2.015,
+   "failed_seeds": []
+  },
+  "stack3/mass_hi": {
+   "n": 20,
+   "success": 18,
+   "rate": 0.9,
+   "wilson95": [
+    0.699,
+    0.972
+   ],
+   "unstable": 2,
+   "pen_max_mm": 21843499.117,
+   "failed_seeds": [
+    10005,
+    10017
+   ]
+  },
+  "stack3/damping_lo": {
+   "n": 20,
+   "success": 20,
+   "rate": 1.0,
+   "wilson95": [
+    0.839,
+    1.0
+   ],
+   "unstable": 0,
+   "pen_max_mm": 2.607,
+   "failed_seeds": []
+  },
+  "stack3/damping_hi": {
+   "n": 20,
+   "success": 20,
+   "rate": 1.0,
+   "wilson95": [
+    0.839,
+    1.0
+   ],
+   "unstable": 0,
+   "pen_max_mm": 1.506,
+   "failed_seeds": []
+  },
+  "stack3/frictionloss_lo": {
+   "n": 20,
+   "success": 20,
+   "rate": 1.0,
+   "wilson95": [
+    0.839,
+    1.0
+   ],
+   "unstable": 0,
+   "pen_max_mm": 1.894,
+   "failed_seeds": []
+  },
+  "stack3/frictionloss_hi": {
+   "n": 20,
+   "success": 20,
+   "rate": 1.0,
+   "wilson95": [
+    0.839,
+    1.0
+   ],
+   "unstable": 0,
+   "pen_max_mm": 1.894,
+   "failed_seeds": []
+  },
+  "stack3/actuator_gain_lo": {
+   "n": 20,
+   "success": 20,
+   "rate": 1.0,
+   "wilson95": [
+    0.839,
+    1.0
+   ],
+   "unstable": 0,
+   "pen_max_mm": 2.002,
+   "failed_seeds": []
+  },
+  "stack3/actuator_gain_hi": {
+   "n": 20,
+   "success": 20,
+   "rate": 1.0,
+   "wilson95": [
+    0.839,
+    1.0
+   ],
+   "unstable": 0,
+   "pen_max_mm": 1.477,
+   "failed_seeds": []
+  },
+  "stack3/timestep_lo": {
+   "n": 20,
+   "success": 20,
+   "rate": 1.0,
+   "wilson95": [
+    0.839,
+    1.0
+   ],
+   "unstable": 0,
+   "pen_max_mm": 2.124,
+   "failed_seeds": []
+  },
+  "stack3/timestep_hi": {
+   "n": 20,
+   "success": 20,
+   "rate": 1.0,
+   "wilson95": [
+    0.839,
+    1.0
+   ],
+   "unstable": 0,
+   "pen_max_mm": 1.988,
+   "failed_seeds": []
+  },
+  "stack3/pose_only": {
+   "n": 20,
+   "success": 20,
+   "rate": 1.0,
+   "wilson95": [
+    0.839,
+    1.0
+   ],
+   "unstable": 0,
+   "pen_max_mm": 2.004,
+   "failed_seeds": []
+  },
+  "drawer/nominal": {
+   "n": 50,
+   "success": 50,
+   "rate": 1.0,
+   "wilson95": [
+    0.929,
+    1.0
+   ],
+   "unstable": 0,
+   "pen_max_mm": 0.684,
+   "failed_seeds": []
+  },
+  "drawer/full": {
+   "n": 50,
+   "success": 50,
+   "rate": 1.0,
+   "wilson95": [
+    0.929,
+    1.0
+   ],
+   "unstable": 0,
+   "pen_max_mm": 1.13,
+   "failed_seeds": []
+  },
+  "drawer/friction_lo": {
+   "n": 20,
+   "success": 20,
+   "rate": 1.0,
+   "wilson95": [
+    0.839,
+    1.0
+   ],
+   "unstable": 0,
+   "pen_max_mm": 0.624,
+   "failed_seeds": []
+  },
+  "drawer/friction_hi": {
+   "n": 20,
+   "success": 20,
+   "rate": 1.0,
+   "wilson95": [
+    0.839,
+    1.0
+   ],
+   "unstable": 0,
+   "pen_max_mm": 0.801,
+   "failed_seeds": []
+  },
+  "drawer/mass_lo": {
+   "n": 20,
+   "success": 20,
+   "rate": 1.0,
+   "wilson95": [
+    0.839,
+    1.0
+   ],
+   "unstable": 0,
+   "pen_max_mm": 0.683,
+   "failed_seeds": []
+  },
+  "drawer/mass_hi": {
+   "n": 20,
+   "success": 20,
+   "rate": 1.0,
+   "wilson95": [
+    0.839,
+    1.0
+   ],
+   "unstable": 0,
+   "pen_max_mm": 0.683,
+   "failed_seeds": []
+  },
+  "drawer/damping_lo": {
+   "n": 20,
+   "success": 20,
+   "rate": 1.0,
+   "wilson95": [
+    0.839,
+    1.0
+   ],
+   "unstable": 0,
+   "pen_max_mm": 1.089,
+   "failed_seeds": []
+  },
+  "drawer/damping_hi": {
+   "n": 20,
+   "success": 20,
+   "rate": 1.0,
+   "wilson95": [
+    0.839,
+    1.0
+   ],
+   "unstable": 0,
+   "pen_max_mm": 0.527,
+   "failed_seeds": []
+  },
+  "drawer/frictionloss_lo": {
+   "n": 20,
+   "success": 20,
+   "rate": 1.0,
+   "wilson95": [
+    0.839,
+    1.0
+   ],
+   "unstable": 0,
+   "pen_max_mm": 0.682,
+   "failed_seeds": []
+  },
+  "drawer/frictionloss_hi": {
+   "n": 20,
+   "success": 20,
+   "rate": 1.0,
+   "wilson95": [
+    0.839,
+    1.0
+   ],
+   "unstable": 0,
+   "pen_max_mm": 0.683,
+   "failed_seeds": []
+  },
+  "drawer/actuator_gain_lo": {
+   "n": 20,
+   "success": 20,
+   "rate": 1.0,
+   "wilson95": [
+    0.839,
+    1.0
+   ],
+   "unstable": 0,
+   "pen_max_mm": 1.039,
+   "failed_seeds": []
+  },
+  "drawer/actuator_gain_hi": {
+   "n": 20,
+   "success": 20,
+   "rate": 1.0,
+   "wilson95": [
+    0.839,
+    1.0
+   ],
+   "unstable": 0,
+   "pen_max_mm": 0.672,
+   "failed_seeds": []
+  },
+  "drawer/timestep_lo": {
+   "n": 20,
+   "success": 20,
+   "rate": 1.0,
+   "wilson95": [
+    0.839,
+    1.0
+   ],
+   "unstable": 0,
+   "pen_max_mm": 0.682,
+   "failed_seeds": []
+  },
+  "drawer/timestep_hi": {
+   "n": 20,
+   "success": 20,
+   "rate": 1.0,
+   "wilson95": [
+    0.839,
+    1.0
+   ],
+   "unstable": 0,
+   "pen_max_mm": 0.662,
+   "failed_seeds": []
+  },
+  "drawer/pose_only": {
+   "n": 20,
+   "success": 20,
+   "rate": 1.0,
+   "wilson95": [
+    0.839,
+    1.0
+   ],
+   "unstable": 0,
+   "pen_max_mm": 0.683,
+   "failed_seeds": []
+  }
+ },
+ "wall_s": 59.9
+}

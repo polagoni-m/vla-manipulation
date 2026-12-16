@@ -1,0 +1,3 @@
+gpu_f32_euler peg_in_hole: final task div median 0.002 mm, max 0.003 mm; success cpu 8/8 mjx 8/8
+gpu_f32_euler stack3: final task div median 0.026 mm, max 0.074 mm; success cpu 8/8 mjx 8/8
+gpu_f32_euler drawer: final task div median 0.021 mm, max 0.078 mm; success cpu 8/8 mjx 8/8

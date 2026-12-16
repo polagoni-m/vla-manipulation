@@ -1,0 +1,360 @@
+{
+ "mode": "cpu",
+ "cases": [
+  {
+   "task": "peg_in_hole",
+   "dr": "nominal",
+   "seed": 50000,
+   "hash_run1": "d4d68778553e2f5f",
+   "hash_run2": "d4d68778553e2f5f",
+   "hash_subprocess": "d4d68778553e2f5f",
+   "identical": true,
+   "dr_draw": {
+    "task": "peg_in_hole",
+    "config": "nominal",
+    "hole_xy": [
+     0.5331209693263262,
+     -0.028416221931073665
+    ],
+    "friction": 1.0,
+    "mass": 1.0,
+    "damping": 1.0,
+    "frictionloss": 1.0,
+    "actuator_gain": 1.0,
+    "timestep": 1.0
+   }
+  },
+  {
+   "task": "peg_in_hole",
+   "dr": "nominal",
+   "seed": 50001,
+   "hash_run1": "9669c29e90c0dc30",
+   "hash_run2": "9669c29e90c0dc30",
+   "hash_subprocess": "9669c29e90c0dc30",
+   "identical": true,
+   "dr_draw": {
+    "task": "peg_in_hole",
+    "config": "nominal",
+    "hole_xy": [
+     0.5766052326224391,
+     0.020518538839301333
+    ],
+    "friction": 1.0,
+    "mass": 1.0,
+    "damping": 1.0,
+    "frictionloss": 1.0,
+    "actuator_gain": 1.0,
+    "timestep": 1.0
+   }
+  },
+  {
+   "task": "peg_in_hole",
+   "dr": "full",
+   "seed": 50000,
+   "hash_run1": "6358ca44aa69ec2f",
+   "hash_run2": "6358ca44aa69ec2f",
+   "hash_subprocess": "6358ca44aa69ec2f",
+   "identical": true,
+   "dr_draw": {
+    "task": "peg_in_hole",
+    "config": "full",
+    "hole_xy": [
+     0.527494625768435,
+     -0.037888295908098224
+    ],
+    "friction": 1.0448485030339287,
+    "mass": 1.4487548175322718,
+    "damping": 1.4142672215689807,
+    "frictionloss": 1.288319074411286,
+    "actuator_gain": 0.9572786691458743,
+    "timestep": 0.9291328719467222
+   }
+  },
+  {
+   "task": "peg_in_hole",
+   "dr": "full",
+   "seed": 50001,
+   "hash_run1": "ca44e9df592e2826",
+   "hash_run2": "ca44e9df592e2826",
+   "hash_subprocess": "ca44e9df592e2826",
+   "identical": true,
+   "dr_draw": {
+    "task": "peg_in_hole",
+    "config": "full",
+    "hole_xy": [
+     0.5854736434965855,
+     0.027358051785735103
+    ],
+    "friction": 0.6021591317150617,
+    "mass": 1.3394434510872162,
+    "damping": 1.3984358964862311,
+    "frictionloss": 0.6467286473224416,
+    "actuator_gain": 0.9812338062154385,
+    "timestep": 1.0167185462179438
+   }
+  },
+  {
+   "task": "peg_in_hole",
+   "note": "different seed must differ",
+   "seed": 50002,
+   "hash": "cf04dc44529d8614"
+  },
+  {
+   "task": "stack3",
+   "dr": "nominal",
+   "seed": 50000,
+   "hash_run1": "0e231cdda46260ce",
+   "hash_run2": "0e231cdda46260ce",
+   "hash_subprocess": "0e231cdda46260ce",
+   "identical": true,
+   "dr_draw": {
+    "task": "stack3",
+    "config": "nominal",
+    "block_xy": [
+     [
+      0.5331209693263262,
+      -0.028416221931073665
+     ],
+     [
+      0.5312121257584822,
+      0.1918151496427495
+     ],
+     [
+      0.49863933457293713,
+      -0.15590768171721114
+     ]
+    ],
+    "block_yaw": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "friction": 1.0,
+    "mass": 1.0,
+    "damping": 1.0,
+    "frictionloss": 1.0,
+    "actuator_gain": 1.0,
+    "timestep": 1.0
+   }
+  },
+  {
+   "task": "stack3",
+   "dr": "nominal",
+   "seed": 50001,
+   "hash_run1": "37ee959b7d644168",
+   "hash_run2": "37ee959b7d644168",
+   "hash_subprocess": "37ee959b7d644168",
+   "identical": true,
+   "dr_draw": {
+    "task": "stack3",
+    "config": "nominal",
+    "block_xy": [
+     [
+      0.5766052326224391,
+      0.020518538839301333
+     ],
+     [
+      0.4205397829287654,
+      0.13169389809796886
+     ],
+     [
+      0.5996871792972462,
+      -0.1554393951781257
+     ]
+    ],
+    "block_yaw": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "friction": 1.0,
+    "mass": 1.0,
+    "damping": 1.0,
+    "frictionloss": 1.0,
+    "actuator_gain": 1.0,
+    "timestep": 1.0
+   }
+  },
+  {
+   "task": "stack3",
+   "dr": "full",
+   "seed": 50000,
+   "hash_run1": "b0aaf19a4113a176",
+   "hash_run2": "b0aaf19a4113a176",
+   "hash_subprocess": "b0aaf19a4113a176",
+   "identical": true,
+   "dr_draw": {
+    "task": "stack3",
+    "config": "full",
+    "block_xy": [
+     [
+      0.527494625768435,
+      -0.037888295908098224
+     ],
+     [
+      0.5312121257584822,
+      0.1918151496427495
+     ],
+     [
+      0.49863933457293713,
+      -0.15590768171721114
+     ]
+    ],
+    "block_yaw": [
+     0.23818534032506716,
+     0.004628013399471775,
+     0.02844913745186317
+    ],
+    "friction": 1.1896838621566665,
+    "mass": 1.1912796447872458,
+    "damping": 1.0008352278236412,
+    "frictionloss": 1.1173970012001297,
+    "actuator_gain": 1.060325847076408,
+    "timestep": 1.0797718803747989
+   }
+  },
+  {
+   "task": "stack3",
+   "dr": "full",
+   "seed": 50001,
+   "hash_run1": "aa513c21c79d328a",
+   "hash_run2": "aa513c21c79d328a",
+   "hash_subprocess": "aa513c21c79d328a",
+   "identical": true,
+   "dr_draw": {
+    "task": "stack3",
+    "config": "full",
+    "block_xy": [
+     [
+      0.5854736434965855,
+      0.027358051785735103
+     ],
+     [
+      0.4205397829287654,
+      0.13169389809796886
+     ],
+     [
+      0.5996871792972462,
+      -0.1554393951781257
+     ]
+    ],
+    "block_yaw": [
+     -0.02456489022059194,
+     0.04376905164749462,
+     0.2560826675978303
+    ],
+    "friction": 1.1164738170732251,
+    "mass": 1.2187364522507158,
+    "damping": 0.5621417576623019,
+    "frictionloss": 1.4028989408282766,
+    "actuator_gain": 0.8961318219117747,
+    "timestep": 1.0730947150293453
+   }
+  },
+  {
+   "task": "stack3",
+   "note": "different seed must differ",
+   "seed": 50002,
+   "hash": "82bcba38d9514137"
+  },
+  {
+   "task": "drawer",
+   "dr": "nominal",
+   "seed": 50000,
+   "hash_run1": "b78c68a89b3fceaf",
+   "hash_run2": "b78c68a89b3fceaf",
+   "hash_subprocess": "b78c68a89b3fceaf",
+   "identical": true,
+   "dr_draw": {
+    "task": "drawer",
+    "config": "nominal",
+    "frame_xy": [
+     0.6515604846631632,
+     -0.028416221931073665
+    ],
+    "friction": 1.0,
+    "mass": 1.0,
+    "damping": 1.0,
+    "frictionloss": 1.0,
+    "actuator_gain": 1.0,
+    "timestep": 1.0
+   }
+  },
+  {
+   "task": "drawer",
+   "dr": "nominal",
+   "seed": 50001,
+   "hash_run1": "9dbcaad56ff674ae",
+   "hash_run2": "9dbcaad56ff674ae",
+   "hash_subprocess": "9dbcaad56ff674ae",
+   "identical": true,
+   "dr_draw": {
+    "task": "drawer",
+    "config": "nominal",
+    "frame_xy": [
+     0.6733026163112196,
+     0.020518538839301333
+    ],
+    "friction": 1.0,
+    "mass": 1.0,
+    "damping": 1.0,
+    "frictionloss": 1.0,
+    "actuator_gain": 1.0,
+    "timestep": 1.0
+   }
+  },
+  {
+   "task": "drawer",
+   "dr": "full",
+   "seed": 50000,
+   "hash_run1": "1b07539a4576040e",
+   "hash_run2": "1b07539a4576040e",
+   "hash_subprocess": "1b07539a4576040e",
+   "identical": true,
+   "dr_draw": {
+    "task": "drawer",
+    "config": "full",
+    "frame_xy": [
+     0.6487473128842175,
+     -0.037888295908098224
+    ],
+    "friction": 1.0448485030339287,
+    "mass": 1.4487548175322718,
+    "damping": 1.4142672215689807,
+    "frictionloss": 1.288319074411286,
+    "actuator_gain": 0.9572786691458743,
+    "timestep": 0.9291328719467222
+   }
+  },
+  {
+   "task": "drawer",
+   "dr": "full",
+   "seed": 50001,
+   "hash_run1": "6a47a31e5adfca0c",
+   "hash_run2": "6a47a31e5adfca0c",
+   "hash_subprocess": "6a47a31e5adfca0c",
+   "identical": true,
+   "dr_draw": {
+    "task": "drawer",
+    "config": "full",
+    "frame_xy": [
+     0.6777368217482928,
+     0.027358051785735103
+    ],
+    "friction": 0.6021591317150617,
+    "mass": 1.3394434510872162,
+    "damping": 1.3984358964862311,
+    "frictionloss": 0.6467286473224416,
+    "actuator_gain": 0.9812338062154385,
+    "timestep": 1.0167185462179438
+   }
+  },
+  {
+   "task": "drawer",
+   "note": "different seed must differ",
+   "seed": 50002,
+   "hash": "9c1fe90fa068ad1f"
+  }
+ ],
+ "all_identical": true
+}

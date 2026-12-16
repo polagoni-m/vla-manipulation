@@ -1,0 +1,51 @@
+WARNING: Nan, Inf or huge value in QPOS at DOF 23. The simulation is unstable. Time = 7.0800.
+
+WARNING: Nan, Inf or huge value in QVEL at DOF 15. The simulation is unstable. Time = 2.6480.
+
+WARNING: Nan, Inf or huge value in QVEL at DOF 15. The simulation is unstable. Time = 6.1861.
+
+peg_in_hole nominal 50/50
+peg_in_hole full 34/50
+peg_in_hole friction_lo 20/20
+peg_in_hole friction_hi 20/20
+peg_in_hole mass_lo 20/20
+peg_in_hole mass_hi 20/20
+peg_in_hole damping_lo 20/20
+peg_in_hole damping_hi 20/20
+peg_in_hole frictionloss_lo 20/20
+peg_in_hole frictionloss_hi 20/20
+peg_in_hole actuator_gain_lo 20/20
+peg_in_hole actuator_gain_hi 0/20
+peg_in_hole timestep_lo 20/20
+peg_in_hole timestep_hi 20/20
+peg_in_hole pose_only 20/20
+stack3 nominal 50/50
+stack3 full 49/50
+stack3 friction_lo 20/20
+stack3 friction_hi 20/20
+stack3 mass_lo 20/20
+stack3 mass_hi 18/20
+stack3 damping_lo 20/20
+stack3 damping_hi 20/20
+stack3 frictionloss_lo 20/20
+stack3 frictionloss_hi 20/20
+stack3 actuator_gain_lo 20/20
+stack3 actuator_gain_hi 20/20
+stack3 timestep_lo 20/20
+stack3 timestep_hi 20/20
+stack3 pose_only 20/20
+drawer nominal 50/50
+drawer full 50/50
+drawer friction_lo 20/20
+drawer friction_hi 20/20
+drawer mass_lo 20/20
+drawer mass_hi 20/20
+drawer damping_lo 20/20
+drawer damping_hi 20/20
+drawer frictionloss_lo 20/20
+drawer frictionloss_hi 20/20
+drawer actuator_gain_lo 20/20
+drawer actuator_gain_hi 20/20
+drawer timestep_lo 20/20
+drawer timestep_hi 20/20
+drawer pose_only 20/20

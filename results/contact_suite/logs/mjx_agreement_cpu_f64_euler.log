@@ -1,0 +1,3 @@
+cpu_f64_euler peg_in_hole: final task div median 0.000 mm, max 0.000 mm; success cpu 8/8 mjx 8/8
+cpu_f64_euler stack3: final task div median 0.021 mm, max 0.255 mm; success cpu 8/8 mjx 8/8
+cpu_f64_euler drawer: final task div median 0.026 mm, max 0.077 mm; success cpu 8/8 mjx 8/8

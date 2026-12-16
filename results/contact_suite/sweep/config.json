@@ -1,0 +1,46 @@
+{
+ "dts": [
+  0.0005,
+  0.001,
+  0.002,
+  0.005,
+  0.01,
+  0.02
+ ],
+ "solvers": [
+  "newton",
+  "cg",
+  "pgs"
+ ],
+ "iterations": [
+  1,
+  4,
+  20,
+  100
+ ],
+ "tasks": [
+  "peg_in_hole",
+  "stack3",
+  "drawer",
+  "tower"
+ ],
+ "seeds": [
+  20000,
+  20001,
+  20002,
+  20003,
+  20004,
+  20005,
+  20006,
+  20007,
+  20008,
+  20009
+ ],
+ "ls_iterations": 10,
+ "integrator": "implicitfast",
+ "cone": "pyramidal",
+ "mujoco": "4.1.0",
+ "python": "3.12.3",
+ "workers": 6,
+ "note": "wall_s is per-episode physics time measured inside worker processes running in parallel"
+}

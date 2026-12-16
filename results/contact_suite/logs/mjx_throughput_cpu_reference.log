@@ -1,0 +1,5 @@
+/usr/lib/python3.12/multiprocessing/popen_fork.py:66: RuntimeWarning: os.fork() was called. os.fork() is incompatible with multithreaded code, and JAX is multithreaded, so this will likely lead to a deadlock.
+  self.pid = os.fork()
+peg_in_hole cpu {'single_steps_per_s': 43553.48885424923, 'single_physics_only_steps_per_s': 111280.19962073097, 'pool_workers': 6, 'pool_episodes': 48, 'pool_steps_per_s': 160068.26975801014, 'pool_steps_per_s_incl_startup': 130360.11157817853}
+stack3 cpu {'single_steps_per_s': 29886.124526123836, 'single_physics_only_steps_per_s': 58963.91206269833, 'pool_workers': 6, 'pool_episodes': 48, 'pool_steps_per_s': 110068.58640884001, 'pool_steps_per_s_incl_startup': 103299.85561657367}
+drawer cpu {'single_steps_per_s': 39722.3669300791, 'single_physics_only_steps_per_s': 90802.54850287848, 'pool_workers': 6, 'pool_episodes': 48, 'pool_steps_per_s': 170792.50297905612, 'pool_steps_per_s_incl_startup': 91825.84732348956}

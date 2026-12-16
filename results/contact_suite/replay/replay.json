@@ -1,0 +1,1433 @@
+{
+ "n_failed": 17,
+ "option_fixes": {
+  "dt_1ms": {
+   "timestep": 0.001
+  },
+  "elliptic": {
+   "cone": "elliptic"
+  },
+  "pgs": {
+   "solver": "pgs"
+  },
+  "iterations_100": {
+   "iterations": 100
+  }
+ },
+ "rows": [
+  {
+   "task": "peg_in_hole",
+   "seed": 10005,
+   "draw": {
+    "task": "peg_in_hole",
+    "config": "full",
+    "hole_xy": [
+     0.5269022976110749,
+     -0.013732938721120896
+    ],
+    "friction": 1.380733805208412,
+    "mass": 1.2877545058779891,
+    "damping": 1.0178369121044444,
+    "frictionloss": 0.8874351355670618,
+    "actuator_gain": 1.0538345150720407,
+    "timestep": 1.0715620881333248
+   },
+   "logged": {
+    "success": false,
+    "unstable": false
+   },
+   "replay": {
+    "success": false,
+    "unstable": false,
+    "hash": "def1aceeda9a8a1a"
+   },
+   "replay_identical": true,
+   "reset_one_factor": {
+    "friction": {
+     "success": false,
+     "unstable": false,
+     "hash": "32fc7378a85ce956"
+    },
+    "mass": {
+     "success": false,
+     "unstable": false,
+     "hash": "def1aceeda9a8a1a"
+    },
+    "damping": {
+     "success": false,
+     "unstable": false,
+     "hash": "7fe13076f2ad3ae6"
+    },
+    "frictionloss": {
+     "success": false,
+     "unstable": false,
+     "hash": "def1aceeda9a8a1a"
+    },
+    "actuator_gain": {
+     "success": true,
+     "unstable": false,
+     "hash": "9eb3f87b2ac17c76"
+    },
+    "timestep": {
+     "success": false,
+     "unstable": false,
+     "hash": "38b2674873631ba5"
+    }
+   },
+   "option_fixes": {
+    "dt_1ms": {
+     "success": false,
+     "unstable": false,
+     "hash": "f12c95ca3f47551e"
+    },
+    "elliptic": {
+     "success": false,
+     "unstable": false,
+     "hash": "4301be603b03eac5"
+    },
+    "pgs": {
+     "success": false,
+     "unstable": false,
+     "hash": "e9ed152594edcd6a"
+    },
+    "iterations_100": {
+     "success": false,
+     "unstable": false,
+     "hash": "def1aceeda9a8a1a"
+    }
+   }
+  },
+  {
+   "task": "peg_in_hole",
+   "seed": 10009,
+   "draw": {
+    "task": "peg_in_hole",
+    "config": "full",
+    "hole_xy": [
+     0.5517871782331945,
+     0.00489474980806702
+    ],
+    "friction": 1.0829886753256646,
+    "mass": 1.0498906911293806,
+    "damping": 1.260636986778275,
+    "frictionloss": 0.943653277650949,
+    "actuator_gain": 1.0770921042746449,
+    "timestep": 0.9037986917601734
+   },
+   "logged": {
+    "success": false,
+    "unstable": false
+   },
+   "replay": {
+    "success": false,
+    "unstable": false,
+    "hash": "6ac8bbca4b57125d"
+   },
+   "replay_identical": true,
+   "reset_one_factor": {
+    "friction": {
+     "success": false,
+     "unstable": false,
+     "hash": "3cf9f5e6e6b8ed79"
+    },
+    "mass": {
+     "success": false,
+     "unstable": false,
+     "hash": "6ac8bbca4b57125d"
+    },
+    "damping": {
+     "success": false,
+     "unstable": false,
+     "hash": "7e17685ae473acd8"
+    },
+    "frictionloss": {
+     "success": false,
+     "unstable": false,
+     "hash": "6ac8bbca4b57125d"
+    },
+    "actuator_gain": {
+     "success": true,
+     "unstable": false,
+     "hash": "48ac06f3198d4683"
+    },
+    "timestep": {
+     "success": false,
+     "unstable": false,
+     "hash": "cc946aa63c9b5b7a"
+    }
+   },
+   "option_fixes": {
+    "dt_1ms": {
+     "success": false,
+     "unstable": false,
+     "hash": "ebbfd4ecdda960f6"
+    },
+    "elliptic": {
+     "success": false,
+     "unstable": false,
+     "hash": "c514e85952484ce9"
+    },
+    "pgs": {
+     "success": false,
+     "unstable": false,
+     "hash": "307113687bb46321"
+    },
+    "iterations_100": {
+     "success": false,
+     "unstable": false,
+     "hash": "6ac8bbca4b57125d"
+    }
+   }
+  },
+  {
+   "task": "peg_in_hole",
+   "seed": 10010,
+   "draw": {
+    "task": "peg_in_hole",
+    "config": "full",
+    "hole_xy": [
+     0.5200694362007289,
+     -0.03668554968819426
+    ],
+    "friction": 1.1808516231576704,
+    "mass": 1.4958040479827184,
+    "damping": 1.4525977390004607,
+    "frictionloss": 0.8622426383332582,
+    "actuator_gain": 1.0485268290428371,
+    "timestep": 0.901677899637304
+   },
+   "logged": {
+    "success": false,
+    "unstable": false
+   },
+   "replay": {
+    "success": false,
+    "unstable": false,
+    "hash": "1c7ca0f26d74c286"
+   },
+   "replay_identical": true,
+   "reset_one_factor": {
+    "friction": {
+     "success": false,
+     "unstable": false,
+     "hash": "364f06cbc318cf86"
+    },
+    "mass": {
+     "success": false,
+     "unstable": false,
+     "hash": "1c7ca0f26d74c286"
+    },
+    "damping": {
+     "success": false,
+     "unstable": false,
+     "hash": "7d9309391c4dbc82"
+    },
+    "frictionloss": {
+     "success": false,
+     "unstable": false,
+     "hash": "1c7ca0f26d74c286"
+    },
+    "actuator_gain": {
+     "success": true,
+     "unstable": false,
+     "hash": "0d7f6436421823f2"
+    },
+    "timestep": {
+     "success": false,
+     "unstable": false,
+     "hash": "9bfa2272e922c21c"
+    }
+   },
+   "option_fixes": {
+    "dt_1ms": {
+     "success": false,
+     "unstable": false,
+     "hash": "a53d3fd8df600b3b"
+    },
+    "elliptic": {
+     "success": false,
+     "unstable": false,
+     "hash": "b2399200a0c9aedf"
+    },
+    "pgs": {
+     "success": false,
+     "unstable": false,
+     "hash": "d6be8ce97763f25f"
+    },
+    "iterations_100": {
+     "success": false,
+     "unstable": false,
+     "hash": "1c7ca0f26d74c286"
+    }
+   }
+  },
+  {
+   "task": "peg_in_hole",
+   "seed": 10011,
+   "draw": {
+    "task": "peg_in_hole",
+    "config": "full",
+    "hole_xy": [
+     0.5499351351844525,
+     0.029333067007377457
+    ],
+    "friction": 0.8429303305508471,
+    "mass": 0.8734775836563379,
+    "damping": 1.045314037168595,
+    "frictionloss": 1.2029287599394336,
+    "actuator_gain": 1.176832207213428,
+    "timestep": 0.9243397809900384
+   },
+   "logged": {
+    "success": false,
+    "unstable": false
+   },
+   "replay": {
+    "success": false,
+    "unstable": false,
+    "hash": "beee8f16b7b22bd9"
+   },
+   "replay_identical": true,
+   "reset_one_factor": {
+    "friction": {
+     "success": false,
+     "unstable": false,
+     "hash": "0ef9e451ab6b7603"
+    },
+    "mass": {
+     "success": false,
+     "unstable": false,
+     "hash": "beee8f16b7b22bd9"
+    },
+    "damping": {
+     "success": false,
+     "unstable": false,
+     "hash": "396613ea6bb8ffbc"
+    },
+    "frictionloss": {
+     "success": false,
+     "unstable": false,
+     "hash": "beee8f16b7b22bd9"
+    },
+    "actuator_gain": {
+     "success": true,
+     "unstable": false,
+     "hash": "6b0ef40ed5f0b1be"
+    },
+    "timestep": {
+     "success": false,
+     "unstable": false,
+     "hash": "70ff992e2b2f4cfa"
+    }
+   },
+   "option_fixes": {
+    "dt_1ms": {
+     "success": false,
+     "unstable": false,
+     "hash": "85b5834fb995ae4a"
+    },
+    "elliptic": {
+     "success": false,
+     "unstable": false,
+     "hash": "de662fa501539e34"
+    },
+    "pgs": {
+     "success": false,
+     "unstable": false,
+     "hash": "d8ebcc02b0f5e64d"
+    },
+    "iterations_100": {
+     "success": false,
+     "unstable": false,
+     "hash": "beee8f16b7b22bd9"
+    }
+   }
+  },
+  {
+   "task": "peg_in_hole",
+   "seed": 10019,
+   "draw": {
+    "task": "peg_in_hole",
+    "config": "full",
+    "hole_xy": [
+     0.5636543283544686,
+     0.0021025513920139294
+    ],
+    "friction": 0.796644243678433,
+    "mass": 0.8013630115969431,
+    "damping": 1.2690737081858017,
+    "frictionloss": 0.8047003074658429,
+    "actuator_gain": 1.1609642558951787,
+    "timestep": 1.0767114211147082
+   },
+   "logged": {
+    "success": false,
+    "unstable": false
+   },
+   "replay": {
+    "success": false,
+    "unstable": false,
+    "hash": "d91edcfab6f303e7"
+   },
+   "replay_identical": true,
+   "reset_one_factor": {
+    "friction": {
+     "success": false,
+     "unstable": false,
+     "hash": "06782aadd6e21d67"
+    },
+    "mass": {
+     "success": false,
+     "unstable": false,
+     "hash": "d91edcfab6f303e7"
+    },
+    "damping": {
+     "success": false,
+     "unstable": false,
+     "hash": "b337a5083680150f"
+    },
+    "frictionloss": {
+     "success": false,
+     "unstable": false,
+     "hash": "d91edcfab6f303e7"
+    },
+    "actuator_gain": {
+     "success": true,
+     "unstable": false,
+     "hash": "22abc22bf913814f"
+    },
+    "timestep": {
+     "success": false,
+     "unstable": false,
+     "hash": "9cfe6e3019220d46"
+    }
+   },
+   "option_fixes": {
+    "dt_1ms": {
+     "success": false,
+     "unstable": false,
+     "hash": "4632dbb586b901a4"
+    },
+    "elliptic": {
+     "success": false,
+     "unstable": false,
+     "hash": "a0ea7343c9341fce"
+    },
+    "pgs": {
+     "success": false,
+     "unstable": false,
+     "hash": "38975105afca6ef1"
+    },
+    "iterations_100": {
+     "success": false,
+     "unstable": false,
+     "hash": "d91edcfab6f303e7"
+    }
+   }
+  },
+  {
+   "task": "peg_in_hole",
+   "seed": 10022,
+   "draw": {
+    "task": "peg_in_hole",
+    "config": "full",
+    "hole_xy": [
+     0.5673788832262205,
+     0.019045012171993336
+    ],
+    "friction": 1.2048487655816755,
+    "mass": 0.8615833246579387,
+    "damping": 0.5283582710939236,
+    "frictionloss": 1.3656504529322542,
+    "actuator_gain": 1.1701566394269298,
+    "timestep": 0.9354750862192651
+   },
+   "logged": {
+    "success": false,
+    "unstable": false
+   },
+   "replay": {
+    "success": false,
+    "unstable": false,
+    "hash": "3dd64e600ed8ee2e"
+   },
+   "replay_identical": true,
+   "reset_one_factor": {
+    "friction": {
+     "success": false,
+     "unstable": false,
+     "hash": "f1227781971a3b62"
+    },
+    "mass": {
+     "success": false,
+     "unstable": false,
+     "hash": "3dd64e600ed8ee2e"
+    },
+    "damping": {
+     "success": false,
+     "unstable": false,
+     "hash": "49fa10c0f4745ec3"
+    },
+    "frictionloss": {
+     "success": false,
+     "unstable": false,
+     "hash": "3dd64e600ed8ee2e"
+    },
+    "actuator_gain": {
+     "success": true,
+     "unstable": false,
+     "hash": "8bde1d50e6c2817f"
+    },
+    "timestep": {
+     "success": false,
+     "unstable": false,
+     "hash": "674fd36116b11c81"
+    }
+   },
+   "option_fixes": {
+    "dt_1ms": {
+     "success": false,
+     "unstable": false,
+     "hash": "729290da3a297387"
+    },
+    "elliptic": {
+     "success": false,
+     "unstable": false,
+     "hash": "b3d66774465ce96b"
+    },
+    "pgs": {
+     "success": false,
+     "unstable": false,
+     "hash": "de5b80881941ca54"
+    },
+    "iterations_100": {
+     "success": false,
+     "unstable": false,
+     "hash": "3dd64e600ed8ee2e"
+    }
+   }
+  },
+  {
+   "task": "peg_in_hole",
+   "seed": 10023,
+   "draw": {
+    "task": "peg_in_hole",
+    "config": "full",
+    "hole_xy": [
+     0.5627572155393619,
+     0.01880633331287377
+    ],
+    "friction": 1.202320901473021,
+    "mass": 1.3435005380004292,
+    "damping": 1.1841461665837565,
+    "frictionloss": 1.4284428800523363,
+    "actuator_gain": 1.1808817454633842,
+    "timestep": 1.0953636148710657
+   },
+   "logged": {
+    "success": false,
+    "unstable": false
+   },
+   "replay": {
+    "success": false,
+    "unstable": false,
+    "hash": "a7694a999fd7843e"
+   },
+   "replay_identical": true,
+   "reset_one_factor": {
+    "friction": {
+     "success": false,
+     "unstable": false,
+     "hash": "2315569e952a656f"
+    },
+    "mass": {
+     "success": false,
+     "unstable": false,
+     "hash": "a7694a999fd7843e"
+    },
+    "damping": {
+     "success": false,
+     "unstable": false,
+     "hash": "136c388bebef029e"
+    },
+    "frictionloss": {
+     "success": false,
+     "unstable": false,
+     "hash": "a7694a999fd7843e"
+    },
+    "actuator_gain": {
+     "success": true,
+     "unstable": false,
+     "hash": "42221c9187536f44"
+    },
+    "timestep": {
+     "success": false,
+     "unstable": false,
+     "hash": "ffb86c4d4a3c4d3f"
+    }
+   },
+   "option_fixes": {
+    "dt_1ms": {
+     "success": false,
+     "unstable": false,
+     "hash": "0d489d100ae65bd3"
+    },
+    "elliptic": {
+     "success": false,
+     "unstable": false,
+     "hash": "1af28c392c6077d1"
+    },
+    "pgs": {
+     "success": false,
+     "unstable": false,
+     "hash": "1c720ad29478c98c"
+    },
+    "iterations_100": {
+     "success": false,
+     "unstable": false,
+     "hash": "a7694a999fd7843e"
+    }
+   }
+  },
+  {
+   "task": "peg_in_hole",
+   "seed": 10032,
+   "draw": {
+    "task": "peg_in_hole",
+    "config": "full",
+    "hole_xy": [
+     0.5880036300368449,
+     -0.037152503380787016
+    ],
+    "friction": 0.9422424267745454,
+    "mass": 1.496729840565295,
+    "damping": 0.8797014805819586,
+    "frictionloss": 1.3113724232793311,
+    "actuator_gain": 1.18947201461264,
+    "timestep": 0.9018683914684856
+   },
+   "logged": {
+    "success": false,
+    "unstable": false
+   },
+   "replay": {
+    "success": false,
+    "unstable": false,
+    "hash": "9d27794fe6ddc412"
+   },
+   "replay_identical": true,
+   "reset_one_factor": {
+    "friction": {
+     "success": false,
+     "unstable": false,
+     "hash": "8f0b7c18ac5cac89"
+    },
+    "mass": {
+     "success": false,
+     "unstable": false,
+     "hash": "9d27794fe6ddc412"
+    },
+    "damping": {
+     "success": false,
+     "unstable": false,
+     "hash": "885fe05177de2652"
+    },
+    "frictionloss": {
+     "success": false,
+     "unstable": false,
+     "hash": "9d27794fe6ddc412"
+    },
+    "actuator_gain": {
+     "success": true,
+     "unstable": false,
+     "hash": "f1e9ecb5327554b4"
+    },
+    "timestep": {
+     "success": false,
+     "unstable": false,
+     "hash": "93ce357f2692095e"
+    }
+   },
+   "option_fixes": {
+    "dt_1ms": {
+     "success": false,
+     "unstable": false,
+     "hash": "4abddddf7a40197c"
+    },
+    "elliptic": {
+     "success": false,
+     "unstable": false,
+     "hash": "e9dcab1181bb8f2b"
+    },
+    "pgs": {
+     "success": false,
+     "unstable": false,
+     "hash": "16b5f55c6a5a28f6"
+    },
+    "iterations_100": {
+     "success": false,
+     "unstable": false,
+     "hash": "9d27794fe6ddc412"
+    }
+   }
+  },
+  {
+   "task": "peg_in_hole",
+   "seed": 10033,
+   "draw": {
+    "task": "peg_in_hole",
+    "config": "full",
+    "hole_xy": [
+     0.5192829468993326,
+     0.01662226248692302
+    ],
+    "friction": 1.0483806009733168,
+    "mass": 1.378045725785407,
+    "damping": 1.3013258196839872,
+    "frictionloss": 0.8328550072968077,
+    "actuator_gain": 1.1795217132831026,
+    "timestep": 1.0115347353132396
+   },
+   "logged": {
+    "success": false,
+    "unstable": false
+   },
+   "replay": {
+    "success": false,
+    "unstable": false,
+    "hash": "0cc0a79df59f5615"
+   },
+   "replay_identical": true,
+   "reset_one_factor": {
+    "friction": {
+     "success": false,
+     "unstable": false,
+     "hash": "0980b6582ab95642"
+    },
+    "mass": {
+     "success": false,
+     "unstable": false,
+     "hash": "0cc0a79df59f5615"
+    },
+    "damping": {
+     "success": false,
+     "unstable": false,
+     "hash": "c9d2c80c12b1a385"
+    },
+    "frictionloss": {
+     "success": false,
+     "unstable": false,
+     "hash": "0cc0a79df59f5615"
+    },
+    "actuator_gain": {
+     "success": true,
+     "unstable": false,
+     "hash": "c9f091962fc12cfd"
+    },
+    "timestep": {
+     "success": false,
+     "unstable": false,
+     "hash": "e7d1b2a494f94dc6"
+    }
+   },
+   "option_fixes": {
+    "dt_1ms": {
+     "success": false,
+     "unstable": false,
+     "hash": "aefb18a134e50587"
+    },
+    "elliptic": {
+     "success": false,
+     "unstable": false,
+     "hash": "c605e676a8be0556"
+    },
+    "pgs": {
+     "success": false,
+     "unstable": false,
+     "hash": "e7ecca532ce46922"
+    },
+    "iterations_100": {
+     "success": false,
+     "unstable": false,
+     "hash": "0cc0a79df59f5615"
+    }
+   }
+  },
+  {
+   "task": "peg_in_hole",
+   "seed": 10034,
+   "draw": {
+    "task": "peg_in_hole",
+    "config": "full",
+    "hole_xy": [
+     0.5557276477072356,
+     0.0006557396084690414
+    ],
+    "friction": 1.0720453780724155,
+    "mass": 1.2382737861144557,
+    "damping": 0.5078178007009996,
+    "frictionloss": 1.142731502855657,
+    "actuator_gain": 1.1386518024136305,
+    "timestep": 0.924302465447506
+   },
+   "logged": {
+    "success": false,
+    "unstable": false
+   },
+   "replay": {
+    "success": false,
+    "unstable": false,
+    "hash": "1b62e2918aa328c9"
+   },
+   "replay_identical": true,
+   "reset_one_factor": {
+    "friction": {
+     "success": false,
+     "unstable": false,
+     "hash": "21b68949577767c9"
+    },
+    "mass": {
+     "success": false,
+     "unstable": false,
+     "hash": "1b62e2918aa328c9"
+    },
+    "damping": {
+     "success": false,
+     "unstable": false,
+     "hash": "1746108cbe79bfc7"
+    },
+    "frictionloss": {
+     "success": false,
+     "unstable": false,
+     "hash": "1b62e2918aa328c9"
+    },
+    "actuator_gain": {
+     "success": true,
+     "unstable": false,
+     "hash": "d9a49aa144dfbd5c"
+    },
+    "timestep": {
+     "success": false,
+     "unstable": false,
+     "hash": "40e85aa0002aef72"
+    }
+   },
+   "option_fixes": {
+    "dt_1ms": {
+     "success": false,
+     "unstable": false,
+     "hash": "c0b6c8dd2adde260"
+    },
+    "elliptic": {
+     "success": false,
+     "unstable": false,
+     "hash": "65b8d801765119bc"
+    },
+    "pgs": {
+     "success": false,
+     "unstable": false,
+     "hash": "74407ca2c72d0faa"
+    },
+    "iterations_100": {
+     "success": false,
+     "unstable": false,
+     "hash": "1b62e2918aa328c9"
+    }
+   }
+  },
+  {
+   "task": "peg_in_hole",
+   "seed": 10036,
+   "draw": {
+    "task": "peg_in_hole",
+    "config": "full",
+    "hole_xy": [
+     0.5166387064303429,
+     -0.0007721764357854419
+    ],
+    "friction": 0.8869973441823104,
+    "mass": 1.2888848974908056,
+    "damping": 1.020894696424656,
+    "frictionloss": 0.7345847468710736,
+    "actuator_gain": 1.1606351530647414,
+    "timestep": 0.9546180728490938
+   },
+   "logged": {
+    "success": false,
+    "unstable": false
+   },
+   "replay": {
+    "success": false,
+    "unstable": false,
+    "hash": "4c24b0401955ca92"
+   },
+   "replay_identical": true,
+   "reset_one_factor": {
+    "friction": {
+     "success": false,
+     "unstable": false,
+     "hash": "3232f16de3ef7aac"
+    },
+    "mass": {
+     "success": false,
+     "unstable": false,
+     "hash": "4c24b0401955ca92"
+    },
+    "damping": {
+     "success": false,
+     "unstable": false,
+     "hash": "cefd1592e207818f"
+    },
+    "frictionloss": {
+     "success": false,
+     "unstable": false,
+     "hash": "4c24b0401955ca92"
+    },
+    "actuator_gain": {
+     "success": true,
+     "unstable": false,
+     "hash": "93c61061310820c9"
+    },
+    "timestep": {
+     "success": false,
+     "unstable": false,
+     "hash": "a957dfbc46efe48c"
+    }
+   },
+   "option_fixes": {
+    "dt_1ms": {
+     "success": false,
+     "unstable": false,
+     "hash": "caf440c4dda9547b"
+    },
+    "elliptic": {
+     "success": false,
+     "unstable": false,
+     "hash": "9a4a8eb3493d564b"
+    },
+    "pgs": {
+     "success": false,
+     "unstable": false,
+     "hash": "f760114edd935a36"
+    },
+    "iterations_100": {
+     "success": false,
+     "unstable": false,
+     "hash": "4c24b0401955ca92"
+    }
+   }
+  },
+  {
+   "task": "peg_in_hole",
+   "seed": 10037,
+   "draw": {
+    "task": "peg_in_hole",
+    "config": "full",
+    "hole_xy": [
+     0.5503623533827467,
+     -0.03085982906036578
+    ],
+    "friction": 1.269438952427769,
+    "mass": 1.4807887834659135,
+    "damping": 1.3056893824521167,
+    "frictionloss": 0.5065082438673356,
+    "actuator_gain": 1.194981340959594,
+    "timestep": 0.9916729131487848
+   },
+   "logged": {
+    "success": false,
+    "unstable": false
+   },
+   "replay": {
+    "success": false,
+    "unstable": false,
+    "hash": "f0b2d47bd92c912f"
+   },
+   "replay_identical": true,
+   "reset_one_factor": {
+    "friction": {
+     "success": false,
+     "unstable": false,
+     "hash": "eb74871aa72f5a8b"
+    },
+    "mass": {
+     "success": false,
+     "unstable": false,
+     "hash": "f0b2d47bd92c912f"
+    },
+    "damping": {
+     "success": false,
+     "unstable": false,
+     "hash": "10e08d274943f8be"
+    },
+    "frictionloss": {
+     "success": false,
+     "unstable": false,
+     "hash": "f0b2d47bd92c912f"
+    },
+    "actuator_gain": {
+     "success": true,
+     "unstable": false,
+     "hash": "6390735e0aaabe43"
+    },
+    "timestep": {
+     "success": false,
+     "unstable": false,
+     "hash": "2a2f580bfe244f62"
+    }
+   },
+   "option_fixes": {
+    "dt_1ms": {
+     "success": false,
+     "unstable": false,
+     "hash": "e9b8849698ce0686"
+    },
+    "elliptic": {
+     "success": false,
+     "unstable": false,
+     "hash": "91242ae956ce9b1f"
+    },
+    "pgs": {
+     "success": false,
+     "unstable": false,
+     "hash": "b45c2674629363cd"
+    },
+    "iterations_100": {
+     "success": false,
+     "unstable": false,
+     "hash": "f0b2d47bd92c912f"
+    }
+   }
+  },
+  {
+   "task": "peg_in_hole",
+   "seed": 10040,
+   "draw": {
+    "task": "peg_in_hole",
+    "config": "full",
+    "hole_xy": [
+     0.53850703889918,
+     0.03657374187538235
+    ],
+    "friction": 0.6766594084477036,
+    "mass": 0.9616830742352596,
+    "damping": 1.446672102279227,
+    "frictionloss": 1.288440871459193,
+    "actuator_gain": 1.0714811082959288,
+    "timestep": 0.9245766108611332
+   },
+   "logged": {
+    "success": false,
+    "unstable": false
+   },
+   "replay": {
+    "success": false,
+    "unstable": false,
+    "hash": "1f9d1411cf01904b"
+   },
+   "replay_identical": true,
+   "reset_one_factor": {
+    "friction": {
+     "success": false,
+     "unstable": false,
+     "hash": "19bc742b09f6f2d7"
+    },
+    "mass": {
+     "success": false,
+     "unstable": false,
+     "hash": "1f9d1411cf01904b"
+    },
+    "damping": {
+     "success": true,
+     "unstable": false,
+     "hash": "67ba3de1830b4650"
+    },
+    "frictionloss": {
+     "success": false,
+     "unstable": false,
+     "hash": "1f9d1411cf01904b"
+    },
+    "actuator_gain": {
+     "success": true,
+     "unstable": false,
+     "hash": "db7692a461e58e27"
+    },
+    "timestep": {
+     "success": false,
+     "unstable": false,
+     "hash": "c3474a583f174813"
+    }
+   },
+   "option_fixes": {
+    "dt_1ms": {
+     "success": false,
+     "unstable": false,
+     "hash": "0cdb6afdaa3dda3d"
+    },
+    "elliptic": {
+     "success": false,
+     "unstable": false,
+     "hash": "f758085b168a3d18"
+    },
+    "pgs": {
+     "success": false,
+     "unstable": false,
+     "hash": "81dec6fc65d2f756"
+    },
+    "iterations_100": {
+     "success": false,
+     "unstable": false,
+     "hash": "1f9d1411cf01904b"
+    }
+   }
+  },
+  {
+   "task": "peg_in_hole",
+   "seed": 10043,
+   "draw": {
+    "task": "peg_in_hole",
+    "config": "full",
+    "hole_xy": [
+     0.5723940326547785,
+     0.004835719983951187
+    ],
+    "friction": 0.6517151752541677,
+    "mass": 1.4882434343156443,
+    "damping": 0.8285191731350746,
+    "frictionloss": 0.6385040882861286,
+    "actuator_gain": 1.1609535116381875,
+    "timestep": 0.9226788430946701
+   },
+   "logged": {
+    "success": false,
+    "unstable": false
+   },
+   "replay": {
+    "success": false,
+    "unstable": false,
+    "hash": "cfd6283f1c7c76e4"
+   },
+   "replay_identical": true,
+   "reset_one_factor": {
+    "friction": {
+     "success": false,
+     "unstable": false,
+     "hash": "dfb572dab54189fa"
+    },
+    "mass": {
+     "success": false,
+     "unstable": false,
+     "hash": "cfd6283f1c7c76e4"
+    },
+    "damping": {
+     "success": false,
+     "unstable": false,
+     "hash": "139c1926f8d304a8"
+    },
+    "frictionloss": {
+     "success": false,
+     "unstable": false,
+     "hash": "cfd6283f1c7c76e4"
+    },
+    "actuator_gain": {
+     "success": true,
+     "unstable": false,
+     "hash": "494e425f2375baa1"
+    },
+    "timestep": {
+     "success": false,
+     "unstable": false,
+     "hash": "a92135d648cadf34"
+    }
+   },
+   "option_fixes": {
+    "dt_1ms": {
+     "success": false,
+     "unstable": false,
+     "hash": "0182dc88b0449400"
+    },
+    "elliptic": {
+     "success": false,
+     "unstable": false,
+     "hash": "333844a41b8b9200"
+    },
+    "pgs": {
+     "success": false,
+     "unstable": false,
+     "hash": "f329c995946c436e"
+    },
+    "iterations_100": {
+     "success": false,
+     "unstable": false,
+     "hash": "cfd6283f1c7c76e4"
+    }
+   }
+  },
+  {
+   "task": "peg_in_hole",
+   "seed": 10045,
+   "draw": {
+    "task": "peg_in_hole",
+    "config": "full",
+    "hole_xy": [
+     0.5653006551281256,
+     0.0349667707280217
+    ],
+    "friction": 1.273519966035382,
+    "mass": 0.8969919052417552,
+    "damping": 0.7718099320269689,
+    "frictionloss": 0.5541496904049236,
+    "actuator_gain": 1.1997776993083533,
+    "timestep": 0.9252240713503361
+   },
+   "logged": {
+    "success": false,
+    "unstable": false
+   },
+   "replay": {
+    "success": false,
+    "unstable": false,
+    "hash": "e5e36c155ba07db0"
+   },
+   "replay_identical": true,
+   "reset_one_factor": {
+    "friction": {
+     "success": false,
+     "unstable": false,
+     "hash": "3636f8e88c767be0"
+    },
+    "mass": {
+     "success": false,
+     "unstable": false,
+     "hash": "e5e36c155ba07db0"
+    },
+    "damping": {
+     "success": false,
+     "unstable": false,
+     "hash": "184bdaea893cf4a5"
+    },
+    "frictionloss": {
+     "success": false,
+     "unstable": false,
+     "hash": "e5e36c155ba07db0"
+    },
+    "actuator_gain": {
+     "success": true,
+     "unstable": false,
+     "hash": "bf56a2c9835f427d"
+    },
+    "timestep": {
+     "success": false,
+     "unstable": false,
+     "hash": "edc64937a9df186f"
+    }
+   },
+   "option_fixes": {
+    "dt_1ms": {
+     "success": false,
+     "unstable": false,
+     "hash": "03639f398e6a949c"
+    },
+    "elliptic": {
+     "success": false,
+     "unstable": false,
+     "hash": "00c755f35171d7e7"
+    },
+    "pgs": {
+     "success": false,
+     "unstable": false,
+     "hash": "081911efc678162f"
+    },
+    "iterations_100": {
+     "success": false,
+     "unstable": false,
+     "hash": "e5e36c155ba07db0"
+    }
+   }
+  },
+  {
+   "task": "peg_in_hole",
+   "seed": 10049,
+   "draw": {
+    "task": "peg_in_hole",
+    "config": "full",
+    "hole_xy": [
+     0.5532112312544982,
+     0.008964643576105193
+    ],
+    "friction": 1.2787657935589012,
+    "mass": 0.9604437362346574,
+    "damping": 1.126517597491038,
+    "frictionloss": 0.9265102513701406,
+    "actuator_gain": 1.0371509062701985,
+    "timestep": 0.9557130779062863
+   },
+   "logged": {
+    "success": false,
+    "unstable": false
+   },
+   "replay": {
+    "success": false,
+    "unstable": false,
+    "hash": "1ce12d02a18984e1"
+   },
+   "replay_identical": true,
+   "reset_one_factor": {
+    "friction": {
+     "success": true,
+     "unstable": false,
+     "hash": "6da6f7e3d77f825b"
+    },
+    "mass": {
+     "success": false,
+     "unstable": false,
+     "hash": "1ce12d02a18984e1"
+    },
+    "damping": {
+     "success": false,
+     "unstable": false,
+     "hash": "da5411bb3edf1d8e"
+    },
+    "frictionloss": {
+     "success": false,
+     "unstable": false,
+     "hash": "1ce12d02a18984e1"
+    },
+    "actuator_gain": {
+     "success": true,
+     "unstable": false,
+     "hash": "04d3286c91b8b8a6"
+    },
+    "timestep": {
+     "success": false,
+     "unstable": false,
+     "hash": "c0d6b2fdf3a973bc"
+    }
+   },
+   "option_fixes": {
+    "dt_1ms": {
+     "success": false,
+     "unstable": false,
+     "hash": "3d25307dbe961d62"
+    },
+    "elliptic": {
+     "success": false,
+     "unstable": false,
+     "hash": "b7f9275f5d9e3131"
+    },
+    "pgs": {
+     "success": false,
+     "unstable": false,
+     "hash": "1a352001538a0547"
+    },
+    "iterations_100": {
+     "success": false,
+     "unstable": false,
+     "hash": "1ce12d02a18984e1"
+    }
+   }
+  },
+  {
+   "task": "stack3",
+   "seed": 10032,
+   "draw": {
+    "task": "stack3",
+    "config": "full",
+    "block_xy": [
+     [
+      0.5880036300368449,
+      -0.037152503380787016
+     ],
+     [
+      0.5055606066936363,
+      0.21820141231091214
+     ],
+     [
+      0.49594029611639173,
+      0.13700386624290575
+     ]
+    ],
+    "block_yaw": [
+     0.24801828715330337,
+     -0.25690795037296266,
+     0.05585485048319988
+    ],
+    "friction": 0.6443883210496674,
+    "mass": 1.3692379248754805,
+    "damping": 0.8731412182905433,
+    "frictionloss": 0.6168409200311799,
+    "actuator_gain": 0.8802668432172656,
+    "timestep": 1.0362030376345321
+   },
+   "logged": {
+    "success": false,
+    "unstable": true
+   },
+   "replay": {
+    "success": false,
+    "unstable": true,
+    "hash": "d7debfaddb3f8e77"
+   },
+   "replay_identical": true,
+   "reset_one_factor": {
+    "friction": {
+     "success": true,
+     "unstable": false,
+     "hash": "3c8a090beae2a7e4"
+    },
+    "mass": {
+     "success": true,
+     "unstable": false,
+     "hash": "77758cb78fefc2e1"
+    },
+    "damping": {
+     "success": false,
+     "unstable": true,
+     "hash": "20f044d506a826f4"
+    },
+    "frictionloss": {
+     "success": false,
+     "unstable": true,
+     "hash": "d7debfaddb3f8e77"
+    },
+    "actuator_gain": {
+     "success": false,
+     "unstable": true,
+     "hash": "69a2a8c7a1a2e46b"
+    },
+    "timestep": {
+     "success": true,
+     "unstable": false,
+     "hash": "ee66147d3ecb5227"
+    },
+    "block_yaw": {
+     "success": true,
+     "unstable": false,
+     "hash": "7275f76e1cc1851c"
+    }
+   },
+   "option_fixes": {
+    "dt_1ms": {
+     "success": true,
+     "unstable": false,
+     "hash": "2ec57c16d31f375c"
+    },
+    "elliptic": {
+     "success": false,
+     "unstable": false,
+     "hash": "f77780cd4c7edfaa"
+    },
+    "pgs": {
+     "success": false,
+     "unstable": true,
+     "hash": "5665952b94985203"
+    },
+    "iterations_100": {
+     "success": false,
+     "unstable": true,
+     "hash": "d7debfaddb3f8e77"
+    }
+   }
+  }
+ ]
+}

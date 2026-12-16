@@ -1,0 +1,3 @@
+gpu_f32_implicitfast peg_in_hole: final task div median 0.002 mm, max 0.004 mm; success cpu 8/8 mjx 8/8
+gpu_f32_implicitfast stack3: final task div median 0.031 mm, max 0.282 mm; success cpu 8/8 mjx 8/8
+gpu_f32_implicitfast drawer: final task div median 0.018 mm, max 0.078 mm; success cpu 8/8 mjx 8/8

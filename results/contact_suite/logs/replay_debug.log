@@ -1,0 +1,31 @@
+WARNING: Nan, Inf or huge value in QVEL at DOF 15. The simulation is unstable. Time = 6.1861.
+
+WARNING: Nan, Inf or huge value in QVEL at DOF 15. The simulation is unstable. Time = 6.1861.
+
+WARNING: Nan, Inf or huge value in QVEL at DOF 15. The simulation is unstable. Time = 2.8019.
+
+WARNING: Nan, Inf or huge value in QVEL at DOF 15. The simulation is unstable. Time = 6.1861.
+
+WARNING: Nan, Inf or huge value in QVEL at DOF 15. The simulation is unstable. Time = 5.1251.
+
+WARNING: Nan, Inf or huge value in QVEL at DOF 15. The simulation is unstable. Time = 3.9210.
+
+WARNING: Nan, Inf or huge value in QVEL at DOF 15. The simulation is unstable. Time = 6.1861.
+
+peg_in_hole 10005 failed identical fixed by: ['actuator_gain']
+peg_in_hole 10009 failed identical fixed by: ['actuator_gain']
+peg_in_hole 10010 failed identical fixed by: ['actuator_gain']
+peg_in_hole 10011 failed identical fixed by: ['actuator_gain']
+peg_in_hole 10019 failed identical fixed by: ['actuator_gain']
+peg_in_hole 10022 failed identical fixed by: ['actuator_gain']
+peg_in_hole 10023 failed identical fixed by: ['actuator_gain']
+peg_in_hole 10032 failed identical fixed by: ['actuator_gain']
+peg_in_hole 10033 failed identical fixed by: ['actuator_gain']
+peg_in_hole 10034 failed identical fixed by: ['actuator_gain']
+peg_in_hole 10036 failed identical fixed by: ['actuator_gain']
+peg_in_hole 10037 failed identical fixed by: ['actuator_gain']
+peg_in_hole 10040 failed identical fixed by: ['damping', 'actuator_gain']
+peg_in_hole 10043 failed identical fixed by: ['actuator_gain']
+peg_in_hole 10045 failed identical fixed by: ['actuator_gain']
+peg_in_hole 10049 failed identical fixed by: ['friction', 'actuator_gain']
+stack3 10032 unstable identical fixed by: ['friction', 'mass', 'timestep', 'block_yaw', 'dt_1ms']

@@ -1,0 +1,9 @@
+0.001 nominal 20/20
+0.001 actuator_gain_hi 0/20
+0.001 full 34/50
+0.003 nominal 20/20
+0.003 actuator_gain_hi 0/20
+0.003 full 40/50
+0.005 nominal 20/20
+0.005 actuator_gain_hi 20/20
+0.005 full 50/50

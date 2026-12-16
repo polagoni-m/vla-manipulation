@@ -1,0 +1,23 @@
+peg_in_hole 1 271 steps/s succ 1/1
+peg_in_hole 4 913 steps/s succ 4/4
+peg_in_hole 16 3787 steps/s succ 16/16
+peg_in_hole 64 15012 steps/s succ 64/64
+peg_in_hole 256 36786 steps/s succ 256/256
+peg_in_hole 1024 62983 steps/s succ 1024/1024
+/usr/lib/python3.12/multiprocessing/popen_fork.py:66: RuntimeWarning: os.fork() was called. os.fork() is incompatible with multithreaded code, and JAX is multithreaded, so this will likely lead to a deadlock.
+  self.pid = os.fork()
+peg_in_hole cpu {'single_steps_per_s': 45063.97895353621, 'single_physics_only_steps_per_s': 117566.07048137495, 'pool_workers': 6, 'pool_steps_per_s': 17514.19219033883}
+stack3 1 178 steps/s succ 1/1
+stack3 4 1655 steps/s succ 4/4
+stack3 16 6737 steps/s succ 16/16
+stack3 64 10839 steps/s succ 64/64
+stack3 256 37411 steps/s succ 256/256
+stack3 1024 51651 steps/s succ 1024/1024
+stack3 cpu {'single_steps_per_s': 29843.615544011358, 'single_physics_only_steps_per_s': 60543.008818251066, 'pool_workers': 6, 'pool_steps_per_s': 34318.61283581826}
+drawer 1 160 steps/s succ 1/1
+drawer 4 618 steps/s succ 4/4
+drawer 16 2473 steps/s succ 16/16
+drawer 64 8334 steps/s succ 64/64
+drawer 256 36778 steps/s succ 256/256
+drawer 1024 97726 steps/s succ 1024/1024
+drawer cpu {'single_steps_per_s': 41208.15131176158, 'single_physics_only_steps_per_s': 95730.76021710316, 'pool_workers': 6, 'pool_steps_per_s': 39856.34250546579}

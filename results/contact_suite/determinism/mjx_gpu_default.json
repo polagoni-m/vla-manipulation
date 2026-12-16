@@ -1,0 +1,50 @@
+{
+ "mode": "mjx",
+ "name": "gpu_default",
+ "device": "cuda:0",
+ "xla_flags": "",
+ "tasks": {
+  "peg_in_hole": {
+   "repeat_same_batch_identical": true,
+   "repeat_max_abs_diff": 0.0,
+   "n1_identical_to_n8_first": false,
+   "n1_max_abs_diff": 5.0067901611328125e-06,
+   "n1_final_task_state_diff": 3.039836883544922e-06,
+   "n8_last_identical_to_n8_first": false,
+   "n8_last_max_abs_diff": 2.1457672119140625e-06,
+   "n8_last_final_task_state_diff": 1.1920928955078125e-06,
+   "n64_first_identical_to_n8_first": false,
+   "n64_first_max_abs_diff": 2.86102294921875e-06,
+   "n64_first_final_task_state_diff": 1.430511474609375e-06,
+   "hash_n8_first": "0ff66b04c737b972"
+  },
+  "stack3": {
+   "repeat_same_batch_identical": true,
+   "repeat_max_abs_diff": 0.0,
+   "n1_identical_to_n8_first": false,
+   "n1_max_abs_diff": 5.4802512750029564e-05,
+   "n1_final_task_state_diff": 2.631393726915121e-05,
+   "n8_last_identical_to_n8_first": true,
+   "n8_last_max_abs_diff": 0.0,
+   "n8_last_final_task_state_diff": 0.0,
+   "n64_first_identical_to_n8_first": false,
+   "n64_first_max_abs_diff": 8.816711488179862e-05,
+   "n64_first_final_task_state_diff": 8.686391811352223e-05,
+   "hash_n8_first": "e4e83275f2bbcfff"
+  },
+  "drawer": {
+   "repeat_same_batch_identical": false,
+   "repeat_max_abs_diff": 6.222724914550781e-05,
+   "n1_identical_to_n8_first": false,
+   "n1_max_abs_diff": 4.8099085688591003e-05,
+   "n1_final_task_state_diff": 4.172325134277344e-07,
+   "n8_last_identical_to_n8_first": false,
+   "n8_last_max_abs_diff": 7.343292236328125e-05,
+   "n8_last_final_task_state_diff": 4.023313522338867e-07,
+   "n64_first_identical_to_n8_first": false,
+   "n64_first_max_abs_diff": 6.446056067943573e-05,
+   "n64_first_final_task_state_diff": 6.258487701416016e-07,
+   "hash_n8_first": "465978de9092a630"
+  }
+ }
+}
