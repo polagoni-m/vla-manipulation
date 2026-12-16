@@ -66,19 +66,25 @@ def _u(rng, lo_hi):
     return float(lo) if lo == hi else float(rng.uniform(lo, hi))
 
 
+def blocks_clear(p, q) -> bool:
+    return bool(abs(p[0] - q[0]) > 0.13 or abs(p[1] - q[1]) > 0.08)
+
+
 def _sample_layout(rng: np.random.Generator, task: str, cfg: DRConfig) -> dict:
     r = cfg.object_xy
     if task == "peg_in_hole":
         return {"hole_xy": [0.55 + rng.uniform(-r, r), 0.0 + rng.uniform(-r, r)]}
     if task == "drawer":
         return {"frame_xy": [0.66 + rng.uniform(-r / 2, r / 2), 0.0 + rng.uniform(-r, r)]}
-    # stack3: base block near (0.55, 0); the other two at least 9 cm from everything.
+    # stack3: base block near (0.55, 0); the other two clear of everything. The hand's
+    # collision capsule spans +-10 cm along the finger-closing axis (world x in the top-down
+    # grasp) and +-4 cm across it, so blocks need 13 cm in x or 8 cm in y between them.
     base = np.array([0.55 + rng.uniform(-r, r), 0.0 + rng.uniform(-r, r)])
     pts = [base]
     for _ in range(2):
         for _try in range(1000):
-            p = np.array([rng.uniform(0.42, 0.62), rng.uniform(-0.20, 0.20)])
-            if all(np.linalg.norm(p - q) > 0.09 for q in pts):
+            p = np.array([rng.uniform(0.42, 0.62), rng.uniform(-0.22, 0.22)])
+            if all(blocks_clear(p, q) for q in pts):
                 break
         pts.append(p)
     yaw = [rng.uniform(-cfg.object_yaw, cfg.object_yaw) if cfg.object_yaw > 0 else 0.0 for _ in range(3)]

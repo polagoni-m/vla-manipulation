@@ -75,9 +75,12 @@ class ContactEnv:
     def n_substeps(self) -> int:
         return max(1, int(round(C.CONTROL_DT / self.model.opt.timestep)))
 
-    def reset(self, seed: int):
-        rng = np.random.default_rng(seed)
-        self.draw = DR.sample(rng, self.task, self.dr_cfg)
+    def reset(self, seed: int, draw: dict | None = None):
+        """Reset to the layout/physics drawn from ``seed``, or replay a logged ``draw`` exactly."""
+        if draw is not None:
+            self.draw = dict(draw)
+        else:
+            self.draw = DR.sample(np.random.default_rng(seed), self.task, self.dr_cfg)
         DR.apply_cpu(self.model, self.nominal, self.task, self.draw)
         m, d = self.model, self.data
         mujoco.mj_resetData(m, d)
@@ -171,9 +174,9 @@ class ContactEnv:
         done = self.t >= self.horizon - 1e-9 or self._unstable
         return self.obs(), self.reward(), done, {"t": self.t}
 
-    def rollout(self, seed: int, record=None):
+    def rollout(self, seed: int, record=None, draw: dict | None = None):
         """Run the scripted baseline for one episode; returns the metrics dict."""
-        self.reset(seed)
+        self.reset(seed, draw)
         done = False
         while not done:
             _, _, done, _ = self.step(self.scripted_action())
