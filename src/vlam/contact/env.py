@@ -90,11 +90,14 @@ class ContactEnv:
         self.home_tcp = d.site_xpos[self.ctrl_sid].copy()
         self.plan = self._make_plan()
         self.t = 0.0
+        self._k = 0
         self._e_int = np.zeros(3)
         self._pen_max = 0.0
         self._pen_sum = 0.0
         self._pen_n = 0
         self._n_steps = 0
+        self._niter = 0
+        self._ncon_max = 0
         self._wall = 0.0
         self._warn0 = [int(w.number) for w in d.warning]
         self._unstable = False
@@ -151,6 +154,8 @@ class ContactEnv:
         for _ in range(self.n_substeps):
             mujoco.mj_step(m, d)
             self._n_steps += 1
+            self._niter += int(d.solver_niter[0])
+            self._ncon_max = max(self._ncon_max, int(d.ncon))
             if self.track_contacts and d.ncon:
                 dist = d.contact.dist[:d.ncon]
                 pen = -dist[dist < 0]
@@ -159,7 +164,8 @@ class ContactEnv:
                     self._pen_sum += float(pen.sum())
                     self._pen_n += int(pen.size)
         self._wall += time.perf_counter() - t0
-        self.t += self.n_substeps * m.opt.timestep
+        self._k += 1
+        self.t = self._k * self.n_substeps * m.opt.timestep  # tick count x tick length (no drift)
         if not np.all(np.isfinite(d.qpos)) or self._bad_warnings():
             self._unstable = True
         done = self.t >= self.horizon - 1e-9 or self._unstable
@@ -256,6 +262,7 @@ class ContactEnv:
             "pen_max_mm": 1e3 * self._pen_max,
             "pen_mean_mm": 1e3 * self._pen_sum / self._pen_n if self._pen_n else 0.0,
             "n_steps": self._n_steps, "wall_s": self._wall, "sim_s": self.t,
+            "solver_iter_mean": self._niter / max(self._n_steps, 1), "ncon_max": self._ncon_max,
             "timestep": float(self.model.opt.timestep),
         }
         if self.task == "peg_in_hole":
