@@ -38,6 +38,8 @@ def main():
     ap.add_argument("--tasks", default=",".join(TASKS))
     ap.add_argument("--impl", default="jax")
     ap.add_argument("--cpu-workers", type=int, default=6)
+    ap.add_argument("--cpu-seeds", type=int, default=48)
+    ap.add_argument("--cpu-only", action="store_true", help="redo only the CPU reference in an existing report")
     ap.add_argument("--out", default="results/contact_suite/mjx_throughput")
     a = ap.parse_args()
     from vlam.contact.mjx_rollout import MjxRollout
@@ -45,12 +47,14 @@ def main():
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     dev = jax.devices()[0]
-    report = {"device": str(dev), "impl": a.impl, "jax": jax.__version__, "mujoco": mujoco.__version__,
-              "note": "GPU shared with other jobs; XLA memory fraction capped", "mjx": {}, "cpu": {}}
+    prev = out / f"throughput_{a.impl}.json"
+    report = json.loads(prev.read_text()) if a.cpu_only and prev.exists() else {
+        "device": str(dev), "impl": a.impl, "jax": jax.__version__, "mujoco": mujoco.__version__,
+        "note": "GPU shared with other jobs; XLA memory fraction capped", "mjx": {}, "cpu": {}}
     for task in a.tasks.split(","):
         rows = []
-        r = MjxRollout(task, impl=a.impl)
-        for n in [int(x) for x in a.ns.split(",")]:
+        r = None if a.cpu_only else MjxRollout(task, impl=a.impl)
+        for n in ([] if a.cpu_only else [int(x) for x in a.ns.split(",")]):
             seeds = list(range(40000, 40000 + n))
             init = r.initial(seeds)
             try:
@@ -61,6 +65,7 @@ def main():
             except Exception as e:  # e.g. out of memory: record and stop growing N
                 rows.append({"n": n, "error": f"{type(e).__name__}: {str(e)[:200]}"})
                 print(task, n, "ERROR", type(e).__name__, flush=True)
+                report["mjx"][task] = rows
                 break
             steps = n * res["ticks"] * res["n_sub"]
             succ = r.success(seeds, res["qpos_final"])
@@ -73,16 +78,19 @@ def main():
             report["mjx"][task] = rows
             (out / f"throughput_{a.impl}.json").write_text(json.dumps(report, indent=1))  # partial
         # CPU MuJoCo reference: 1 process, and a pool of worker processes
-        seeds = list(range(40000, 40012))
-        steps, wall, phys = _cpu_job((task, seeds))
+        seeds = list(range(40000, 40000 + a.cpu_seeds))
+        steps, wall, phys = _cpu_job((task, seeds[:12]))
         chunks = [seeds[i::a.cpu_workers] for i in range(a.cpu_workers)]
         t0 = time.time()
         with Pool(a.cpu_workers) as pool:
             res = pool.map(_cpu_job, [(task, c) for c in chunks if c])
         pwall = time.time() - t0
         psteps = sum(x[0] for x in res)
+        # rollouts only (process start-up, imports and model build excluded): the slowest worker's time
         report["cpu"][task] = {"single_steps_per_s": steps / wall, "single_physics_only_steps_per_s": steps / phys,
-                               "pool_workers": a.cpu_workers, "pool_steps_per_s": psteps / pwall}
+                               "pool_workers": a.cpu_workers, "pool_episodes": len(seeds),
+                               "pool_steps_per_s": psteps / max(x[1] for x in res),
+                               "pool_steps_per_s_incl_startup": psteps / pwall}
         print(task, "cpu", report["cpu"][task], flush=True)
     (out / f"throughput_{a.impl}.json").write_text(json.dumps(report, indent=1))
 

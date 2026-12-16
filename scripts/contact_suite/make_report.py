@@ -383,7 +383,7 @@ def mjx():
                              f"{sum(t['mjx_success'])}/{len(t['mjx_success'])}",
                              sum(a == b for a, b in zip(t["cpu_success"], t["mjx_success"]))])
         tables.append("## MJX vs CPU MuJoCo, same seeds and initial state (8 envs per task)\n\n" + md_table(
-            ["MJX config", "task", "arm max |dq| rad, tick 1", "at 1 s", "max over episode",
+            ["MJX config", "task", "arm max abs dq rad, tick 1", "at 1 s", "max over episode",
              "final task-state diff mm (median)", "(max)", "CPU success", "MJX success", "episodes agreeing"], rows))
     rc = d / "root_cause.json"
     if rc.exists():
@@ -393,7 +393,7 @@ def mjx():
                 for k, c in r["configs"].items()]
         tables.append(f"## Root cause of the MJX vs CPU divergence ({r['task']}, seed {r['seed']}, {r['precision']}, "
                       f"{r['device']})\n\n" + md_table(
-                          ["config", "integrator", "actuator force limits"] + [f"arm max |dq| rad, tick {t}" for t in ticks],
+                          ["config", "integrator", "actuator force limits"] + [f"arm max abs dq rad, tick {t}" for t in ticks],
                           rows))
     f = R / "mjx_throughput" / "throughput_jax.json"
     if f.exists():
