@@ -92,16 +92,18 @@ Highlights (Newton, 20 iterations):
 | 10 ms | 10/10 | 10/10 | 10/10 | 4.17 | 2.13 | 74 |
 | 20 ms | **0/10** | **0/10** | 4/10 | 33.0 | 15.7 | 81 |
 
-- **20 ms breaks every task** for every solver and iteration count: one physics step per
-  control tick, the 5–10 ms contact time constants are clamped to 40 ms (refsafe), and
-  penetration reaches 6–33 mm. Up to 10 ms the scripted tasks still succeed with Newton/20.
+- **20 ms breaks peg-in-hole and stacking** for every solver and iteration count (0/10 in
+  all 12 cells of each): one physics step per control tick, the 5–10 ms contact time
+  constants are clamped to 40 ms (refsafe), and penetration reaches 6–33 mm (Newton/20). The
+  drawer degrades but does not always fail at 20 ms (0–9/10 depending on solver and
+  iterations; 4/10 with Newton/20). Up to 10 ms the scripted tasks still succeed with Newton/20.
 - **Iteration cap 1 is not safe even at 0.5 ms.** Stacking fails 0/10 for every solver with
   one iteration. In the passive tower, Newton and CG with one iteration *create* energy (gain
   0.79 J at 0.5 ms Newton, up to 3e10 J for CG at 2 ms) without producing NaN: the run stays
   finite while the cubes are thrown around. PGS with one iteration dissipates instead
   (no energy gain) but the tower still falls.
-- **Newton converges in about one iteration per step** (mean 1.01–1.33 iterations at
-  ≤ 10 ms, up to 2.04 at 20 ms), so the cap barely matters from 4 up. **CG needs more at
+- **Newton converges in one to two iterations per step** (mean 1.01–1.33 iterations for
+  peg and stack and 1.05–1.68 for the drawer at ≤ 10 ms, up to 2.04 at 20 ms; Newton/20), so the cap barely matters from 4 up. **CG needs more at
   large dt**: the tower falls with CG/20 at 5, 10 and 20 ms and stacking fails with CG/20 at
   ≥ 5 ms, while CG/100 stacks 10/10 up to 10 ms. **PGS** with 4 iterations keeps the tower
   standing at ≤ 2 ms but lets it jitter (3.6–6.7 mm/s) and creep (3.2–5.5 mm); 20 iterations
@@ -156,7 +158,8 @@ centre) and the peg/socket friction overridden; 5 seeds per cell.
 | 0.6 | 5/5 | **0/5** | 0/5 | 0/5 | 0/5 | 0/5 |
 | 1.0 | 5/5 | 0/5 | 0/5 | 0/5 | 0/5 | 0/5 |
 
-Failures stop 0–4.5 mm deep, on the chamfer: the peg wedges between the chamfer and the
+Failed episodes stopped 0–3 mm deep, on the chamfer (one exception: μ = 1.0 with a 0.5 mm
+offset jammed 10.5 mm inside the bore; `tables.md` lists per-cell means, up to 4.5 mm): the peg wedges between the chamfer and the
 controller's lateral stiffness. With μ = 0.1 the chamfer centres the peg for offsets up to its
 own width (3 mm); at μ ≥ 0.6 half a millimetre of held offset is enough to jam. Clearance from
 0.1 to 2 mm made no difference at dt ≤ 10 ms (all 5/5) and none succeeded at 20 ms (0/5):
@@ -282,6 +285,14 @@ divergence:
    force-clamped actuator out of the implicit velocity derivative; the MJX (JAX) implicitfast
    path adds every actuator's velocity gain, so the two integrate differently exactly while a
    limit is active. Removing the limits or using Euler removes the gap to round-off.
+   This matches the 4.1.0 sources: in C, `implicitfast` builds `qDeriv` (`engine_forward.c`)
+   through `mjd_smooth_vel` → `mjd_actuator_vel`, which skips any actuator for which
+   `mjd_actuatorDerivSkip` reports `actuator_force` at or beyond its `forcerange`
+   (`src/engine/engine_derivative.c`); MJX's `derivative.deriv_smooth_vel`
+   (`mujoco/mjx/_src/derivative.py`) adds `actuator_moment.T @ (moment * vel)` for every
+   actuator with no clamp check. The probe above shows this difference accounts for the
+   whole first-tick gap on this model; other implicitfast differences were not ruled out
+   beyond that.
 2. **Contact amplifies round-off.** Even float64 Euler, which matches C to within 1e-9 rad (arm) for
    the first second, ends 0.255 mm apart in stacking and 3e-3 rad apart in the drawer arm after
    grasp and release events, with the same outcome. In float32 on JAX CPU a stack episode
@@ -326,7 +337,7 @@ full scripted episodes, controller included, timed on a second run after compila
 |---|---|---|---|
 | objects pass through a thin wall at moderate speed even at small dt | 4 mm wall, 5 m/s, dt 0.5 ms, timeconst 0.02 s: passed through (21.9 mm penetration) | soft contact too compliant to stop the body before its centre crosses the wall | stiffer solref (0.004 s: bounced up to 10 m/s for dt ≤ 5 ms), thicker collision geometry |
 | objects pass through at large dt | dt 20 ms: through at ≥ 2 m/s for both timeconsts | no CCD; travel per step ≥ thickness | smaller dt; thicker geoms; speed limits; margin |
-| every task fails at large dt | dt 20 ms: peg 0/10, stack 0/10, drawer 4/10 (Newton/20) | 1 substep per control tick, contacts clamped to 40 ms by refsafe, 6–33 mm penetration | dt ≤ 10 ms here (≤ 2 ms for margin) |
+| tasks fail at large dt | dt 20 ms: peg 0/10, stack 0/10, drawer 4/10 (Newton/20) | 1 substep per control tick, contacts clamped to 40 ms by refsafe, 6–33 mm penetration | dt ≤ 10 ms here (≤ 2 ms for margin) |
 | penetration grows when only dt changed | stack max 1.98 → 4.17 → 33 mm (0.5 → 10 → 20 ms); tower rest 0.058 → 0.13 mm (≤ 5 → 10 ms) | refsafe raises timeconst to 2·dt | smaller dt, or accept softer contact and retune solimp |
 | asked for stiffer solref, nothing changed | timeconst 1–20 ms at dt 10 ms: identical results | same clamp | reduce dt first; check `timeconst ≥ 2·dt` |
 | blow-up after disabling refsafe | timeconst/dt ≤ 1: tower exploded at every dt ≤ 5 ms | discrete spring faster than the step | keep refsafe, or keep timeconst ≥ 2·dt |
@@ -339,7 +350,7 @@ full scripted episodes, controller included, timed on a second run after compila
 | handle slides in the fingers, drawer lurches | slip 20–35 mm at frictionloss ≥ 10 N | grip force/friction of the servo fingers below the slide's dry friction | more grip force or friction, or a hook-shaped grasp |
 | simulation "resets" silently | refsafe off at dt 10 ms: state reset by MuJoCo after a bad acceleration | MuJoCo resets on `mjWARN_BADQACC` | check `data.warning` counters, not only `isfinite` |
 | MJX and CPU disagree from the first step | arm 9.0e-4 rad after one tick with implicitfast, even in float64; 2e-16 with Euler | C excludes force-clamped actuators from the implicit velocity derivative, MJX includes them | Euler or no `forcerange` when comparing; otherwise expect the gap while limits are active |
-| same MJX batch gives different bits on a rerun | GPU drawer batch: 6.2e-5 difference | non-deterministic GPU reductions | `XLA_FLAGS=--xla_gpu_deterministic_ops=true` (all repeats identical) |
+| same MJX batch gives different bits on a rerun | GPU drawer batch: 6.2e-5 difference | non-deterministic GPU reductions (inferred from the flag's effect; HLO not inspected) | `XLA_FLAGS=--xla_gpu_deterministic_ops=true` (all repeats identical) |
 | replaying one MJX env in a different batch size gives different bits | N=1 vs N=8: up to 1.2e-4 on every backend | XLA compiles a different program per batch shape | replay with the same N and flags; compare task state with a tolerance |
 
 ## 10. Caveats
@@ -351,6 +362,7 @@ full scripted episodes, controller included, timed on a second run after compila
 - Seeds per cell are small (5–10 in sweeps, 20–50 for baselines); treat differences of one or
   two episodes as noise. Controller gains were tuned on seeds 0–7 at nominal settings.
 - Wall times were measured on a shared laptop (12 cores, a 6 GB GPU with other jobs on it).
-- DR changes `body_mass` without re-running `mj_setConst`, on CPU and MJX alike.
+- DR changes `body_mass` without re-running `mj_setConst`, on CPU and MJX alike, and does
+  not scale `body_inertia` with the mass factor (the rotational inertia stays nominal).
 - Penetration is sampled at the end of each physics step (`contact.dist`), so very short
   overlaps between samples are not seen.

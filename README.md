@@ -201,13 +201,16 @@ Key results (all from `results/contact_suite/`):
   fixes them (50/50).
 - **Determinism:** CPU MuJoCo was bit-identical across runs and processes (12/12).
   MJX was bit-identical run to run on the JAX CPU backend, and on the GPU only with
-  `--xla_gpu_deterministic_ops=true` (by default one of three task batches differed on a rerun).
+  `--xla_gpu_deterministic_ops=true` (by default one of three task batches differed on a rerun;
+  non-deterministic GPU reductions are the likely cause, inferred from the flag's effect).
   On every backend the same env gave different bits in a batch of a different size.
 - **MJX vs CPU:** same seeds, same controller, 8 envs per task: success matched 8/8 in every
   configuration; final task-state divergence stayed below 0.3 mm. The early arm
   divergence (9e-4 rad after one 20 ms tick, even in float64) was traced to `implicitfast` with
   actuator force limits: with Euler or without force limits, float64 MJX matched C MuJoCo to
-  round-off (about 1e-16 rad after one tick, under 1e-12 rad over the peg episode).
+  round-off (about 1e-16 rad after one tick, under 1e-12 rad over the peg episode). This fits
+  the MuJoCo 4.1.0 sources: C MuJoCo drops force-clamped actuators from the implicit velocity
+  derivative (`mjd_actuatorDerivSkip`), MJX's `deriv_smooth_vel` does not.
 - **Throughput** (shared RTX 4050 Laptop GPU): MJX reached 52k–98k physics steps/s at
   N = 1024 envs, above one CPU process (30k–44k) but below 6 CPU processes (110k–171k); at
   N = 1 it ran 160–271 steps/s.
