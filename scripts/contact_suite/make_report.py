@@ -351,7 +351,7 @@ def solref():
 # ------------------------------------------------------------------------------ mjx
 def mjx():
     d = R / "mjx_agreement"
-    files = sorted(d.glob("*.json")) if d.exists() else []
+    files = sorted(f for f in d.glob("*.json") if f.name != "root_cause.json") if d.exists() else []
     if files:
         reps = [json.load(open(f)) for f in files]
         order = ["gpu_f32_implicitfast", "gpu_f32_euler", "cpu_f32_implicitfast", "cpu_f64_implicitfast",
@@ -385,6 +385,16 @@ def mjx():
         tables.append("## MJX vs CPU MuJoCo, same seeds and initial state (8 envs per task)\n\n" + md_table(
             ["MJX config", "task", "arm max |dq| rad, tick 1", "at 1 s", "max over episode",
              "final task-state diff mm (median)", "(max)", "CPU success", "MJX success", "episodes agreeing"], rows))
+    rc = d / "root_cause.json"
+    if rc.exists():
+        r = json.load(open(rc))
+        ticks = list(next(iter(r["configs"].values()))["arm_div_rad_at_tick"])
+        rows = [[k, c["integrator"], c["actuator_forcelimited"]] + [f"{c['arm_div_rad_at_tick'][t]:.2e}" for t in ticks]
+                for k, c in r["configs"].items()]
+        tables.append(f"## Root cause of the MJX vs CPU divergence ({r['task']}, seed {r['seed']}, {r['precision']}, "
+                      f"{r['device']})\n\n" + md_table(
+                          ["config", "integrator", "actuator force limits"] + [f"arm max |dq| rad, tick {t}" for t in ticks],
+                          rows))
     f = R / "mjx_throughput" / "throughput_jax.json"
     if f.exists():
         rep = json.load(open(f))

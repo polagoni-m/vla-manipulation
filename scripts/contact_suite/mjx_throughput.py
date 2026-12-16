@@ -42,6 +42,8 @@ def main():
     a = ap.parse_args()
     from vlam.contact.mjx_rollout import MjxRollout
 
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
     dev = jax.devices()[0]
     report = {"device": str(dev), "impl": a.impl, "jax": jax.__version__, "mujoco": mujoco.__version__,
               "note": "GPU shared with other jobs; XLA memory fraction capped", "mjx": {}, "cpu": {}}
@@ -68,7 +70,8 @@ def main():
                          "peak_bytes_in_use": stats.get("peak_bytes_in_use"),
                          "bytes_limit": stats.get("bytes_limit")})
             print(task, n, f"{steps / res['wall_s']:.0f} steps/s", f"succ {sum(succ)}/{n}", flush=True)
-        report["mjx"][task] = rows
+            report["mjx"][task] = rows
+            (out / f"throughput_{a.impl}.json").write_text(json.dumps(report, indent=1))  # partial
         # CPU MuJoCo reference: 1 process, and a pool of worker processes
         seeds = list(range(40000, 40012))
         steps, wall, phys = _cpu_job((task, seeds))
@@ -81,8 +84,6 @@ def main():
         report["cpu"][task] = {"single_steps_per_s": steps / wall, "single_physics_only_steps_per_s": steps / phys,
                                "pool_workers": a.cpu_workers, "pool_steps_per_s": psteps / pwall}
         print(task, "cpu", report["cpu"][task], flush=True)
-    out = Path(a.out)
-    out.mkdir(parents=True, exist_ok=True)
     (out / f"throughput_{a.impl}.json").write_text(json.dumps(report, indent=1))
 
 

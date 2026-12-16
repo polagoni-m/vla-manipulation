@@ -34,6 +34,22 @@ def job(a):
             "failed_seeds": [r["seed"] for r in res if not r["success"]]}
 
 
+def trace(clamp: float, seed: int = 10000) -> dict:
+    """Peg-tip offset from the socket centre every 0.2 s, servo kp x1.2."""
+    C.INT_MAX = clamp
+    env = ContactEnv("peg_in_hole", dr=CFGS["actuator_gain_hi"])
+    env.reset(seed)
+    d, rows, done = env.data, [], False
+    while not done:
+        a = env.scripted_action()
+        _, _, done, _ = env.step(a)
+        if env._k % 10 == 0:
+            rows.append({"t": round(env.t, 2),
+                         "target_minus_socket_mm": (1e3 * (a[:3] - d.site_xpos[env.hole_sid])).round(2).tolist(),
+                         "tip_minus_socket_mm": (1e3 * (d.site_xpos[env.tip_sid] - d.site_xpos[env.hole_sid])).round(2).tolist()})
+    return {"int_max_m": clamp, "seed": seed, "success": env.success(), "rows": rows}
+
+
 def main():
     jobs = list(itertools.product([0.001, 0.003, 0.005], CFGS))
     with Pool(6) as pool:
@@ -41,6 +57,7 @@ def main():
     out = Path("results/contact_suite/controller_ablation")
     out.mkdir(parents=True, exist_ok=True)
     (out / "peg_integral_clamp.json").write_text(json.dumps({"rows": rows}, indent=1))
+    (out / "peg_gain_hi_trace.json").write_text(json.dumps([trace(0.001), trace(0.005)], indent=1))
     for r in rows:
         print(r["int_max_m"], r["config"], f"{r['success']}/{r['n']}")
 
