@@ -166,6 +166,72 @@ python scripts/make_report.py
 
 Datasets, checkpoints and model weights stay outside the repo (`~/data/vla`, `~/models/hf`).
 
+## Contact-rich environment suite and failure-mode study
+
+A separate, smaller suite (`src/vlam/contact/`) for studying contact dynamics rather than
+learning: three contact-heavy tasks on the same menagerie Panda, each with a
+`reset / step / obs / reward / success` API, a scripted baseline, seeded domain randomisation,
+and a batched MJX (JAX) rollout path that runs the same controller on the GPU.
+
+| task | contact problem | nominal success (CPU, 50 seeds) | full DR (50 seeds) |
+|---|---|---|---|
+| peg-in-hole | 20 mm square peg, **0.5 mm radial clearance**, 3 mm chamfer | 50/50 | 34/50 |
+| 3-block stack | 40 mm cubes, grasp, place, release, settle | 50/50 | 49/50 |
+| drawer | slide joint, damping 5 N·s/m, frictionloss 2 N | 50/50 | 50/50 |
+
+The contact parameters of every geom (condim, friction, solref, solimp, margin) are in one
+table (`scenes.py::CONTACT`) and documented in the study. Domain randomisation covers friction,
+mass, damping, drawer frictionloss, servo gain, timestep jitter, object pose and block yaw;
+every episode's draw is logged and can be replayed bit-identically on CPU.
+
+**The study, with plots and a symptom → cause → fix table: [`docs/failure_modes.md`](docs/failure_modes.md).**
+Key results (all from `results/contact_suite/`):
+
+- **dt × solver × iterations** (2160 episodes): with Newton/20 every task succeeds up to
+  dt = 10 ms; at 20 ms peg and stack succeed 0/10 and penetration reaches 33 mm. One solver
+  iteration breaks stacking for every solver, and in a passive tower Newton/CG with one
+  iteration *created* energy without producing NaN.
+- **Soft contacts:** with MuJoCo's default solref (0.02 s) a cube passes through a 4 mm wall at
+  5 m/s even at dt = 0.5 ms; with 0.004 s it bounces up to 10 m/s for dt ≤ 5 ms. With the
+  `refsafe` clamp off, timeconst ≤ 1·dt blew up the tower; with it on, asking for a stiffer
+  contact at dt = 10 ms changed nothing.
+- **Peg jamming:** at the nominal μ = 0.3 a held 1 mm lateral error jams the peg on the
+  chamfer; at μ ≥ 0.6, 0.5 mm does. The 16 peg failures under full DR were traced by replay to
+  the servo-gain factor (gravity compensation assumes the nominal gain); a 5 mm integral clamp
+  fixes them (50/50).
+- **Determinism:** CPU MuJoCo was bit-identical across runs and processes (12/12).
+  MJX was bit-identical run to run on the JAX CPU backend, and on the GPU only with
+  `--xla_gpu_deterministic_ops=true` (by default one of three task batches differed on a rerun).
+  On every backend the same env gave different bits in a batch of a different size.
+- **MJX vs CPU:** same seeds, same controller, 8 envs per task: success matched 8/8 in every
+  configuration; final task-state divergence stayed below 0.3 mm. The early arm
+  divergence (9e-4 rad after one 20 ms tick, even in float64) was traced to `implicitfast` with
+  actuator force limits: with Euler or without force limits, float64 MJX matched C MuJoCo to
+  round-off (about 1e-16 rad after one tick, under 1e-12 rad over the peg episode).
+- **Throughput** (shared RTX 4050 Laptop GPU): MJX reached 52k–98k physics steps/s at
+  N = 1024 envs, above one CPU process (30k–44k) but below 6 CPU processes (110k–171k); at
+  N = 1 it ran 160–271 steps/s.
+
+```bash
+pip install -r requirements-contact.txt          # mujoco, mujoco-mjx, jax (CPU or CUDA build)
+pytest -q tests/test_contact_suite.py            # 18 tests, CPU only, about 35 s
+python scripts/contact_suite/baselines.py        # nominal / full / one-factor DR success
+python scripts/contact_suite/sweep_solver.py     # dt x solver x iterations (2160 episodes, parallel workers)
+python scripts/contact_suite/instability.py      # tunnelling, peg jamming, drawer, ramp creep
+python scripts/contact_suite/solref_sensitivity.py
+python scripts/contact_suite/replay_debug.py     # replay every failed DR episode, one factor at a time
+python scripts/contact_suite/determinism.py --mode cpu
+python scripts/contact_suite/mjx_agreement.py --backend gpu
+python scripts/contact_suite/mjx_root_cause.py   # fp64 C vs MJX, per integrator
+python scripts/contact_suite/mjx_throughput.py
+python scripts/contact_suite/make_report.py      # plots + results/contact_suite/tables.md
+```
+
+Caveats: simulation only; the baselines are scripted controllers reading privileged state, not
+learned policies; seed counts per cell are small (5–50); wall times come from a shared laptop
+(12 CPU cores, a 6 GB RTX 4050 with other jobs on it, MJX memory capped at 22%). The arm links
+of the MJX Panda model do not collide; only the hand and fingertip pads do.
+
 ## Repository layout
 
 ```
@@ -175,11 +241,14 @@ src/vlam/data/      demo rollouts, LeRobot writer/reader
 src/vlam/policy/    ACT model, chunk dataset, text encoder, closed-loop runner
 src/vlam/planner/   prompt + LLM backend, grammar-constrained decoding, schema/scene validation, keyword baseline
 src/vlam/eval/      skill execution + failure categorisation
+src/vlam/contact/   contact suite: MJCF scenes, scripted controller, env API, DR, MJX rollout, probes
+scripts/contact_suite/  contact-suite experiments and report
+docs/failure_modes.md   contact failure-mode study
 scripts/            collect / train / eval / planner / long-horizon / report
 benchmarks/         70 hand-labelled planner instructions
 configs/            YAML configs for collection and training
 tests/              pytest suite (env, expert, success detectors, dataset round-trip, policy, planner)
-results/            metrics, logs, plots, GIFs
+results/            metrics, logs, plots, GIFs (results/contact_suite/ for the contact study)
 ```
 
 ## Design decisions and trade-offs
