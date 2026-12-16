@@ -234,7 +234,11 @@ trajectory; float32):
 (numbers are the largest |Δqpos| over the episode, in m or rad.) What this shows:
 
 - **Run-to-run on the GPU is not guaranteed by default.** The drawer batch gave different bits
-  on a second identical call. With `--xla_gpu_deterministic_ops=true` every repeat and every
+  on a second identical call. Which batches differ is itself run-dependent: an independent
+  rerun on another day (`determinism/mjx_gpu_default_rerun.json`) saw all three task batches
+  differ on repeat (peg 3.3e-6, stack 1.1e-3, drawer 1.8e-5), while its
+  `--xla_gpu_deterministic_ops=true` run was again bit-identical for every repeat and
+  batch-position swap. With `--xla_gpu_deterministic_ops=true` every repeat and every
   batch-position swap was bit-identical, which is consistent with non-deterministic
   (atomic) reductions in the default GPU kernels. The HLO was not inspected, so that cause is
   an inference from the flag's effect.

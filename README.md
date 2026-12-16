@@ -201,7 +201,7 @@ Key results (all from `results/contact_suite/`):
   fixes them (50/50).
 - **Determinism:** CPU MuJoCo was bit-identical across runs and processes (12/12).
   MJX was bit-identical run to run on the JAX CPU backend, and on the GPU only with
-  `--xla_gpu_deterministic_ops=true` (by default one of three task batches differed on a rerun;
+  `--xla_gpu_deterministic_ops=true` (by default one of three task batches differed on a rerun, and all three in a second, independent run, `mjx_gpu_default_rerun.json`;
   non-deterministic GPU reductions are the likely cause, inferred from the flag's effect).
   On every backend the same env gave different bits in a batch of a different size.
 - **MJX vs CPU:** same seeds, same controller, 8 envs per task: success matched 8/8 in every
