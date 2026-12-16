@@ -73,16 +73,20 @@ def tower_settle(option: dict | None = None, seconds: float = 5.0, block_solref=
         if d.ncon:
             pen_max = max(pen_max, float(-d.contact.dist[:d.ncon].min()))
     wall = time.perf_counter() - t0
+    # MuJoCo resets the state itself after a bad acceleration (mjWARN_BADQACC), so a run can
+    # end finite after diverging: count those warnings too.
+    n_bad = int(d.warning[int(mujoco.mjtWarning.mjWARN_BADQACC)].number)
+    unstable = unstable or n_bad > 0
     last = slice(int(0.8 * n), n)  # last 20 % of the run
     dist = d.contact.dist[:d.ncon]
     block_contacts = [i for i in range(d.ncon) if d.contact.geom1[i] in gids or d.contact.geom2[i] in gids]
     x1 = env.block_pos()
     return {
-        "timestep": float(m.opt.timestep), "unstable": unstable, "wall_s": wall, "steps": n,
+        "timestep": float(m.opt.timestep), "unstable": unstable, "badqacc_resets": n_bad, "wall_s": wall, "steps": n,
         "pen_max_mm": 1e3 * pen_max,
         "pen_final_mean_mm": float(1e3 * np.mean(-dist[block_contacts])) if block_contacts else 0.0,
         "energy_drift_mJ": float(1e3 * (energy[-1] - e0)),
-        "energy_gain_max_mJ": float(1e3 * (np.nanmax(energy) - e0)) if not unstable else float("nan"),
+        "energy_gain_max_mJ": float(1e3 * (np.nanmax(energy) - e0)),
         "jitter_rms_mm_s": float(1e3 * np.sqrt(np.nanmean(speed[last] ** 2))),
         "creep_top_mm": float(1e3 * np.linalg.norm(x1[2, :2] - x0[2, :2])),
         "sink_top_mm": float(1e3 * (x0[2, 2] - x1[2, 2])),
