@@ -11,3 +11,4 @@ __pycache__/
 *.ckpt
 .venv/
 /results/long_horizon/gifs/
+MUJOCO_LOG.TXT
