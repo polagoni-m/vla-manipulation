@@ -26,3 +26,23 @@ jobs:
           pip install -e ".[dev,data]"
       - name: Tests (LLM stubbed, tiny fixtures)
         run: pytest -q
+
+  contact-suite:
+    # Contact-rich MuJoCo/MJX suite: CPU only (JAX CPU backend for the MJX agreement test).
+    runs-on: ubuntu-24.04
+    env:
+      JAX_PLATFORMS: cpu
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch Franka Panda model (mujoco_menagerie, pinned)
+        run: bash scripts/fetch_assets.sh
+      - name: Install (no torch needed for the contact suite)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e . --no-deps
+          pip install -r requirements-contact.txt
+      - name: Contact suite tests
+        run: pytest -q tests/test_contact_suite.py

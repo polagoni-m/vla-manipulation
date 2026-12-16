@@ -1,0 +1,8 @@
+# Contact suite (src/vlam/contact): versions used for every result in results/contact_suite.
+mujoco==4.1.0
+mujoco-mjx==4.1.0
+jax==0.12.1
+numpy==2.5.5
+matplotlib==3.11.2
+pyyaml
+pytest==9.2.0
