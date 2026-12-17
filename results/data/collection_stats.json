@@ -1,5 +1,5 @@
 {
-  "dataset_root": "/home/mayank/data/vla/demos_v1",
+  "dataset_root": "~/data/vla/demos_v1",
   "episodes_kept": {
     "pick_place": 200,
     "stack": 200,

@@ -6,8 +6,8 @@
   "train_frames": 53995,
   "best_val_l1": 0.17437690868973732,
   "undecodable_frames_filled": {
-    "/home/mayank/data/vla/demos_v1/videos/observation.images.front/chunk-000/file-000.mp4": [],
-    "/home/mayank/data/vla/demos_v1/videos/observation.images.wrist/chunk-000/file-000.mp4": [
+    "~/data/vla/demos_v1/videos/observation.images.front/chunk-000/file-000.mp4": [],
+    "~/data/vla/demos_v1/videos/observation.images.wrist/chunk-000/file-000.mp4": [
       14199
     ]
   },

@@ -6,8 +6,8 @@
   "train_frames": 13892,
   "best_val_l1": 0.22973248548805714,
   "undecodable_frames_filled": {
-    "/home/mayank/data/vla/demos_v1/videos/observation.images.front/chunk-000/file-000.mp4": [],
-    "/home/mayank/data/vla/demos_v1/videos/observation.images.wrist/chunk-000/file-000.mp4": [
+    "~/data/vla/demos_v1/videos/observation.images.front/chunk-000/file-000.mp4": [],
+    "~/data/vla/demos_v1/videos/observation.images.wrist/chunk-000/file-000.mp4": [
       14199
     ]
   },
@@ -16,7 +16,7 @@
   "peak_vram_gb": 0.95,
   "config": {
     "dataset": "~/data/vla/demos_v1",
-    "out_dir": "/home/mayank/data/vla/ckpt/act_n50",
+    "out_dir": "~/data/vla/ckpt/act_n50",
     "log_dir": "results/train/act_n50",
     "cameras": [
       "front",

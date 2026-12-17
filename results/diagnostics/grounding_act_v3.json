@@ -1,6 +1,6 @@
 {
  "summary": {
-  "ckpt": "/home/mayank/data/vla/ckpt/act_v3/last.pt",
+  "ckpt": "~/data/vla/ckpt/act_v3/last.pt",
   "probes": 60,
   "descended": 60,
   "nearest_cube_is_target": 60,

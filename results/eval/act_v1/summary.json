@@ -1,7 +1,7 @@
 {
   "meta": {
     "controller": "policy",
-    "ckpt": "/home/mayank/data/vla/ckpt/act_v1/last.pt",
+    "ckpt": "~/data/vla/ckpt/act_v1/last.pt",
     "seed_base": 100000,
     "trials_per_skill": 50,
     "wall_time_s": 601.9
