@@ -22,7 +22,8 @@ jobs:
       - name: Install (CPU-only torch; no model downloads)
         run: |
           python -m pip install --upgrade pip
-          pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-          pip install -e ".[dev,data]"
+          # Resolve torch, torchvision and the extras in one step: lerobot 0.7.1 caps torch,
+          # and installing torch first let pip pair a downgraded torch with a newer torchvision.
+          pip install -e ".[dev,data]" torchvision --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
       - name: Tests (LLM stubbed, tiny fixtures)
         run: pytest -q
