@@ -215,6 +215,10 @@ results/            metrics, logs, plots, GIFs
 - Domain randomisation (lighting, textures, camera pose) and held-out paraphrases, to test robustness and language generalisation.
 - A learned termination signal instead of fixed per-skill time budgets.
 
+## Docs
+
+- [Design notes](docs/DESIGN_NOTES.md): pipeline, key equations, design choices and where each result comes from.
+
 ## Licenses and attribution
 
 - This repository: MIT (see `LICENSE`).
