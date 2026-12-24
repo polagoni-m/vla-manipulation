@@ -167,3 +167,54 @@ def test_mjx_matches_cpu_small_batch():
         assert np.max(np.abs(res["qpos_traj"][i][:, a] - tr[:, a])) < 2e-3
         # arm joints within 0.02 rad
         assert np.max(np.abs(res["qpos_traj"][i][:, :7] - tr[:, :7])) < 2e-2
+
+
+def _mass_env(task, mode, mass=1.4):
+    env = ContactEnv(task, dr=DR.DRConfig(mass=(mass, mass), mass_mode=mode))
+    env.reset(3)
+    return env
+
+
+@pytest.mark.parametrize("task", ["stack3", "drawer"])
+def test_mass_modes_change_what_they_say(task):
+    nominal = S.build(task)
+    b = DR.object_bodies(nominal, task)
+    derived = ("body_subtreemass", "body_invweight0", "dof_invweight0")
+    for mode in DR.MASS_MODES:
+        env = _mass_env(task, mode)
+        m = env.model
+        np.testing.assert_allclose(m.body_mass[b], 1.4 * nominal.body_mass[b])
+        k = 1.4 if mode in ("inertia", "consistent") else 1.0
+        np.testing.assert_allclose(m.body_inertia[b], k * nominal.body_inertia[b])
+        # reference: MuJoCo's own mj_setConst on a model with the same mass and inertia
+        ref = S.build(task)
+        if mode in ("constants", "consistent"):
+            ref.body_mass[b] *= 1.4
+            ref.body_inertia[b] *= k
+            mujoco.mj_setConst(ref, mujoco.MjData(ref))
+        for f in derived:
+            np.testing.assert_allclose(getattr(m, f), getattr(ref, f), rtol=1e-9, err_msg=f"{mode} {f}")
+        env.reset(3, draw={**env.draw, "mass": 1.0, "mass_mode": "mass_only"})   # everything back to nominal
+        for f in ("body_mass", "body_inertia") + derived:
+            assert np.array_equal(getattr(m, f), getattr(nominal, f))
+
+
+def test_default_mass_mode_leaves_draws_and_published_results_as_they_were():
+    d = DR.sample(np.random.default_rng(10032), "stack3", DR.DRConfig.full())
+    assert "mass_mode" not in d and d["mass"] == 1.3692379248754805     # as logged in results/contact_suite
+    with pytest.raises(ValueError):
+        DR.DRConfig(mass_mode="heavier")
+    m = S.build("stack3")
+    with pytest.raises(ValueError, match="mass_only"):
+        DR.batch_model_fields(DR.Nominal(m), m, "stack3", [{**d, "mass_mode": "consistent"}])
+
+
+def test_stacking_instability_of_seed_10032_comes_from_the_mass_mode():
+    """The published failure (NaN, 49/50) reproduces; consistent mass properties remove it."""
+    out = {}
+    for mode in ("mass_only", "consistent"):
+        cfg = DR.DRConfig.full()
+        cfg.mass_mode = mode
+        out[mode] = ContactEnv("stack3", dr=cfg, track_contacts=False).rollout(10032)
+    assert out["mass_only"]["unstable"] and not out["mass_only"]["success"]
+    assert out["consistent"]["success"] and not out["consistent"]["unstable"]

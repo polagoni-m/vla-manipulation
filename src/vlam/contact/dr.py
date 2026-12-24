@@ -16,8 +16,17 @@ Physics parameters are scalar multipliers per episode:
 
 Object poses: ``object_xy`` (m, uniform +-) and ``object_yaw`` (rad, uniform +-, blocks).
 
-Changing ``body_mass`` in place does not recompute derived constants such as
-``dof_invweight0`` (MuJoCo's ``mj_setConst``). The CPU and MJX paths treat it the same way.
+How the mass multiplier is applied (``mass_mode``):
+
+* ``mass_only``   (default, used for every result in results/contact_suite) changes ``body_mass``
+                  and nothing else. The rotational inertia and the constants MuJoCo derives from
+                  the mass (``mj_setConst``) stay nominal, which makes some stacking episodes
+                  unstable; see docs/gpu_scale.md
+* ``consistent``  scales the inertia with the mass (uniform density) and updates the derived
+                  constants, as the batched environments of ``vlam.scale`` do
+* ``inertia``, ``constants``  one of the two corrections alone, to tell their effects apart
+
+The batched MJX path of this suite supports ``mass_only``.
 """
 
 from __future__ import annotations
@@ -29,6 +38,7 @@ import numpy as np
 
 from vlam.contact import scenes as S
 
+MASS_MODES = ("mass_only", "inertia", "constants", "consistent")
 PHYS_KEYS = ("friction", "mass", "damping", "frictionloss", "actuator_gain", "timestep")
 
 
@@ -43,7 +53,12 @@ class DRConfig:
     object_xy: float = 0.03
     object_yaw: float = 0.0
     name: str = "nominal"
+    mass_mode: str = "mass_only"
     extra: dict = field(default_factory=dict)
+
+    def __post_init__(self):
+        if self.mass_mode not in MASS_MODES:
+            raise ValueError(f"mass_mode must be one of {MASS_MODES}, got {self.mass_mode!r}")
 
     @staticmethod
     def nominal() -> "DRConfig":
@@ -98,6 +113,8 @@ def sample(rng: np.random.Generator, task: str, cfg: DRConfig | None = None) -> 
     out.update(_sample_layout(rng, task, cfg))
     for k in PHYS_KEYS:
         out[k] = _u(rng, getattr(cfg, k))
+    if cfg.mass_mode != "mass_only":     # logged draws without the key are mass_only
+        out["mass_mode"] = cfg.mass_mode
     return out
 
 
@@ -106,13 +123,17 @@ class Nominal:
 
     FIELDS = ("geom_friction", "body_mass", "dof_damping", "dof_frictionloss",
               "actuator_gainprm", "actuator_biasprm")
+    # follow from the mass; edited by the mass modes other than "mass_only"
+    DERIVED = ("body_subtreemass", "body_invweight0", "dof_invweight0")
 
     def __init__(self, model: mujoco.MjModel):
         self.vals = {f: getattr(model, f).copy() for f in self.FIELDS}
+        self.mass_vals = {f: getattr(model, f).copy() for f in ("body_inertia",) + self.DERIVED}
         self.timestep = float(model.opt.timestep)
+        self._scratch = None
 
     def restore(self, model: mujoco.MjModel):
-        for f, v in self.vals.items():
+        for f, v in {**self.vals, **self.mass_vals}.items():
             getattr(model, f)[:] = v
         model.opt.timestep = self.timestep
 
@@ -140,10 +161,31 @@ def apply_cpu(model: mujoco.MjModel, nominal: Nominal, task: str, p: dict) -> No
     nominal.restore(model)
     for f, a in physics_arrays(nominal, model, task, p).items():
         getattr(model, f)[:] = a
+    _apply_mass_mode(model, nominal, task, p)
     model.opt.timestep = nominal.timestep * p["timestep"]
+
+
+def _apply_mass_mode(model: mujoco.MjModel, nominal: Nominal, task: str, p: dict) -> None:
+    mode = p.get("mass_mode", "mass_only")
+    bodies = object_bodies(model, task)
+    if mode == "mass_only" or not bodies:
+        return
+    if mode in ("inertia", "consistent"):
+        model.body_inertia[bodies] *= p["mass"]
+    if mode in ("constants", "consistent"):
+        # mj_setConst also resets reference poses, so it runs on a private copy of the model
+        if nominal._scratch is None:
+            nominal._scratch = (m := mujoco.MjModel.__copy__(model)), mujoco.MjData(m)
+        m, d = nominal._scratch
+        m.body_mass[:], m.body_inertia[:] = model.body_mass, model.body_inertia
+        mujoco.mj_setConst(m, d)
+        for f in Nominal.DERIVED:
+            getattr(model, f)[:] = getattr(m, f)
 
 
 def batch_model_fields(nominal: Nominal, model: mujoco.MjModel, task: str, draws: list[dict]) -> dict:
     """Stack per-env field arrays (N, ...) for a batched MJX model (timestep jitter excluded)."""
+    if any(p.get("mass_mode", "mass_only") != "mass_only" for p in draws):
+        raise ValueError("this MJX rollout supports mass_mode='mass_only'; use vlam.scale for consistent mass scaling")
     per = [physics_arrays(nominal, model, task, p) for p in draws]
     return {f: np.stack([d[f] for d in per]) for f in Nominal.FIELDS}
