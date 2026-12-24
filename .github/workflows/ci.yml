@@ -47,3 +47,23 @@ jobs:
           pip install -r requirements-contact.txt
       - name: Contact suite tests
         run: pytest -q tests/test_contact_suite.py
+
+  gpu-scale:
+    # Batched environments: C MuJoCo workers, MuJoCo Warp on its CPU device, MJX on JAX's CPU backend.
+    runs-on: ubuntu-24.04
+    env:
+      JAX_PLATFORMS: cpu
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch Franka Panda model (mujoco_menagerie, pinned)
+        run: bash scripts/fetch_assets.sh
+      - name: Install (no torch, no CUDA)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e . --no-deps
+          pip install -r requirements-gpu-scale.txt
+      - name: Batched environment tests
+        run: pytest -q tests/test_scale_params.py tests/test_scale_env.py tests/test_scale_docs.py
