@@ -13,25 +13,36 @@ memory, start-up and compile time. The first run of each workload is never timed
 
     python scripts/gpu_scale/benchmark.py tune                    # CPU: workers x envs per worker
     python scripts/gpu_scale/benchmark.py sweep --backends cpu,warp,mjx
+    python scripts/gpu_scale/benchmark.py largest --backends warp # environments that fit in memory
     python scripts/gpu_scale/benchmark.py point --task drawer --backend warp --n 2048
 """
 
 import argparse
 import json
 import os
+import random
+import re
 import subprocess
 import sys
 import threading
 import time
+from pathlib import Path
 
 from vlam.contact import scenes as S
 from vlam.scale.stats import RESULTS, gpu_query, save_json, spread, system_info
 
 MARK = "@@RESULT "
-GRID = {"warp": (1, 4, 16, 64, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536,
-                 98304, 131072, 163840),
-        "mjx": (1, 16, 64, 256, 1024, 2048, 4096), "cpu": (1, 4, 12, 48, 192, 768, 3072)}
-PHYSICS_MAX_N = 32768   # the recorded command table of the physics-only workload also takes device memory
+# Sizes measured. The points that decide the peak and the crossover get the full number of repeats
+# (KEY_N), the others three.
+GRID = {"warp": (1, 16, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536),
+        "mjx": (1, 64, 1024, 4096), "cpu": (1, 12, 48, 192, 768, 1536)}
+KEY_N = {"warp": (64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384), "mjx": (1024,), "cpu": (192, 768, 1536)}
+MAX_N = {("stack3", "warp"): 16384, ("drawer", "warp"): 32768}   # stops well past the plateau
+PHYSICS_MAX_N = {"cpu": 768, "warp": 8192, "mjx": 64}   # largest N of the physics-only workload
+# Beyond this share of the device memory in use, the WSL2 driver moves allocations to host memory
+# instead of failing, and a run takes hours. Such a point counts as not fitting.
+FULL_DEVICE = 0.92
+WARM_TICKS = 25
 
 
 class Sampler(threading.Thread):
@@ -80,11 +91,17 @@ def point(a) -> dict:
     env.reset()
     env.sync()
     t_build = time.perf_counter() - t0
+    if gpu:
+        used, total = (float(v) for v in gpu_query("memory.used,memory.total"))
+        if used > FULL_DEVICE * total:
+            sys.exit(f"out of memory: {used:.0f} of {total:.0f} MiB in use after the environments were built")
     ticks = a.ticks or env.tm.ticks
     t = time.perf_counter()
-    env.run(ticks)          # compiles and warms up; also runs one full reset
+    env.run(min(ticks, WARM_TICKS))   # compiles and warms up
     env.sync()
     t_first = time.perf_counter() - t
+    env.reset()
+    env.sync()
     sampler = Sampler(gpu)
     sampler.start()
     runs = {"env": []}
@@ -101,7 +118,7 @@ def point(a) -> dict:
         runs["physics"] = []
         env.reset()
         table = env.record_ctrl(ticks)
-        for k in range(a.repeats + 1):
+        for k in range(min(a.repeats, 3) + 1):      # one warm-up run and three timed ones
             env.reset()
             env.sync()
             t = time.perf_counter()
@@ -115,7 +132,7 @@ def point(a) -> dict:
         out[k]["control_steps_per_s"] = out[k]["steps_per_s"]["median"] / env.tm.n_sub
         out[k]["real_time_factor"] = out[k]["steps_per_s"]["median"] * env.tm.dt
     out["start_s"], out["first_run_s"] = round(t_build, 2), round(t_first, 2)
-    out["compile_s"] = round(t_build + t_first - out["env"]["wall_s"][0], 2)
+    out["compile_s"] = round(max(t_build + t_first - out["env"]["wall_s"][0] * min(ticks, WARM_TICKS) / ticks, 0.0), 2)
     out["episodes"] = {"n": int(len(rec["success"])), "success": int(rec["success"].sum()),
                        "overflow": int((rec["flags"] & 2 > 0).sum()), "unstable": int((rec["flags"] & 1 > 0).sum())}
     if gpu:
@@ -144,9 +161,36 @@ def spawn(task, backend, n, repeats, workers=0, env_args=None, physics=True, tic
             return json.loads(line[len(MARK):])
     text = p.stderr + p.stdout
     oom = any(w in text for w in ("out of memory", "RESOURCE_EXHAUSTED", "Failed to allocate"))
-    last = [ln for ln in text.strip().splitlines() if ln.strip()][-1:] or ["no output"]
+    lines = [ln for ln in text.strip().splitlines() if ln.strip()] or ["no output"]
+    last = [ln for ln in lines if "Error" in ln][-1:] or lines[-1:]
     return {"task": task, "backend": backend, "n": n, "env_args": env_args or {},
-            "error": "out of memory" if oom else os.path.basename(last[0])[:200], "exit_code": p.returncode}
+            "error": "out of memory" if oom else re.sub(r",? ?(in function|/).*", "", last[0])[:200], "exit_code": p.returncode}
+
+
+def largest(a):
+    """Largest number of environments (multiple of 4096) that fits and runs, per task and backend.
+
+    Tries already in the output file are reused, so an interrupted search continues."""
+    out = Path(a.out or RESULTS / "max_envs.json")
+    old = json.loads(out.read_text()) if out.exists() else {"tasks": {}}
+    res = {"system": system_info(), "note": a.note, "full_device": FULL_DEVICE, "step": 4096, "tasks": old["tasks"]}
+    for task in a.tasks.split(","):
+        for backend in a.backends.split(","):
+            row = res["tasks"].setdefault(task, {}).setdefault(backend, {"tries": []})
+            tries = row["tries"]
+            lo = max((t["n"] // 4096 for t in tries if not t.get("error")), default=0)
+            hi = min((t["n"] // 4096 for t in tries if t.get("error")), default=64 if backend == "warp" else 12)
+            while hi - lo > 1:
+                mid = (lo + hi) // 2
+                r = spawn(task, backend, 4096 * mid, 1, physics=False, ticks=20, timeout=900)
+                tries.append({"n": 4096 * mid, "error": r.get("error"), "memory_mb": r.get("memory_mb"),
+                              "used_before_mb": r.get("gpu_used_before_mb"), "buffers": r.get("buffers")})
+                print(task, backend, tries[-1], flush=True)
+                lo, hi = (lo, mid) if "error" in r else (mid, hi)
+                save_json(out, res)
+            fits = max((t for t in tries if not t.get("error")), key=lambda t: t["n"])
+            row.update({k: fits.get(k) for k in ("memory_mb", "used_before_mb", "buffers")}, largest=fits["n"])
+            save_json(out, res)
 
 
 def line(r):
@@ -157,46 +201,92 @@ def line(r):
     e = r["episodes"]
     return (f"{r['task']:12s} {r['backend']:5s} N={r['n']:6d} w={r['workers']} env {r['env']['steps_per_s']['median']:>12,.0f}"
             f" (sd {r['env']['steps_per_s']['std']:,.0f}){ph}{mem} compile {r['compile_s']} s success {e['success']}/{e['n']}"
-            f" overflow {e['overflow']} load {r['load_before']}")
+            f" overflow {e['overflow']} load {r['load_before']}"
+            + (f" {r['during']['gpu_temp_c']['mean']:.0f} C" if "gpu_temp_c" in r["during"] else ""))
+
+
+class Store:
+    """A result file that is written after every point and continued when it already exists."""
+
+    def __init__(self, path, head):
+        self.path = Path(path)
+        self.res = json.loads(self.path.read_text()) if self.path.exists() else {**head, "sessions": [], "points": []}
+        self.res["sessions"].append({"note": head.get("note", ""), **system_info()})
+        self.res["system"] = self.res["sessions"][0]
+
+    def get(self, **key):
+        return next((p for p in self.res["points"] if all(p.get(k) == v for k, v in key.items())), None)
+
+    def add(self, r):
+        self.res["points"].append(r)
+        save_json(self.path, self.res)
+        print(line(r), flush=True)
+        return r
+
+
+def heat(seconds):
+    """Run the GPU at full load until its temperature settles, so that no point starts cold."""
+    if seconds <= 0:
+        return
+    from vlam.scale import make_env
+
+    t0, log = time.time(), []
+    with make_env("drawer", "warp", 8192, ranges="full", track="off") as env:
+        env.reset()
+        while time.time() - t0 < seconds:
+            t = time.time()
+            while time.time() - t < 15:
+                env.run(20)
+                env.sync()
+            log.append(float(gpu_query("temperature.gpu")[0]))
+            if len(log) >= 6 and max(log[-5:]) - min(log[-5:]) <= 1:
+                break
+    print(f"warm-up: {time.time() - t0:.0f} s, GPU at {log[-1]:.0f} C", flush=True)
 
 
 def tune(a):
-    """CPU pool: worker count and environments per worker."""
-    res = {"system": system_info(), "repeats": a.repeats, "note": a.note, "points": []}
+    """CPU pool. First the number of workers at 64 environments each, then, for the two fastest
+    worker counts, the number of environments per worker."""
+    st = Store(a.out or RESULTS / "cpu_tuning.json", {"note": a.note})
+
+    def measure(task, w, per, stage):
+        r = st.get(task=task, workers=w, per_worker=per)
+        if r is None:
+            r = spawn(task, "cpu", w * per, a.repeats, workers=w, physics=False)
+            r = st.add({**r, "per_worker": per, "stage": stage, "repeats": a.repeats})
+        return r["env"]["steps_per_s"]["median"]
+
     for task in a.tasks.split(","):
-        for w in (int(x) for x in a.worker_list.split(",")):
+        speed = {w: measure(task, w, 64, "workers") for w in (int(x) for x in a.worker_list.split(","))}
+        for w in sorted(speed, key=speed.get)[-2:]:
             for per in (int(x) for x in a.per_worker.split(",")):
-                r = spawn(task, "cpu", w * per, a.repeats, workers=w, physics=True)
-                r["per_worker"] = per
-                res["points"].append(r)
-                print(line(r), flush=True)
-                save_json(a.out or RESULTS / "cpu_tuning.json", res)
-    res["system_after"] = system_info()
-    save_json(a.out or RESULTS / "cpu_tuning.json", res)
+                measure(task, w, per, "batch")
 
 
 def sweep(a):
-    out = a.out or RESULTS / "scaling.json"
-    res = {"system": system_info(), "repeats": a.repeats, "note": a.note, "option": S.NOMINAL_OPTION, "points": []}
+    """All points in one shuffled order, so that slow drifts (temperature, clocks) do not favour a
+    backend, a task or a batch size."""
+    st = Store(a.out or RESULTS / "scaling.json", {"note": a.note, "option": S.NOMINAL_OPTION})
+    todo = []
     for task in a.tasks.split(","):
         for backend in a.backends.split(","):
             for n in (GRID[backend] if not a.sizes else [int(x) for x in a.sizes.split(",")]):
-                if n > a.max_n:
-                    continue
-                r = spawn(task, backend, n, a.repeats, workers=min(n, a.workers), env_args=json.loads(a.env_args),
-                          physics=n <= PHYSICS_MAX_N)
-                res["points"].append(r)
-                print(line(r), flush=True)
-                save_json(out, res)
-                if r.get("error") == "out of memory":
-                    break
-    res["system_after"] = system_info()
-    save_json(out, res)
+                if n <= min(a.max_n, MAX_N.get((task, backend), 10 ** 9)) and st.get(task=task, backend=backend, n=n) is None:
+                    todo.append((task, backend, n))
+    random.Random(0).shuffle(todo)
+    if any(b != "cpu" for _, b, _ in todo):
+        heat(a.heat)
+    for k, (task, backend, n) in enumerate(todo):
+        key = n in KEY_N[backend] or (task, backend) == ("drawer", "mjx")    # MJX is close to the CPU pool there
+        reps = a.repeats if key else min(a.repeats, 3)
+        r = spawn(task, backend, n, reps, workers=min(n, a.workers), env_args=json.loads(a.env_args),
+                  physics=n <= PHYSICS_MAX_N[backend])
+        st.add({**r, "repeats": reps, "order": len(st.res["points"])})
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("mode", choices=("tune", "sweep", "point"))
+    ap.add_argument("mode", choices=("tune", "sweep", "largest", "point"))
     ap.add_argument("--task", default="drawer")
     ap.add_argument("--tasks", default=",".join(S.TASKS))
     ap.add_argument("--backend", default="warp")
@@ -206,11 +296,12 @@ def main():
     ap.add_argument("--max-n", type=int, default=10 ** 9)
     ap.add_argument("--repeats", type=int, default=5)
     ap.add_argument("--workers", type=int, default=0)
-    ap.add_argument("--worker-list", default="1,2,4,6,8,10,12")
-    ap.add_argument("--per-worker", default="1,8,32,128")
+    ap.add_argument("--worker-list", default="1,4,8,12")
+    ap.add_argument("--per-worker", default="16,32,128,256")
     ap.add_argument("--env-args", default="{}", help="JSON keyword arguments for make_env")
     ap.add_argument("--ticks", type=int, default=0)
     ap.add_argument("--ranges", default="full")
+    ap.add_argument("--heat", type=float, default=0, help="seconds (at most) of GPU load before the first point")
     ap.add_argument("--physics", action="store_true")
     ap.add_argument("--note", default="")
     ap.add_argument("--out", default="")
@@ -219,6 +310,8 @@ def main():
         print(MARK + json.dumps(point(a)), flush=True)
     elif a.mode == "tune":
         tune(a)
+    elif a.mode == "largest":
+        largest(a)
     else:
         sweep(a)
 

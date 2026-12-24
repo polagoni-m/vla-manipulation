@@ -11,7 +11,7 @@ pose error and object layout from the "wide" ranges (``vlam.scale.params.WIDE``)
 * for the disagreements: how often C MuJoCo itself changes its answer when the object is moved by
   1e-7 to 1e-5 m, compared with episodes on which the backends agree
 
-    python scripts/gpu_scale/robustness.py run --episodes 102400 --n 4096 --workers 12
+    python scripts/gpu_scale/robustness.py run --episodes 51200 --n 4096 --workers 12
     python scripts/gpu_scale/robustness.py analyze        # from the stored episodes, no simulation
 
 ``run`` stores one compressed record per episode (results/gpu_scale/robustness_<task>.npz).
@@ -97,8 +97,11 @@ def replay_exact(task, ids, workers):
 def run(a):
     path = RESULTS / "robustness_runs.json"
     res = json.loads(path.read_text()) if path.exists() else {"tasks": {}}
-    res.update({"system": system_info(), "seed": SEED, "note": a.note})
+    if "system" not in res:
+        res.update({"system": system_info(), "seed": SEED, "note": a.note})
     for task in a.tasks.split(","):
+        if res["tasks"].get(task, {}).get("warp", {}).get("episodes") == a.episodes:
+            continue        # finished in an earlier session
         gpu, tg = timed_run(task, "warp", a.n, a.episodes)
         print(task, "warp", tg, flush=True)
         cpu, tc = timed_run(task, "cpu", a.cpu_envs or 64 * a.workers, a.episodes, workers=a.workers)
@@ -202,7 +205,7 @@ def analyze(a):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("mode", choices=("run", "analyze"))
-    ap.add_argument("--episodes", type=int, default=102400)
+    ap.add_argument("--episodes", type=int, default=51200)
     ap.add_argument("--n", type=int, default=4096)
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--cpu-envs", type=int, default=0)
