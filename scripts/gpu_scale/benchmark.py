@@ -24,12 +24,14 @@ import random
 import re
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 from pathlib import Path
 
+from vlam.clock import drift, now
 from vlam.contact import scenes as S
-from vlam.scale.stats import RESULTS, gpu_query, save_json, spread, system_info
+from vlam.scale.stats import RESULTS, disk_guard, gpu_query, save_json, spread, system_info
 
 MARK = "@@RESULT "
 # Sizes measured. The points that decide the peak and the crossover get the full number of repeats
@@ -78,7 +80,7 @@ def point(a) -> dict:
     """Measure one (task, backend, N) in this process."""
     gpu = a.backend != "cpu"
     load0, before = os.getloadavg()[0], used_mb() if gpu else None
-    t0 = time.perf_counter()
+    t0 = now()
     from vlam.scale import make_env
 
     kw = {"ranges": a.ranges, "track": "off", "seed": 0}
@@ -90,26 +92,26 @@ def point(a) -> dict:
     env = make_env(a.task, a.backend, a.n, **kw)
     env.reset()
     env.sync()
-    t_build = time.perf_counter() - t0
+    t_build = now() - t0
     if gpu:
         used, total = (float(v) for v in gpu_query("memory.used,memory.total"))
         if used > FULL_DEVICE * total:
             sys.exit(f"out of memory: {used:.0f} of {total:.0f} MiB in use after the environments were built")
     ticks = a.ticks or env.tm.ticks
-    t = time.perf_counter()
+    t = now()
     env.run(min(ticks, WARM_TICKS))   # compiles and warms up
     env.sync()
-    t_first = time.perf_counter() - t
+    t_first = now() - t
     env.reset()
     env.sync()
     sampler = Sampler(gpu)
     sampler.start()
     runs = {"env": []}
     for _ in range(a.repeats):
-        t = time.perf_counter()
+        t = now()
         env.run(ticks)
         env.sync()
-        runs["env"].append(time.perf_counter() - t)
+        runs["env"].append(now() - t)
     after = used_mb() if gpu else None
     rec = env.drain()
     out = {"task": a.task, "backend": a.backend, "n": a.n, "ticks": ticks, "n_sub": env.tm.n_sub,
@@ -121,11 +123,11 @@ def point(a) -> dict:
         for k in range(min(a.repeats, 3) + 1):      # one warm-up run and three timed ones
             env.reset()
             env.sync()
-            t = time.perf_counter()
+            t = now()
             env.run_physics(table)
             env.sync()
             if k:
-                runs["physics"].append(time.perf_counter() - t)
+                runs["physics"].append(now() - t)
     steps = a.n * ticks * env.tm.n_sub
     for k, walls in runs.items():
         out[k] = {"wall_s": [round(w, 5) for w in walls], "steps_per_s": spread([steps / w for w in walls])}
@@ -146,12 +148,15 @@ def point(a) -> dict:
     return out
 
 
-def spawn(task, backend, n, repeats, workers=0, env_args=None, physics=True, ticks=0, timeout=3600, ranges="full"):
+def spawn(task, backend, n, repeats, workers=0, env_args=None, physics=True, ticks=0, timeout=3600, ranges="full",
+          extra_env=None):
     """Run one point in a fresh process; a failure (for example out of memory) is a result too."""
     cmd = [sys.executable, os.path.abspath(__file__), "point", "--task", task, "--backend", backend, "--n", str(n),
            "--repeats", str(repeats), "--workers", str(workers), "--env-args", json.dumps(env_args or {}),
            "--ticks", str(ticks), "--ranges", ranges] + (["--physics"] if physics else [])
-    env = dict(os.environ, XLA_PYTHON_CLIENT_PREALLOCATE="false")
+    disk_guard()
+    # no persistent JAX cache here: the reported start-up time includes compilation
+    env = {k: v for k, v in os.environ.items() if k != "JAX_COMPILATION_CACHE_DIR"} | {"XLA_PYTHON_CLIENT_PREALLOCATE": "false"} | (extra_env or {})
     try:
         p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, env=env)
     except subprocess.TimeoutExpired:
@@ -193,6 +198,30 @@ def largest(a):
             save_json(out, res)
 
 
+def cold(a):
+    """First start with an empty kernel cache: MuJoCo Warp compiles its CUDA kernels, MJX its program."""
+    out = Path(a.out or RESULTS / "cold_start.json")
+    res = {"system": system_info(), "note": a.note, "n": a.n, "tasks": {}}
+    for task in a.tasks.split(","):
+        row = res["tasks"][task] = {}
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, backend, env in (("warp_empty_cache", "warp", {"WARP_CACHE_PATH": tmp}), ("warp_filled_cache", "warp", {"WARP_CACHE_PATH": tmp}),
+                                       ("mjx", "mjx", {})):
+                r = spawn(task, backend, a.n, 1, physics=False, extra_env=env)
+                row[name] = {"start_and_compile_s": r["compile_s"]}
+                print(task, name, row[name], flush=True)
+        save_json(out, res)
+
+
+def clock(a):
+    """Append the rate of the monotonic clock against the raw one (see vlam/clock.py)."""
+    out = Path(a.out or RESULTS / "clock.json")
+    res = json.loads(out.read_text()) if out.exists() else {"timing_clock": "CLOCK_MONOTONIC_RAW", "measurements": []}
+    res["measurements"].append({"when": a.note, "time": system_info()["time"], **drift(35.0)})
+    save_json(out, res)
+    print(res["measurements"][-1])
+
+
 def line(r):
     if "error" in r:
         return f"{r['task']:12s} {r['backend']:5s} N={r['n']:6d}  {r['error']}"
@@ -230,18 +259,18 @@ def heat(seconds):
         return
     from vlam.scale import make_env
 
-    t0, log = time.time(), []
+    t0, log = now(), []
     with make_env("drawer", "warp", 8192, ranges="full", track="off") as env:
         env.reset()
-        while time.time() - t0 < seconds:
-            t = time.time()
-            while time.time() - t < 15:
+        while now() - t0 < seconds:
+            t = now()
+            while now() - t < 15:
                 env.run(20)
                 env.sync()
             log.append(float(gpu_query("temperature.gpu")[0]))
             if len(log) >= 6 and max(log[-5:]) - min(log[-5:]) <= 1:
                 break
-    print(f"warm-up: {time.time() - t0:.0f} s, GPU at {log[-1]:.0f} C", flush=True)
+    print(f"warm-up: {now() - t0:.0f} s, GPU at {log[-1]:.0f} C", flush=True)
 
 
 def tune(a):
@@ -286,7 +315,7 @@ def sweep(a):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("mode", choices=("tune", "sweep", "largest", "point"))
+    ap.add_argument("mode", choices=("tune", "sweep", "largest", "cold", "clock", "point"))
     ap.add_argument("--task", default="drawer")
     ap.add_argument("--tasks", default=",".join(S.TASKS))
     ap.add_argument("--backend", default="warp")
@@ -312,6 +341,10 @@ def main():
         tune(a)
     elif a.mode == "largest":
         largest(a)
+    elif a.mode == "cold":
+        cold(a)
+    elif a.mode == "clock":
+        clock(a)
     else:
         sweep(a)
 

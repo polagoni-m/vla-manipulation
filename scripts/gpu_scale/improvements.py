@@ -19,10 +19,11 @@ from pathlib import Path
 
 import numpy as np
 
+from vlam.clock import now
 from vlam.contact import scenes as S
 from vlam.scale import make_env
 from vlam.scale.api import OVERFLOW, SOLVER_LIMIT, UNSTABLE
-from vlam.scale.stats import RESULTS, gpu_query, newcombe, rate, save_json, spread, system_info
+from vlam.scale.stats import RESULTS, disk_guard, gpu_query, newcombe, rate, save_json, spread, system_info
 
 BIG = dict(nconmax=64, njmax=256)
 NAIVE = dict(lean=False, disable=(), reset_forward=True, fetch=True, **BIG)
@@ -46,6 +47,7 @@ OPTIONS = [("library default buffers", {"nconmax": 48, "njmax": 64}, False),
 
 
 def measure(task, cfg, n, episodes, repeats, ref, seed=300):
+    disk_guard()
     cfg = dict(cfg)
     fetch = cfg.pop("fetch", False)
     track = cfg.pop("track", "off")
@@ -53,14 +55,14 @@ def measure(task, cfg, n, episodes, repeats, ref, seed=300):
         env.reset()
 
         def once():
-            t = time.perf_counter()
+            t = now()
             if fetch:
                 for _ in range(env.tm.ticks):
                     env.step()
             else:
                 env.run(env.tm.ticks)
             env.sync()
-            return n * env.tm.ticks * env.tm.dt * env.tm.n_sub / (time.perf_counter() - t), env.tm.dt
+            return n * env.tm.ticks * env.tm.dt * env.tm.n_sub / (now() - t), env.tm.dt
 
         once()
         sim = [once() for _ in range(repeats)]

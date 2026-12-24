@@ -16,11 +16,11 @@ reference for how much episodes differ from rounding alone.
 """
 
 import argparse
-import time
 
 import mujoco
 import numpy as np
 
+from vlam.clock import now
 from vlam.contact import control as C
 from vlam.contact import scenes as S
 from vlam.scale import make_env
@@ -143,9 +143,9 @@ def episodes(task, names, ranges, seed, n, workers):
     out, ref = {}, {}
     for name in names:
         with make(task, name, n, ranges=ranges, seed=seed, track="step", workers=workers) as env:
-            t = time.perf_counter()
+            t = now()
             r = env.run_episodes(n)
-            out[name] = {**summarize(r), "wall_s": round(time.perf_counter() - t, 1)}
+            out[name] = {**summarize(r), "wall_s": round(now() - t, 1)}
             ref[name] = r
             base = "cpu_euler" if name == "mjx_euler" else "cpu"
             if name not in ("cpu", "cpu_euler"):

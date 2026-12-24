@@ -20,15 +20,15 @@ Parameters are not stored: they are a pure function of the seed and the episode 
 
 import argparse
 import json
-import time
 
 import numpy as np
 
+from vlam.clock import now
 from vlam.contact import scenes as S
 from vlam.scale import make_env
 from vlam.scale import params as P
 from vlam.scale.api import OVERFLOW, UNSTABLE
-from vlam.scale.stats import RESULTS, newcombe, rate, save_json, system_info
+from vlam.scale.stats import RESULTS, disk_guard, newcombe, rate, save_json, system_info
 
 SEED = 2026
 BINS = 12
@@ -53,14 +53,15 @@ def columns(task, p):
 
 
 def timed_run(task, backend, n_env, episodes, **kw):
-    t0 = time.perf_counter()
+    disk_guard()
+    t0 = now()
     with make_env(task, backend, n_env, ranges="wide", seed=SEED, track="off", **kw) as env:
         env.reset()
         env.run(1)
         env.sync()
-        t1 = time.perf_counter()
+        t1 = now()
         r = env.run_episodes(episodes)
-        t2 = time.perf_counter()
+        t2 = now()
         steps = episodes * env.tm.ticks * env.tm.n_sub
     return r, {"envs": n_env, "episodes": episodes, "physics_steps": steps, "start_and_compile_s": round(t1 - t0, 2),
                "episodes_s": round(t2 - t1, 2), "total_s": round(t2 - t0, 2), "steps_per_s": round(steps / (t2 - t1))}

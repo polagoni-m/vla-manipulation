@@ -14,12 +14,12 @@ import dataclasses
 import json
 import multiprocessing as mp
 import os
-import time
 from pathlib import Path
 
 import mujoco
 import numpy as np
 
+from vlam.clock import now
 from vlam.contact.dr import MASS_MODES, DRConfig
 from vlam.contact.env import ContactEnv
 from vlam.scale import make_env
@@ -101,8 +101,8 @@ def ladder(task, repeats, seconds=1.5):
         env = ContactEnv(task, track_contacts=track, lean=lean)
 
         def run():
-            k, steps, t, final = 0, 0, time.perf_counter(), None
-            while time.perf_counter() - t < seconds or k == 0:
+            k, steps, t, final = 0, 0, now(), None
+            while now() - t < seconds or k == 0:
                 env.reset(0, draw=draw_of(task, p[k % n]))
                 done = False
                 while not done:
@@ -119,7 +119,7 @@ def ladder(task, repeats, seconds=1.5):
                     steps += env.n_substeps
                 final = env.data.qpos.copy() if k == 0 else final
                 k += 1
-            return steps / (time.perf_counter() - t), final
+            return steps / (now() - t), final
         return run
 
     def batched():
@@ -127,9 +127,9 @@ def ladder(task, repeats, seconds=1.5):
 
         def run():
             env.reset()
-            t = time.perf_counter()
+            t = now()
             env.run(env.tm.ticks)
-            return n * env.tm.ticks * env.tm.n_sub / (time.perf_counter() - t), env.get_state()["qpos"][0]
+            return n * env.tm.ticks * env.tm.n_sub / (now() - t), env.get_state()["qpos"][0]
         return run
 
     rungs = [("ContactEnv, full model, per-step contact statistics", contact_env(False, True, False)),
