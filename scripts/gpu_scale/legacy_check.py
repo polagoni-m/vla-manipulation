@@ -1,8 +1,8 @@
 """How the batched CPU backend relates to the single-environment suite (contact/env.py).
 
-1. Peg success under "full" randomization, on large samples: the suite's own sampler with and
-   without its timestep jitter, the batched environment, and the batched environment's episodes
-   replayed one by one in ContactEnv.
+1. Success under "full" randomization, on large samples: the suite's own episodes for every way
+   of applying the mass multiplier (paired, same seeds) and without its timestep jitter, the
+   batched environment, and the batched environment's episodes replayed one by one in ContactEnv.
 2. Where the CPU speed comes from: a ladder from ContactEnv to the batched backend in a single
    process, one change at a time, with the state difference against the first rung.
 
@@ -11,14 +11,16 @@
 
 import argparse
 import dataclasses
+import json
 import multiprocessing as mp
 import os
 import time
+from pathlib import Path
 
 import mujoco
 import numpy as np
 
-from vlam.contact.dr import DRConfig
+from vlam.contact.dr import MASS_MODES, DRConfig
 from vlam.contact.env import ContactEnv
 from vlam.scale import make_env
 from vlam.scale import params as P
@@ -38,28 +40,56 @@ def draw_of(task, p):
 def _legacy(job):
     task, cfg, seeds, draws = job
     env = ContactEnv(task, dr=cfg, track_contacts=False)
-    return [bool(env.rollout(int(s), draw=None if draws is None else draws[i])["success"]) for i, s in enumerate(seeds)]
+    out = []
+    for i, s in enumerate(seeds):
+        r = env.rollout(int(s), draw=None if draws is None else draws[i])
+        out.append((bool(r["success"]), bool(r["unstable"])))
+    return out
 
 
 def legacy(task, cfg, n, workers, seed0=10000, draws=None):
+    """(success, unstable) arrays of n single-environment episodes."""
     parts = np.array_split(np.arange(n), workers * 4)
     jobs = [(task, cfg, seed0 + i, None if draws is None else [draws[k] for k in i]) for i in parts]
     with mp.get_context("spawn").Pool(workers) as pool:
-        return np.array([x for part in pool.map(_legacy, jobs) for x in part])
+        return np.array([x for part in pool.map(_legacy, jobs) for x in part]).T
 
 
-def success_study(task, n, workers, seed=100):
+def ztest(k1, n1, k2, n2):
+    p = (k1 + k2) / (n1 + n2)
+    se = np.sqrt(p * (1 - p) * (1 / n1 + 1 / n2))
+    return round(float((k1 / n1 - k2 / n2) / se), 2) if se else 0.0
+
+
+def success_study(task, n, workers, seed=100, small=256):
+    """Suite seeds 10000+, one run per mass mode on the same seeds; batched seed 100, episodes
+    0..n-1, whose first 256 are the episodes of correctness.py, also replayed in ContactEnv."""
     full = DRConfig.full()
+    res, base = {"mass_modes": {}}, None
+    for mode in MASS_MODES:
+        ok, bad = legacy(task, dataclasses.replace(full, mass_mode=mode), n, workers)
+        base = (ok, bad) if base is None else base
+        res["mass_modes"][mode] = {
+            **rate(ok.sum(), n), "unstable": int(bad.sum()), "failed_and_unstable": int((~ok & bad).sum()),
+            "first_50_seeds": rate(ok[:50].sum(), 50), "paired_with_mass_only": {
+                "fixed": int((ok & ~base[0]).sum()), "broken": int((~ok & base[0]).sum()),
+                "unstable_fixed": int((base[1] & ~bad).sum()), "unstable_new": int((~base[1] & bad).sum())}}
+        print(task, mode, res["mass_modes"][mode], flush=True)
     no_jitter = dataclasses.replace(full, timestep=(1.0, 1.0))
-    a = legacy(task, full, n, workers)
-    b = legacy(task, no_jitter, n, workers)
+    b, b_bad = legacy(task, no_jitter, n, workers)
+    res["without_timestep_jitter"] = {**rate(b.sum(), n), "unstable": int(b_bad.sum())}
     with make_env(task, "cpu", n, ranges="full", seed=seed, workers=workers) as env:
         c = env.run_episodes(n)["success"].astype(bool)
-    d = legacy(task, no_jitter, n, workers, draws=[draw_of(task, p) for p in P.sample(np, task, seed, np.arange(n), P.FULL)])
-    return {"suite_with_timestep_jitter": rate(a.sum(), n), "suite_with_jitter_first_50_seeds": rate(a[:50].sum(), 50),
-            "suite_without_jitter": rate(b.sum(), n), "batched": rate(c.sum(), n),
-            "batched_episodes_in_contact_env": rate(d.sum(), n), "flips_batched_vs_contact_env": int((c != d).sum()),
-            "note": "suite rows use its seeds 10000+; batched rows use seed 100, episodes 0..n-1"}
+    res["batched"] = rate(c.sum(), n)
+    draws = [draw_of(task, p) for p in P.sample(np, task, seed, np.arange(n), P.FULL)]
+    for mode in ("mass_only", "consistent"):
+        d, d_bad = legacy(task, no_jitter, n, workers, draws=[{**w, "mass_mode": mode} for w in draws])
+        res[f"batched_episodes_in_contact_env_{mode}"] = {
+            **rate(d.sum(), n), "unstable": int(d_bad.sum()), "flips_vs_batched": int((c != d).sum())}
+    k1, k2 = int(c[:small].sum()), int(c[small:].sum())
+    res["correctness_subset"] = {"first_256": rate(k1, small), "remaining": rate(k2, n - small), "z": ztest(k1, small, k2, n - small)}
+    res["seeds"] = {"suite": f"10000..{10000 + n - 1}", "batched": f"seed {seed}, episodes 0..{n - 1}"}
+    return res
 
 
 def ladder(task, repeats, seconds=1.5):
@@ -126,14 +156,18 @@ def main():
     ap.add_argument("--note", default="")
     ap.add_argument("--out", default=str(RESULTS / "legacy_check.json"))
     a = ap.parse_args()
-    res = {"system": system_info(), "note": a.note}
+    # each part records its own system state, so the parts can be measured at different times
+    res = json.loads(Path(a.out).read_text()) if Path(a.out).exists() else {}
     if "success" in a.part:
-        res["peg_full_randomization"] = success_study("peg_in_hole", a.episodes, a.workers)
-        for k, v in res["peg_full_randomization"].items():
-            print(k, v, flush=True)
+        res["full_randomization"] = {"system": system_info()}
+        for task in ("peg_in_hole", "stack3", "drawer"):
+            res["full_randomization"][task] = success_study(task, a.episodes, a.workers)
+            print(task, res["full_randomization"][task], flush=True)
+            save_json(a.out, res)
     if "ladder" in a.part:
-        res["cpu_ladder"] = {t: ladder(t, a.repeats) for t in ("peg_in_hole", "stack3", "drawer")}
-    res["load_after"] = os.getloadavg()[0]
+        res["cpu_ladder"] = {"system": system_info(), "note": a.note, "repeats": a.repeats}
+        res["cpu_ladder"].update({t: ladder(t, a.repeats) for t in ("peg_in_hole", "stack3", "drawer")})
+        res["cpu_ladder"]["load_after"] = os.getloadavg()[0]
     save_json(a.out, res)
 
 

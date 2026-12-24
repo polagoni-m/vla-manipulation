@@ -270,7 +270,8 @@ class WarpEnv(BatchEnv):
     def buffer_use(self) -> dict:
         """Largest number of contacts and candidate pairs seen in one step, against capacity."""
         a, b = (int(v) for v in self.high.numpy())
-        return {"contacts": a, "pairs": b, "capacity": int(self.d.naconmax), "njmax": self.njmax}
+        return {"contacts": a, "pairs": b, "capacity": int(self.d.naconmax), "nconmax": self.nconmax,
+                "njmax": self.njmax}
 
     def inject_velocity(self, env: int, value: float):
         """Fault injection for tests: overwrite the first joint velocity of one environment."""
