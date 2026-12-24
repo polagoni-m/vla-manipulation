@@ -77,6 +77,24 @@ def test_plan_tables_match_the_scripted_plan(task):
             assert emax[0] == e
 
 
+@pytest.mark.parametrize("task", TASKS)
+def test_warp_plan_applies_the_pose_error(task):
+    """The Warp kernel's scripted action equals the NumPy one for randomized episodes."""
+    import warp as wp
+
+    from vlam.scale import warp_kernels as K
+
+    n = 6
+    env = make(task, "warp", n, seed=2, ranges="wide")
+    env.reset()
+    tick = np.linspace(0, env.tm.ticks + 5, n).astype(np.int32)
+    env.tick.assign(tick)
+    wp.launch(K.plan_action, n, [env.c, env.tick, env.p, env.tab["base"], env.tab["coef"], env.tab["grip"], env.action],
+              device="cpu")
+    want, _ = B.plan_action(np, env.tm, P.sample(np, task, 2, np.arange(n), P.WIDE), tick)
+    np.testing.assert_allclose(env.action.numpy(), want, atol=2e-7)
+
+
 def test_controller_matches_the_reference_in_numpy_and_warp():
     """Random states: batched NumPy and the Warp kernel against control.arm_ctrl."""
     import warp as wp
