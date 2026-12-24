@@ -150,15 +150,39 @@ def _base_spec(name: str) -> mujoco.MjSpec:
     return spec
 
 
-def _finish(spec: mujoco.MjSpec, option: dict | None) -> mujoco.MjModel:
-    model = spec.compile()
+def strip_visuals(spec: mujoco.MjSpec) -> mujoco.MjSpec:
+    """Remove everything that cannot affect the physics: geoms that never collide, meshes,
+    materials, textures, lights and cameras. Bodies keep the mass and inertia of the full
+    model, written as explicit inertials, so the dynamics are unchanged."""
+    full = spec.compile()
+    for body in spec.bodies:
+        if body.name == "world":
+            continue
+        b = full.body(body.name)
+        if float(b.mass[0]) > 0:
+            body.explicitinertial = True
+            body.mass, body.ipos, body.iquat, body.inertia = float(b.mass[0]), b.ipos, b.iquat, b.inertia
+            body.fullinertia = [np.nan] + [0.0] * 5
+    ids = {g.id: g for g in spec.geoms}
+    for i, g in ids.items():
+        if full.geom_contype[i] == 0 and full.geom_conaffinity[i] == 0:
+            spec.delete(g)
+    for items in (list(spec.lights), list(spec.cameras), list(spec.meshes), list(spec.materials), list(spec.textures)):
+        for item in items:
+            spec.delete(item)
+    return spec
+
+
+def _finish(spec: mujoco.MjSpec, option: dict | None, lean: bool = False) -> mujoco.MjModel:
+    model = (strip_visuals(spec) if lean else spec).compile()
     opt = dict(NOMINAL_OPTION)
     opt.update(option or {})
     apply_option(model, **opt)
     return model
 
 
-def build_peg_in_hole(option: dict | None = None, clearance: float = HOLE_CLEARANCE) -> mujoco.MjModel:
+def build_peg_in_hole(option: dict | None = None, clearance: float = HOLE_CLEARANCE,
+                      lean: bool = False) -> mujoco.MjModel:
     """Square peg mounted on the hand (a fixed tool, no grasp) and a square socket.
 
     The socket is a static body (moved per episode through ``model.body_pos``) made of a
@@ -209,10 +233,10 @@ def build_peg_in_hole(option: dict | None = None, clearance: float = HOLE_CLEARA
                       pos=centre.tolist(), quat=quat, rgba=rgba, contype=1, conaffinity=1,
                       **_contact_kw("hole"))
     hole.add_site(name="hole_top", pos=[0, 0, top], size=[0.003, 0, 0])
-    return _finish(spec, option)
+    return _finish(spec, option, lean)
 
 
-def build_stack3(option: dict | None = None) -> mujoco.MjModel:
+def build_stack3(option: dict | None = None, lean: bool = False) -> mujoco.MjModel:
     """Three free 40 mm cubes; the task stacks block1 on block0, then block2 on block1."""
     spec = _base_spec("contact_stack3")
     colors = [[0.85, 0.1, 0.1, 1], [0.1, 0.65, 0.15, 1], [0.1, 0.25, 0.9, 1]]
@@ -221,10 +245,10 @@ def build_stack3(option: dict | None = None) -> mujoco.MjModel:
         b.add_freejoint(name=f"block{i}_free")
         b.add_geom(name=f"block{i}_geom", type=mujoco.mjtGeom.mjGEOM_BOX, size=[BLOCK_HALF] * 3,
                    mass=BLOCK_MASS, rgba=colors[i], contype=1, conaffinity=1, **_contact_kw("block"))
-    return _finish(spec, option)
+    return _finish(spec, option, lean)
 
 
-def build_drawer(option: dict | None = None) -> mujoco.MjModel:
+def build_drawer(option: dict | None = None, lean: bool = False) -> mujoco.MjModel:
     """Tray on a prismatic joint (viscous damping + dry friction) with a vertical handle post.
 
     Only the handle collides (with the fingertip pads and the hand capsule); the tray is
@@ -256,7 +280,7 @@ def build_drawer(option: dict | None = None) -> mujoco.MjModel:
                   pos=[-dhx - 0.015, 0.0, 0.054], rgba=[0.15, 0.15, 0.15, 1], mass=0.01,
                   contype=0, conaffinity=0)
     tray.add_site(name="handle_site", pos=hpos, size=[0.004, 0, 0])
-    return _finish(spec, option)
+    return _finish(spec, option, lean)
 
 
 BUILDERS = {"peg_in_hole": build_peg_in_hole, "stack3": build_stack3, "drawer": build_drawer}
