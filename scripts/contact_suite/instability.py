@@ -6,10 +6,10 @@ from __future__ import annotations
 import argparse
 import itertools
 import json
-import time
 from multiprocessing import Pool
 from pathlib import Path
 
+from vlam.clock import now
 from vlam.contact import probes as P
 
 DTS = [0.0005, 0.001, 0.002, 0.005, 0.01, 0.02]
@@ -55,15 +55,15 @@ def main():
     seeds = [60000, 60001, 60002, 60003, 60004]
     with Pool(a.workers) as pool:
         if "tunnel" in cases:
-            t0 = time.time()
+            t0 = now()
             for tc, fname in ((0.02, "tunnelling.json"), (0.004, "tunnelling_tc0.004.json")):
                 grid = [(dt, v, 0.004, "newton", 20, tc) for dt, v in itertools.product(DTS, [0.5, 1.0, 2.0, 5.0, 10.0])]
                 rows = pool.map(_proj, grid)
                 (out / fname).write_text(json.dumps({"wall_mm": 4.0, "cube_mm": 40, "solver": "newton",
                                                      "timeconst": tc, "rows": rows}, indent=1))
-            print("tunnel", time.time() - t0, flush=True)
+            print("tunnel", now() - t0, flush=True)
         if "peg" in cases:
-            t0 = time.time()
+            t0 = now()
             jobs = []
             for off, mu in itertools.product([0.0, 0.0005, 0.001, 0.002, 0.003, 0.004], [0.1, 0.3, 0.6, 1.0]):
                 jobs += [("jam_map", {"offset": (off, 0.0), "friction": mu}, s) for s in seeds]
@@ -73,9 +73,9 @@ def main():
                 jobs += [("press", {"option": {"timestep": dt}, "depth": 0.06, "err_max": 0.05}, s) for s in seeds[:3]]
             rows = pool.map(_peg, jobs)
             (out / "peg.json").write_text(json.dumps({"rows": rows}))
-            print("peg", time.time() - t0, flush=True)
+            print("peg", now() - t0, flush=True)
         if "drawer" in cases:
-            t0 = time.time()
+            t0 = now()
             jobs = []
             for fl, dt, sol in itertools.product([0.0, 2.0, 5.0, 10.0, 15.0, 20.0, 30.0], [0.0005, 0.002, 0.01],
                                                  ["newton", "pgs"]):
@@ -84,9 +84,9 @@ def main():
                          for s in seeds]
             rows = pool.map(_drawer, jobs)
             (out / "drawer_stick_slip.json").write_text(json.dumps({"rows": rows}))
-            print("drawer", time.time() - t0, flush=True)
+            print("drawer", now() - t0, flush=True)
         if "slope" in cases:
-            t0 = time.time()
+            t0 = now()
             jobs = []
             for dt, sol, cone in itertools.product(DTS[:-1], ["newton", "pgs"], ["pyramidal", "elliptic"]):
                 jobs.append(dict(dt=dt, solver=sol, cone=cone))
@@ -97,7 +97,7 @@ def main():
                 jobs.append(dict(dt=0.002, solver="pgs", iterations=it))
             rows = pool.map(_slope, jobs)
             (out / "slope_creep.json").write_text(json.dumps({"angle_deg": 20, "mu": 0.8, "rows": rows}, indent=1))
-            print("slope", time.time() - t0, flush=True)
+            print("slope", now() - t0, flush=True)
 
 
 if __name__ == "__main__":

@@ -18,11 +18,11 @@ Observation: ``{"state": float64 vector}``; see :meth:`ContactEnv.obs` for the l
 
 from __future__ import annotations
 
-import time
 
 import mujoco
 import numpy as np
 
+from vlam.clock import now
 from vlam.contact import control as C
 from vlam.contact import dr as DR
 from vlam.contact import scenes as S
@@ -153,7 +153,7 @@ class ContactEnv:
     def step(self, action: np.ndarray):
         m, d = self.model, self.data
         d.ctrl[:] = self.compute_ctrl(action)
-        t0 = time.perf_counter()
+        t0 = now()
         for _ in range(self.n_substeps):
             mujoco.mj_step(m, d)
             self._n_steps += 1
@@ -166,7 +166,7 @@ class ContactEnv:
                     self._pen_max = max(self._pen_max, float(pen.max()))
                     self._pen_sum += float(pen.sum())
                     self._pen_n += int(pen.size)
-        self._wall += time.perf_counter() - t0
+        self._wall += now() - t0
         self._k += 1
         self.t = self._k * self.n_substeps * m.opt.timestep  # tick count x tick length (no drift)
         if not np.all(np.isfinite(d.qpos)) or self._bad_warnings():

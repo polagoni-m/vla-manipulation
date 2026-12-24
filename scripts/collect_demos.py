@@ -8,7 +8,6 @@ import argparse
 import json
 import os
 import shutil
-import time
 from collections import Counter
 from multiprocessing import get_context
 from pathlib import Path
@@ -18,6 +17,7 @@ os.environ.setdefault("MUJOCO_GL", "egl")
 import numpy as np
 import yaml
 
+from vlam.clock import now
 from vlam.data.lerobot_io import DemoWriter
 from vlam.data.rollout import collect_episode
 
@@ -68,7 +68,7 @@ def main():
             jobs.append((seed, skill, noise, cfg["prior_prob"], cfg["image_size"], cams))
 
     kept, tried, fails = Counter(), Counter(), Counter()
-    t0 = time.time()
+    t0 = now()
     ctx = get_context("fork")
     with ctx.Pool(cfg["workers"]) as pool:
         for ep in pool.imap(_worker, jobs, chunksize=1):
@@ -82,7 +82,7 @@ def main():
             writer.add_episode(ep)
             kept[sk] += 1
             if sum(kept.values()) % 50 == 0:
-                print(f"[{time.time() - t0:.0f}s] kept {dict(kept)} tried {dict(tried)}", flush=True)
+                print(f"[{now() - t0:.0f}s] kept {dict(kept)} tried {dict(tried)}", flush=True)
             if all(kept[s] >= n_target for s in skills):
                 pool.terminate()
                 break
@@ -94,7 +94,7 @@ def main():
         "expert_success_rate_during_collection": {s: kept[s] / max(1, tried[s]) for s in skills},
         "note": "attempts include DART-noised and pre-conditioned episodes; failed attempts are discarded",
         "config": cfg,
-        "wall_time_s": time.time() - t0,
+        "wall_time_s": now() - t0,
     }
     Path(a.stats_out).parent.mkdir(parents=True, exist_ok=True)
     json.dump(stats, open(a.stats_out, "w"), indent=2)

@@ -11,13 +11,13 @@ import itertools
 import json
 import os
 import platform
-import time
 from multiprocessing import Pool
 from pathlib import Path
 
 import mujoco
 import numpy as np
 
+from vlam.clock import now
 from vlam.contact import probes
 from vlam.contact.env import ContactEnv
 
@@ -60,13 +60,13 @@ def main():
            "mujoco": mujoco.__version__, "python": platform.python_version(), "workers": a.workers,
            "note": "wall_s is per-episode physics time measured inside worker processes running in parallel"}
     (out / "config.json").write_text(json.dumps(cfg, indent=1))
-    t0 = time.time()
+    t0 = now()
     rows = []
     with Pool(a.workers) as pool:
         for i, res in enumerate(pool.imap_unordered(run_cell, jobs)):
             rows.extend(res)
             if i % 20 == 0:
-                print(f"[{time.time() - t0:7.1f}s] {i + 1}/{len(jobs)} cells", flush=True)
+                print(f"[{now() - t0:7.1f}s] {i + 1}/{len(jobs)} cells", flush=True)
     rows.sort(key=lambda r: (r["task"], r["timestep"], r["solver"], r["iterations"], r.get("seed", 0)))
     with open(out / "episodes.jsonl", "w") as f:
         for r in rows:
@@ -89,7 +89,7 @@ def main():
                         round(float(np.mean([r["pen_mean_mm"] for r in rs])), 4),
                         round(float(np.mean([r["solver_iter_mean"] for r in rs])), 2),
                         round(1e6 * sum(r["wall_s"] for r in rs) / sum(r["n_steps"] for r in rs), 2)])
-    print(f"done in {time.time() - t0:.1f}s, {len(rows)} rows -> {out}")
+    print(f"done in {now() - t0:.1f}s, {len(rows)} rows -> {out}")
 
 
 if __name__ == "__main__":

@@ -8,13 +8,14 @@ from __future__ import annotations
 
 import argparse
 import json
-import time
 from multiprocessing import Pool
 from pathlib import Path
 
 import jax
 import mujoco
 import numpy as np
+
+from vlam.clock import now
 
 TASKS = ["peg_in_hole", "stack3", "drawer"]
 
@@ -23,13 +24,13 @@ def _cpu_job(args):
     from vlam.contact.env import ContactEnv
     task, seeds = args
     env = ContactEnv(task, track_contacts=False)
-    t0 = time.perf_counter()
+    t0 = now()
     steps = phys = 0
     for s in seeds:
         m = env.rollout(s)
         steps += m["n_steps"]
         phys += m["wall_s"]
-    return steps, time.perf_counter() - t0, phys
+    return steps, now() - t0, phys
 
 
 def main():
@@ -58,9 +59,9 @@ def main():
             seeds = list(range(40000, 40000 + n))
             init = r.initial(seeds)
             try:
-                t0 = time.time()
+                t0 = now()
                 r.run(seeds, record=False, init=init)  # compile + first run
-                first = time.time() - t0
+                first = now() - t0
                 res = r.run(seeds, record=False, init=init)
             except Exception as e:  # e.g. out of memory: record and stop growing N
                 rows.append({"n": n, "error": f"{type(e).__name__}: {str(e)[:200]}"})
@@ -81,10 +82,10 @@ def main():
         seeds = list(range(40000, 40000 + a.cpu_seeds))
         steps, wall, phys = _cpu_job((task, seeds[:12]))
         chunks = [seeds[i::a.cpu_workers] for i in range(a.cpu_workers)]
-        t0 = time.time()
+        t0 = now()
         with Pool(a.cpu_workers) as pool:
             res = pool.map(_cpu_job, [(task, c) for c in chunks if c])
-        pwall = time.time() - t0
+        pwall = now() - t0
         psteps = sum(x[0] for x in res)
         # rollouts only (process start-up, imports and model build excluded): the slowest worker's time
         report["cpu"][task] = {"single_steps_per_s": steps / wall, "single_physics_only_steps_per_s": steps / phys,

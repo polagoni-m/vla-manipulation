@@ -19,10 +19,10 @@ stub instead of a real LLM.
 from __future__ import annotations
 
 import json
-import time
 
 import numpy as np
 
+from vlam.clock import now
 from vlam.planner import grammar
 from vlam.planner.schema import ParseResult, parse_plan
 
@@ -164,7 +164,7 @@ class LLMPlanner:
         """mode: "free" | "constrained_scene" (grammar over the scene's cubes only) |
         "constrained_vocab" (grammar over all colour words; scene check afterwards, so a
         reference to an absent cube is detected and refused instead of silently replaced)."""
-        t0 = time.time()
+        t0 = now()
         msgs = build_messages(instruction, scene_objects, self.prompt)
         if mode == "constrained_scene":
             pattern = grammar.plan_pattern(scene_objects)
@@ -175,4 +175,4 @@ class LLMPlanner:
         else:
             raise ValueError(mode)
         text = self._decode(msgs, pattern)
-        return text, parse_plan(text, scene_objects), time.time() - t0
+        return text, parse_plan(text, scene_objects), now() - t0

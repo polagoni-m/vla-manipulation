@@ -10,12 +10,12 @@ from __future__ import annotations
 import argparse
 import dataclasses
 import json
-import time
 from multiprocessing import Pool
 from pathlib import Path
 
 import numpy as np
 
+from vlam.clock import now
 from vlam.contact.dr import PHYS_KEYS, DRConfig
 from vlam.contact.env import ContactEnv
 
@@ -72,7 +72,7 @@ def main():
             n = a.n if name in ("nominal", "full") else a.n_factor
             seeds = list(range(a.seed0, a.seed0 + n))
             jobs += [(task, name, seeds[i::5]) for i in range(5)]
-    t0 = time.time()
+    t0 = now()
     with Pool(a.workers) as pool:
         rows = [r for res in pool.map(job, jobs) for r in res]
     rows.sort(key=lambda r: (r["task"], r["config"], r["seed"]))
@@ -90,7 +90,7 @@ def main():
                 "pen_max_mm": round(max(r["pen_max_mm"] for r in rs), 3),
                 "failed_seeds": [r["seed"] for r in rs if not r["success"]]}
             print(task, name, f"{k}/{len(rs)}", flush=True)
-    summ["wall_s"] = round(time.time() - t0, 1)
+    summ["wall_s"] = round(now() - t0, 1)
     (out / "summary.json").write_text(json.dumps(summ, indent=1))
 
 

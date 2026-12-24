@@ -10,7 +10,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import time
 from collections import Counter, defaultdict
 from multiprocessing import get_context
 from pathlib import Path
@@ -18,6 +17,8 @@ from pathlib import Path
 os.environ.setdefault("MUJOCO_GL", "egl")
 
 import numpy as np
+
+from vlam.clock import now
 
 SKILLS = ["pick_place", "stack", "push", "open_drawer"]
 _W = {}
@@ -49,10 +50,10 @@ def _job(args):
     env.reset(seed=seed)
     rng = np.random.default_rng(seed + 7919)
     task = sample_task(rng, env.colors_present(), skill)
-    t0 = time.time()
+    t0 = now()
     r = run_skill(env, task, _W["controller"], runner=_W["runner"])
     return {"skill": skill, "trial": k, "seed": seed, "task": task.to_dict(), "instruction": task.instruction(0),
-            **r, "wall_s": round(time.time() - t0, 2)}
+            **r, "wall_s": round(now() - t0, 2)}
 
 
 def wilson(k, n, z=1.96):
@@ -83,7 +84,7 @@ def main():
     jobs = [(s, k, eval_seed(a.seed_base, s, k)) for s in skills for k in range(a.trials)]
     ctx = get_context("spawn")
     rows = []
-    t0 = time.time()
+    t0 = now()
     with ctx.Pool(a.workers, initializer=_init, initargs=(a.controller, a.ckpt, a.device, a.image_size)) as pool:
         for r in pool.imap_unordered(_job, jobs):
             rows.append(r)
@@ -102,7 +103,7 @@ def main():
     k = sum(r["success"] for r in rows)
     summary["all"] = {"successes": k, "trials": len(rows), "success_rate": k / len(rows), "wilson95": wilson(k, len(rows))}
     meta = {"controller": a.controller, "ckpt": a.ckpt, "seed_base": a.seed_base, "trials_per_skill": a.trials,
-            "wall_time_s": round(time.time() - t0, 1)}
+            "wall_time_s": round(now() - t0, 1)}
     json.dump({"meta": meta, "summary": summary}, open(out / "summary.json", "w"), indent=2)
     print(json.dumps(summary, indent=2))
     print("DONE")

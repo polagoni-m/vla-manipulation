@@ -6,6 +6,7 @@ import json
 import os
 import platform
 import re
+import shutil
 import subprocess
 import time
 from importlib import metadata
@@ -54,6 +55,13 @@ def gpu_query(fields: str) -> list[str]:
         return [v.strip() for v in out.stdout.strip().splitlines()[0].split(",")]
     except (OSError, IndexError, subprocess.TimeoutExpired):
         return []
+
+
+def disk_guard() -> None:
+    """Stop when a watched disk runs low. ``DISK_GUARD="<path>:<GB>"`` sets path and limit."""
+    path, _, limit = os.environ.get("DISK_GUARD", "").rpartition(":")
+    if path and shutil.disk_usage(path).free < float(limit) * 1024 ** 3:
+        raise SystemExit(f"less than {limit} GB free on {path}")
 
 
 def _version(p):

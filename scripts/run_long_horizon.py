@@ -13,13 +13,14 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import time
 from multiprocessing import get_context
 from pathlib import Path
 
 os.environ.setdefault("MUJOCO_GL", "egl")
 
 import numpy as np
+
+from vlam.clock import now
 
 TEMPLATES = [
     ("put the {a} cube in the bin, then stack the {b} cube on the {c} cube",
@@ -138,7 +139,7 @@ def main():
             gif = str(out / "gifs" / f"{cfg.replace('+', '_')}_trial{t['trial']}.gif") if (t["trial"] in gif_trials and cfg == "llm+policy") else None
             jobs.append((t, cfg, plan, gif))
     rows = []
-    t0 = time.time()
+    t0 = now()
     with get_context("spawn").Pool(a.workers, initializer=_init, initargs=(a.ckpt, a.device)) as pool:
         for r in pool.imap_unordered(execute, jobs):
             rows.append(r)
@@ -148,7 +149,7 @@ def main():
         for r in rows:
             f.write(json.dumps(r) + "\n")
     summary = {"n_trials": a.trials, "planner_exact_match": float(np.mean([t["llm_plan_exact"] for t in trials])),
-               "wall_time_s": round(time.time() - t0, 1)}
+               "wall_time_s": round(now() - t0, 1)}
     for cfg in a.configs.split(","):
         rs = [r for r in rows if r["config"] == cfg]
         n_goals = sum(len(r["gt_plan"]) for r in rs)

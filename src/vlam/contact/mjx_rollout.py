@@ -13,7 +13,6 @@ static loop bound in the compiled program, so the MJX path always runs the nomin
 from __future__ import annotations
 
 import dataclasses
-import time
 
 import jax
 import jax.numpy as jnp
@@ -21,6 +20,7 @@ import mujoco
 import numpy as np
 from mujoco import mjx
 
+from vlam.clock import now
 from vlam.contact import control as C
 from vlam.contact import dr as DR
 from vlam.contact.env import R_DOWN, ContactEnv
@@ -106,10 +106,10 @@ class MjxRollout:
         put = (lambda a: jax.device_put(a, self.device)) if self.device is not None else jnp.asarray
         fields = {f: put(init[f]) for f in BATCH_FIELDS}
         args = [put(init[k]) for k in ("qpos", "ctrl", "T", "W", "G", "E")]
-        t0 = time.perf_counter()
+        t0 = now()
         qpos, qvel, outs = fn(fields, *args)
         jax.block_until_ready(qpos)
-        wall = time.perf_counter() - t0
+        wall = now() - t0
         res = {"qpos_final": np.asarray(qpos), "qvel_final": np.asarray(qvel), "wall_s": wall,
                "draws": init["draws"], "ticks": self.ticks, "n_sub": self.n_sub}
         if record:

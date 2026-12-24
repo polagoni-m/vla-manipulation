@@ -8,7 +8,6 @@ import argparse
 import csv
 import json
 import os
-import time
 from dataclasses import asdict
 from pathlib import Path
 
@@ -16,6 +15,7 @@ import numpy as np
 import torch
 import yaml
 
+from vlam.clock import now
 from vlam.data.lerobot_io import load_dataset_arrays
 from vlam.envs.tabletop import ACTION_DIM, STATE_DIM
 from vlam.policy.act import ACTConfig, ACTPolicy
@@ -58,9 +58,9 @@ def main():
     torch.manual_seed(cfg["seed"])
     cams = tuple(cfg["cameras"])
 
-    t0 = time.time()
+    t0 = now()
     arr = load_dataset_arrays(os.path.expanduser(cfg["dataset"]), cameras=cams)
-    print(f"loaded {len(arr['state'])} frames in {time.time() - t0:.0f}s; undecodable frames: "
+    print(f"loaded {len(arr['state'])} frames in {now() - t0:.0f}s; undecodable frames: "
           f"{ {k: len(v) for k, v in arr['decode_report'].items()} }", flush=True)
 
     eps = select_episodes(arr["episodes"], cfg.get("max_episodes_per_skill"), rng)
@@ -116,7 +116,7 @@ def main():
     run = {"loss": 0.0, "l1": 0.0, "kl": 0.0}
     n_run = 0
     best = float("inf")
-    t0 = time.time()
+    t0 = now()
     from concurrent.futures import ThreadPoolExecutor
 
     pool = ThreadPoolExecutor(max_workers=1)  # prepare the next batch on the CPU while the GPU trains
@@ -143,7 +143,7 @@ def main():
         if step % cfg["eval_every"] == 0 or step == cfg["steps"]:
             val_l1 = evaluate()
             row = {"step": step, **{k: round(v / n_run, 5) for k, v in run.items()}, "val_l1": round(val_l1, 5),
-                   "lr": opt.param_groups[0]["lr"], "elapsed_s": round(time.time() - t0, 1)}
+                   "lr": opt.param_groups[0]["lr"], "elapsed_s": round(now() - t0, 1)}
             with open(log_path, "a", newline="") as f:
                 csv.DictWriter(f, fields).writerow(row)
             print(row, flush=True)
@@ -157,7 +157,7 @@ def main():
                 torch.save(ckpt, out_dir / "best.pt")
     summary = {"steps": cfg["steps"], "params": n_params, "train_episodes": len(train_eps), "val_episodes": len(val_eps),
                "train_frames": len(train_ds), "best_val_l1": best,
-               "undecodable_frames_filled": {k: v for k, v in arr["decode_report"].items()}, "wall_time_s": round(time.time() - t0, 1),
+               "undecodable_frames_filled": {k: v for k, v in arr["decode_report"].items()}, "wall_time_s": round(now() - t0, 1),
                "device": torch.cuda.get_device_name(0) if dev.type == "cuda" else "cpu",
                "peak_vram_gb": round(torch.cuda.max_memory_allocated() / 1e9, 2) if dev.type == "cuda" else 0,
                "config": cfg}

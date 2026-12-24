@@ -13,11 +13,11 @@
 
 from __future__ import annotations
 
-import time
 
 import mujoco
 import numpy as np
 
+from vlam.clock import now
 from vlam.contact import control as C
 from vlam.contact import scenes as S
 from vlam.contact.env import ContactEnv
@@ -60,7 +60,7 @@ def tower_settle(option: dict | None = None, seconds: float = 5.0, block_solref=
     speed = np.empty(n)
     pen_max = 0.0
     unstable = False
-    t0 = time.perf_counter()
+    t0 = now()
     for k in range(n):
         mujoco.mj_step(m, d)
         if not np.all(np.isfinite(d.qpos)):
@@ -72,7 +72,7 @@ def tower_settle(option: dict | None = None, seconds: float = 5.0, block_solref=
         speed[k] = max(np.linalg.norm(d.qvel[v:v + 3]) for v in env.block_dadr)
         if d.ncon:
             pen_max = max(pen_max, float(-d.contact.dist[:d.ncon].min()))
-    wall = time.perf_counter() - t0
+    wall = now() - t0
     # MuJoCo resets the state itself after a bad acceleration (mjWARN_BADQACC), so a run can
     # end finite after diverging: count those warnings too.
     n_bad = int(d.warning[int(mujoco.mjtWarning.mjWARN_BADQACC)].number)

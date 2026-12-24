@@ -15,12 +15,13 @@ from __future__ import annotations
 
 import argparse
 import json
-import time
 from pathlib import Path
 
 import jax
 import mujoco
 import numpy as np
+
+from vlam.clock import now
 
 TASKS = ["peg_in_hole", "stack3", "drawer"]
 
@@ -66,10 +67,10 @@ def main():
               "integrator": a.integrator, "seeds": seeds, "jax": jax.__version__,
               "mujoco": mujoco.__version__, "tasks": {}}
     for task in TASKS:
-        t0 = time.time()
+        t0 = now()
         r = MjxRollout(task, option=opt)
         res = r.run(seeds)
-        compile_and_run = time.time() - t0
+        compile_and_run = now() - t0
         mjx_succ = r.success(seeds, res["qpos_final"])
         model = r.env.model
         arm_div, task_div, cpu_succ = [], [], []
