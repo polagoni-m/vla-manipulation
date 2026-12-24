@@ -56,8 +56,15 @@ NOMINAL = Ranges()
 # Same ranges as contact/dr.py DRConfig.full, without the timestep jitter.
 FULL = Ranges(friction=(0.6, 1.4), mass=(0.7, 1.5), damping=(0.5, 1.5), frictionloss=(0.5, 1.5),
               gain=(0.8, 1.2), object_xy=0.04, object_yaw=float(np.deg2rad(15.0)), name="full")
-# Ranges of the robustness map: wide enough that every scripted controller fails somewhere.
-WIDE = Ranges(friction=(0.2, 2.0), mass=(0.5, 3.0), damping=(0.5, 2.0), frictionloss=(0.0, 8.0),
+# Ranges of the robustness map. Fixed from physical arguments before the large runs, and kept
+# whatever those runs show (a controller that never fails inside them is a result):
+#   friction     x0.2-2: peg/socket mu 0.06-0.6 and finger pads mu 0.2-2, oiled metal to rubber
+#   mass         x0.5-3: 25-150 g blocks; a 0.3-1.6 kg drawer, empty to loaded
+#   damping      x0.5-2 joint damping; gain x0.7-1.3 servo stiffness, +-30 % model error
+#   frictionloss x0-15: 0-30 N drawer friction, the span studied in docs/failure_modes.md 4.3
+#   clearance    0.2-2 mm per side on a 20 mm peg, close to loose fit
+#   pose_error   +-6 mm per axis in the believed object position, twice the 3 mm socket chamfer
+WIDE = Ranges(friction=(0.2, 2.0), mass=(0.5, 3.0), damping=(0.5, 2.0), frictionloss=(0.0, 15.0),
               gain=(0.7, 1.3), clearance=(0.0002, 0.002), pose_error=0.006, object_xy=0.04,
               object_yaw=float(np.deg2rad(20.0)), name="wide")
 PRESETS = {"nominal": NOMINAL, "full": FULL, "wide": WIDE}
