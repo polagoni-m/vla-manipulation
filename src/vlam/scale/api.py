@@ -25,7 +25,7 @@ from typing import NamedTuple
 import numpy as np
 
 from vlam.scale import params as P
-from vlam.scale.model import TaskModel
+from vlam.scale.model import DEFAULT_DISABLE, TaskModel
 
 UNSTABLE = 1       # NaN/Inf or |qacc| above MuJoCo's limit
 OVERFLOW = 2       # a contact or constraint buffer was full: contacts may have been dropped
@@ -50,7 +50,7 @@ class BatchEnv:
 
     def __init__(self, task: str, num_envs: int, seed: int = 0, ranges="nominal", option: dict | None = None,
                  auto_reset: bool = True, track: str = "tick", log_capacity: int = 16, lean: bool = True,
-                 disable: tuple = (), energy: bool = False, max_ticks=None, tm: TaskModel | None = None):
+                 disable: tuple = DEFAULT_DISABLE, energy: bool = False, max_ticks=None, tm: TaskModel | None = None):
         """``max_ticks``: time limit in control ticks, an int or one per environment (default: the
         length of the scripted plan). ``track``: how often penetration and contact counts are
         read, after every physics ``step``, every control ``tick``, or never (``off``). Buffer
@@ -110,6 +110,15 @@ class BatchEnv:
 
     def run(self, ticks: int) -> None:
         """``ticks`` control ticks of the scripted controller; results stay in the backend."""
+        raise NotImplementedError
+
+    def record_ctrl(self, ticks: int):
+        """Run the scripted controller and return its actuator commands (ticks, N, nu)."""
+        raise NotImplementedError
+
+    def run_physics(self, ctrl) -> None:
+        """Physics alone: replay ``ctrl`` from :meth:`record_ctrl` after a :meth:`reset`, with no
+        controller, observation, reward, termination or reset work."""
         raise NotImplementedError
 
     def sync(self) -> None:

@@ -22,6 +22,11 @@ from vlam.scale.api import BatchEnv, Step
 BUFFERS = {"peg_in_hole": (48, 160), "stack3": (48, 192), "drawer": (32, 128)}
 
 
+def _host(a: wp.array) -> np.ndarray:
+    """A host copy. On Warp's CPU device ``numpy()`` is a view that later steps would overwrite."""
+    return a.numpy().copy() if a.device.is_cpu else a.numpy()
+
+
 class WarpEnv(BatchEnv):
     backend = "warp"
 
@@ -185,7 +190,7 @@ class WarpEnv(BatchEnv):
             self.count.zero_()
             self._reset_masked(wp.ones(self.num_envs, dtype=int), sample=params is None)
             self._observe()
-        return self.obs.numpy()
+        return _host(self.obs)
 
     def _tick(self, action, ctrl):
         with wp.ScopedDevice(self.device):
@@ -196,7 +201,7 @@ class WarpEnv(BatchEnv):
             self._launch("action" if action is not None else "ctrl" if ctrl is not None else "script")
 
     def fetch(self) -> Step:
-        return Step(self.obs.numpy(), self.reward.numpy(), self.done.numpy().astype(bool),
+        return Step(_host(self.obs), _host(self.reward), self.done.numpy().astype(bool),
                     self.success.numpy().astype(bool), self.ended.numpy().astype(np.int64))
 
     def run(self, ticks):
@@ -207,16 +212,43 @@ class WarpEnv(BatchEnv):
             for _ in range(ticks % g):
                 self._launch("script", 1)
 
+    def record_ctrl(self, ticks):
+        out = wp.zeros((ticks, self.num_envs, self.tm.model.nu), dtype=float, device=self.device)
+        for k in range(ticks):
+            self.run(1)
+            wp.copy(out[k], self.d.ctrl)
+        self.sync()
+        return out
+
+    def run_physics(self, ctrl):
+        key = ("physics", ctrl.ptr)
+        with wp.ScopedDevice(self.device):
+            if key not in self._graphs:
+                self._k = wp.zeros(1, dtype=int)
+
+                def ops():
+                    wp.launch(K.replay_ctrl, self.d.ctrl.shape, [ctrl, self._k, self.d.ctrl])
+                    wp.launch(K.advance_index, 1, [self._k])
+                    for _ in range(self.tm.n_sub):
+                        mjw.step(self.m, self.d)
+
+                with wp.ScopedCapture(self.device) as cap:
+                    ops()
+                self._graphs[key] = cap.graph
+            self._k.zero_()
+            for _ in range(ctrl.shape[0]):
+                wp.capture_launch(self._graphs[key])
+
     def sync(self):
         wp.synchronize_device(self.device)
 
     def params(self):
-        return self.p.numpy()
+        return _host(self.p)
 
     def get_state(self):
         d = self.d
-        return {"qpos": d.qpos.numpy(), "qvel": d.qvel.numpy(), "warmstart": d.qacc_warmstart.numpy(),
-                "energy": d.energy.numpy(), "tick": self.tick.numpy()}
+        return {"qpos": _host(d.qpos), "qvel": _host(d.qvel), "warmstart": _host(d.qacc_warmstart),
+                "energy": _host(d.energy), "tick": _host(self.tick)}
 
     def set_state(self, qpos, qvel, warmstart=None):
         d = self.d
@@ -242,11 +274,11 @@ class WarpEnv(BatchEnv):
 
     def inject_velocity(self, env: int, value: float):
         """Fault injection for tests: overwrite the first joint velocity of one environment."""
-        v = self.d.qvel.numpy()
+        v = _host(self.d.qvel)
         v[env, 0] = value
         self.d.qvel.assign(v)
 
     def _log(self):
-        i, f = self.log_i.numpy(), self.log_f.numpy()
+        i, f = _host(self.log_i), _host(self.log_f)
         log = np.concatenate([i, f], axis=2).astype(np.float64)
         return log, self.count.numpy().astype(np.int64)

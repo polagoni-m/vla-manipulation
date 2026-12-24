@@ -392,6 +392,17 @@ def track_pool(nacon: wp.array[int], ncollision: wp.array[int], high: wp.array[i
     high[1] = wp.max(high[1], ncollision[0])
 
 
+@wp.kernel
+def replay_ctrl(table: wp.array3d[float], k: wp.array[int], ctrl: wp.array2d[float]):
+    w, i = wp.tid()
+    ctrl[w, i] = table[k[0], w, i]
+
+
+@wp.kernel
+def advance_index(k: wp.array[int]):
+    k[0] = k[0] + 1
+
+
 # --------------------------------------------------------- end of the tick
 @wp.kernel
 def finish(c: Cfg, max_ticks: wp.array[int], p: wp.array2d[float], qpos: wp.array2d[float], qvel: wp.array2d[float],

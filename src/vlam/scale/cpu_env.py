@@ -17,7 +17,7 @@ import numpy as np
 from vlam.scale import batched as B
 from vlam.scale import params as P
 from vlam.scale.api import (OVERFLOW, RECORD_FIELDS, SOLVER_LIMIT, UNSTABLE, BatchEnv, Step)
-from vlam.scale.model import TaskModel
+from vlam.scale.model import DEFAULT_DISABLE, TaskModel
 
 _BAD = [int(k) for k in (mujoco.mjtWarning.mjWARN_BADQACC, mujoco.mjtWarning.mjWARN_BADQPOS,
                          mujoco.mjtWarning.mjWARN_BADQVEL)]
@@ -99,6 +99,7 @@ class Shard:
                 act = buf["action"]
             ctrl, self.e_int = B.controller(np, tm, act, emax, self.q[:, :7], self.pos, self.R.reshape(-1, 3, 3),
                                             self.jac[:, :, :7], self.bias, self.e_int)
+        self.last_ctrl = ctrl
         track, cap = self.cfg["track"], tm.model.opt.iterations
         bad = np.zeros(self.n, dtype=bool)
         for i, d in enumerate(self.data):
@@ -155,6 +156,17 @@ class Shard:
             for _ in range(arg):
                 self.step("script")
             self.observe()
+        elif cmd == "record":
+            self.table = np.empty((arg, self.n, self.tm.model.nu))
+            for k in range(arg):
+                self.step("script")
+                self.table[k] = self.last_ctrl
+        elif cmd == "physics":
+            n_sub = self.tm.n_sub
+            for row in self.table:
+                for m, d, v, u in zip(self.models, self.data, self.views, row):
+                    v[5][:] = u
+                    mujoco.mj_step(m, d, n_sub)
         elif cmd == "params":
             return self.p.copy()
         elif cmd == "get_state":
@@ -211,7 +223,7 @@ class CpuEnv(BatchEnv):
     def __init__(self, task, num_envs, workers: int = 0, pin: bool = False, edit=None, **kw):
         """``workers=0`` runs in the calling process. ``pin`` binds worker k to logical CPU k."""
         tm_args = dict(task=task, option=kw.get("option"), lean=kw.get("lean", True),
-                       disable=kw.get("disable", ()), energy=kw.get("energy", False), edit=edit)
+                       disable=kw.get("disable", DEFAULT_DISABLE), energy=kw.get("energy", False), edit=edit)
         super().__init__(task, num_envs, tm=TaskModel(**tm_args), **kw)
         n = self.num_envs
         cfg = {"num_envs": n, "seed": self.seed, "ranges": self.ranges, "auto_reset": self.auto_reset,
@@ -279,6 +291,13 @@ class CpuEnv(BatchEnv):
 
     def run(self, ticks):
         self._all("run", int(ticks))
+
+    def record_ctrl(self, ticks):
+        self._all("record", int(ticks))   # kept in the workers, next to the environments they step
+        return None
+
+    def run_physics(self, ctrl=None):
+        self._all("physics")
 
     def params(self):
         return np.concatenate(self._all("params"))

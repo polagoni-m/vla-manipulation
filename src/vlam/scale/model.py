@@ -19,6 +19,9 @@ from vlam.scale import params as P
 
 INNER = S.PEG_HALF + S.HOLE_CLEARANCE   # half width of the socket bore
 OBS_DIM = {"peg_in_hole": 24, "stack3": 39, "drawer": 23}
+# Box-box collision by the analytic routine C MuJoCo also uses for boxes (up to 8 contacts) instead
+# of MuJoCo Warp's default GJK/EPA (up to 4). C MuJoCo and MJX box contacts do not depend on it.
+DEFAULT_DISABLE = ("NATIVECCD",)
 N_OBJ = {"peg_in_hole": 1, "stack3": 3, "drawer": 1}
 
 
@@ -29,7 +32,8 @@ def _mat2quat(mat) -> np.ndarray:
 
 
 class TaskModel:
-    def __init__(self, task: str, option: dict | None = None, lean: bool = True, disable: tuple = (),
+    def __init__(self, task: str, option: dict | None = None, lean: bool = True,
+                 disable: tuple = DEFAULT_DISABLE,
                  energy: bool = False, edit=None):
         """``disable``: names of mjtDisableBit flags, e.g. ``("NATIVECCD",)``.
         ``edit(model)``: optional in-place model edit applied before the constants are derived."""
