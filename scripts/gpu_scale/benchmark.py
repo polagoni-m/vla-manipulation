@@ -214,7 +214,7 @@ def cold(a):
 
 
 def clock(a):
-    """Append the rate of the monotonic clock against the raw one (see vlam/clock.py)."""
+    """Append how far the usual timers run off the raw clock (see vlam/clock.py)."""
     out = Path(a.out or RESULTS / "clock.json")
     res = json.loads(out.read_text()) if out.exists() else {"timing_clock": "CLOCK_MONOTONIC_RAW", "measurements": []}
     res["measurements"].append({"when": a.note, "time": system_info()["time"], **drift(35.0)})
