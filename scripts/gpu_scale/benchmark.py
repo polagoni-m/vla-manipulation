@@ -28,8 +28,10 @@ from vlam.contact import scenes as S
 from vlam.scale.stats import RESULTS, gpu_query, save_json, spread, system_info
 
 MARK = "@@RESULT "
-GRID = {"warp": (1, 4, 16, 64, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768),
+GRID = {"warp": (1, 4, 16, 64, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536,
+                 98304, 131072, 163840),
         "mjx": (1, 16, 64, 256, 1024, 2048, 4096), "cpu": (1, 4, 12, 48, 192, 768, 3072)}
+PHYSICS_MAX_N = 32768   # the recorded command table of the physics-only workload also takes device memory
 
 
 class Sampler(threading.Thread):
@@ -181,7 +183,8 @@ def sweep(a):
             for n in (GRID[backend] if not a.sizes else [int(x) for x in a.sizes.split(",")]):
                 if n > a.max_n:
                     continue
-                r = spawn(task, backend, n, a.repeats, workers=min(n, a.workers), env_args=json.loads(a.env_args))
+                r = spawn(task, backend, n, a.repeats, workers=min(n, a.workers), env_args=json.loads(a.env_args),
+                          physics=n <= PHYSICS_MAX_N)
                 res["points"].append(r)
                 print(line(r), flush=True)
                 save_json(out, res)
