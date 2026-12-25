@@ -1,0 +1,434 @@
+{
+ "system": {
+  "time": "2026-12-24T18:26:32",
+  "python": "3.12.3",
+  "packages": {
+   "mujoco": "4.1.0",
+   "mujoco-mjx": "4.1.0",
+   "mujoco-warp": "4.1.0",
+   "warp-lang": "1.20.1",
+   "jax": "0.12.1",
+   "numpy": "2.5.5"
+  },
+  "cpu": "AMD Ryzen 5 8645HS w/ Radeon 760M Graphics",
+  "logical_cpus": 12,
+  "load_avg": [
+   5.55,
+   6.17,
+   8.13
+  ],
+  "gpu": {
+   "name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+   "driver": "610.91",
+   "memory_total_mb": "6141",
+   "memory_used_mb": "605",
+   "utilization_pct": "6",
+   "sm_clock_mhz": "2655",
+   "temp_c": "78",
+   "power_w": "11.18"
+  }
+ },
+ "note": "",
+ "full_device": 0.92,
+ "step": 4096,
+ "tasks": {
+  "peg_in_hole": {
+   "warp": {
+    "tries": [
+     {
+      "n": 131072,
+      "error": null,
+      "memory_mb": 3718.0,
+      "used_before_mb": 605.0,
+      "buffers": {
+       "contacts": 0,
+       "pairs": 0,
+       "capacity": 3145728,
+       "nconmax": 24,
+       "njmax": 96
+      }
+     },
+     {
+      "n": 196608,
+      "error": "RuntimeError: Graph creation error: Warp CUDA error 600: device not ready (",
+      "memory_mb": null,
+      "used_before_mb": null,
+      "buffers": null
+     },
+     {
+      "n": 163840,
+      "error": null,
+      "memory_mb": 4741.0,
+      "used_before_mb": 387.0,
+      "buffers": {
+       "contacts": 0,
+       "pairs": 0,
+       "capacity": 3932160,
+       "nconmax": 24,
+       "njmax": 96
+      }
+     },
+     {
+      "n": 180224,
+      "error": null,
+      "memory_mb": 5134.0,
+      "used_before_mb": 473.0,
+      "buffers": {
+       "contacts": 0,
+       "pairs": 0,
+       "capacity": 4325376,
+       "nconmax": 24,
+       "njmax": 96
+      }
+     },
+     {
+      "n": 188416,
+      "error": null,
+      "memory_mb": 5243.0,
+      "used_before_mb": 459.0,
+      "buffers": {
+       "contacts": 0,
+       "pairs": 0,
+       "capacity": 4521984,
+       "nconmax": 24,
+       "njmax": 96
+      }
+     },
+     {
+      "n": 192512,
+      "error": null,
+      "memory_mb": 5329.0,
+      "used_before_mb": 451.0,
+      "buffers": {
+       "contacts": 0,
+       "pairs": 0,
+       "capacity": 4620288,
+       "nconmax": 24,
+       "njmax": 96
+      }
+     }
+    ],
+    "memory_mb": 5329.0,
+    "used_before_mb": 451.0,
+    "buffers": {
+     "contacts": 0,
+     "pairs": 0,
+     "capacity": 4620288,
+     "nconmax": 24,
+     "njmax": 96
+    },
+    "largest": 192512
+   },
+   "mjx": {
+    "tries": [
+     {
+      "n": 24576,
+      "error": null,
+      "memory_mb": 4399.0
+     },
+     {
+      "n": 36864,
+      "error": "out of memory",
+      "memory_mb": null
+     },
+     {
+      "n": 28672,
+      "error": null,
+      "memory_mb": 4411.0
+     },
+     {
+      "n": 32768,
+      "error": null,
+      "memory_mb": 4443.0,
+      "used_before_mb": 517.0,
+      "buffers": null
+     }
+    ],
+    "memory_mb": 4443.0,
+    "used_before_mb": 517.0,
+    "buffers": null,
+    "largest": 32768
+   }
+  },
+  "stack3": {
+   "warp": {
+    "tries": [
+     {
+      "n": 131072,
+      "error": "out of memory",
+      "memory_mb": null,
+      "used_before_mb": null,
+      "buffers": null
+     },
+     {
+      "n": 65536,
+      "error": null,
+      "memory_mb": 3828.0,
+      "used_before_mb": 438.0,
+      "buffers": {
+       "contacts": 786432,
+       "pairs": 196608,
+       "capacity": 2621440,
+       "nconmax": 40,
+       "njmax": 160
+      }
+     },
+     {
+      "n": 98304,
+      "error": "RuntimeError: Graph creation error: Warp CUDA error 600: device not ready (",
+      "memory_mb": null,
+      "used_before_mb": null,
+      "buffers": null
+     },
+     {
+      "n": 81920,
+      "error": null,
+      "memory_mb": 4651.0,
+      "used_before_mb": 400.0,
+      "buffers": {
+       "contacts": 983040,
+       "pairs": 245760,
+       "capacity": 3276800,
+       "nconmax": 40,
+       "njmax": 160
+      }
+     },
+     {
+      "n": 90112,
+      "error": null,
+      "memory_mb": 5119.0,
+      "used_before_mb": 439.0,
+      "buffers": {
+       "contacts": 1081344,
+       "pairs": 270336,
+       "capacity": 3604480,
+       "nconmax": 40,
+       "njmax": 160
+      }
+     },
+     {
+      "n": 94208,
+      "error": null,
+      "memory_mb": 5299.0,
+      "used_before_mb": 456.0,
+      "buffers": {
+       "contacts": 1130496,
+       "pairs": 282624,
+       "capacity": 3768320,
+       "nconmax": 40,
+       "njmax": 160
+      }
+     }
+    ],
+    "memory_mb": 5299.0,
+    "used_before_mb": 456.0,
+    "buffers": {
+     "contacts": 1130496,
+     "pairs": 282624,
+     "capacity": 3768320,
+     "nconmax": 40,
+     "njmax": 160
+    },
+    "largest": 94208
+   },
+   "mjx": {
+    "tries": [
+     {
+      "n": 24576,
+      "error": null,
+      "memory_mb": 4476.0
+     },
+     {
+      "n": 36864,
+      "error": "out of memory",
+      "memory_mb": null
+     },
+     {
+      "n": 28672,
+      "error": null,
+      "memory_mb": 4691.0,
+      "used_before_mb": 444.0,
+      "buffers": null
+     },
+     {
+      "n": 32768,
+      "error": null,
+      "memory_mb": 4567.0,
+      "used_before_mb": 518.0,
+      "buffers": null
+     }
+    ],
+    "memory_mb": 4567.0,
+    "used_before_mb": 518.0,
+    "buffers": null,
+    "largest": 32768
+   }
+  },
+  "drawer": {
+   "warp": {
+    "tries": [
+     {
+      "n": 131072,
+      "error": null,
+      "memory_mb": 3843.0,
+      "used_before_mb": 543.0,
+      "buffers": {
+       "contacts": 0,
+       "pairs": 0,
+       "capacity": 3145728,
+       "nconmax": 24,
+       "njmax": 96
+      }
+     },
+     {
+      "n": 196608,
+      "error": "RuntimeError: Graph creation error: Warp CUDA error 600: device not ready (",
+      "memory_mb": null,
+      "used_before_mb": null,
+      "buffers": null
+     },
+     {
+      "n": 163840,
+      "error": null,
+      "memory_mb": 4981.0,
+      "used_before_mb": 360.0,
+      "buffers": {
+       "contacts": 0,
+       "pairs": 0,
+       "capacity": 3932160,
+       "nconmax": 24,
+       "njmax": 96
+      }
+     },
+     {
+      "n": 180224,
+      "error": null,
+      "memory_mb": 5100.0,
+      "used_before_mb": 684.0,
+      "buffers": {
+       "contacts": 0,
+       "pairs": 0,
+       "capacity": 4325376,
+       "nconmax": 24,
+       "njmax": 96
+      }
+     },
+     {
+      "n": 188416,
+      "error": null,
+      "memory_mb": 5115.0,
+      "used_before_mb": 699.0,
+      "buffers": {
+       "contacts": 0,
+       "pairs": 0,
+       "capacity": 4521984,
+       "nconmax": 24,
+       "njmax": 96
+      }
+     },
+     {
+      "n": 192512,
+      "error": null,
+      "memory_mb": 5391.0,
+      "used_before_mb": 482.0,
+      "buffers": {
+       "contacts": 0,
+       "pairs": 0,
+       "capacity": 4620288,
+       "nconmax": 24,
+       "njmax": 96
+      }
+     }
+    ],
+    "memory_mb": 5391.0,
+    "used_before_mb": 482.0,
+    "buffers": {
+     "contacts": 0,
+     "pairs": 0,
+     "capacity": 4620288,
+     "nconmax": 24,
+     "njmax": 96
+    },
+    "largest": 192512
+   },
+   "mjx": {
+    "tries": [
+     {
+      "n": 24576,
+      "error": null,
+      "memory_mb": 1332.0,
+      "used_before_mb": 338.0,
+      "buffers": null
+     },
+     {
+      "n": 36864,
+      "error": null,
+      "memory_mb": 2323.0,
+      "used_before_mb": 461.0,
+      "buffers": null
+     },
+     {
+      "n": 40960,
+      "error": null,
+      "memory_mb": 2303.0,
+      "used_before_mb": 486.0,
+      "buffers": null
+     },
+     {
+      "n": 45056,
+      "error": null,
+      "memory_mb": 2277.0,
+      "used_before_mb": 487.0,
+      "buffers": null
+     },
+     {
+      "n": 151552,
+      "error": "out of memory",
+      "memory_mb": null,
+      "used_before_mb": null,
+      "buffers": null
+     },
+     {
+      "n": 98304,
+      "error": null,
+      "memory_mb": 4807.0,
+      "used_before_mb": 375.0,
+      "buffers": null
+     },
+     {
+      "n": 122880,
+      "error": "out of memory",
+      "memory_mb": null,
+      "used_before_mb": null,
+      "buffers": null
+     },
+     {
+      "n": 110592,
+      "error": null,
+      "memory_mb": 4793.0,
+      "used_before_mb": 737.0,
+      "buffers": null
+     },
+     {
+      "n": 114688,
+      "error": null,
+      "memory_mb": 4905.0,
+      "used_before_mb": 647.0,
+      "buffers": null
+     },
+     {
+      "n": 118784,
+      "error": "out of memory",
+      "memory_mb": null,
+      "used_before_mb": null,
+      "buffers": null
+     }
+    ],
+    "memory_mb": 4905.0,
+    "used_before_mb": 647.0,
+    "buffers": null,
+    "largest": 114688
+   }
+  }
+ }
+}

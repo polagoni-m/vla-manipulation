@@ -1,0 +1,101 @@
+{
+ "system": {
+  "time": "2026-12-24T18:03:51",
+  "python": "3.12.3",
+  "packages": {
+   "mujoco": "4.1.0",
+   "mujoco-mjx": "4.1.0",
+   "mujoco-warp": "4.1.0",
+   "warp-lang": "1.20.1",
+   "jax": "0.12.1",
+   "numpy": "2.5.5"
+  },
+  "cpu": "AMD Ryzen 5 8645HS w/ Radeon 760M Graphics",
+  "logical_cpus": 12,
+  "load_avg": [
+   13.12,
+   13.67,
+   12.71
+  ],
+  "gpu": {
+   "name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+   "driver": "610.91",
+   "memory_total_mb": "6141",
+   "memory_used_mb": "527",
+   "utilization_pct": "11",
+   "sm_clock_mhz": "1125",
+   "temp_c": "64",
+   "power_w": "10.35"
+  }
+ },
+ "episodes": 32768,
+ "envs": 2048,
+ "tasks": {
+  "peg_in_hole": {
+   "chosen_nconmax": 24,
+   "chosen_njmax": 96,
+   "full": {
+    "rows_per_world_max": 54,
+    "rows_per_world_p99.9": 34.0,
+    "contacts_per_world_max": 13,
+    "contacts_per_world_pool_mean": 1.41,
+    "candidate_pairs_per_world_pool_mean": 0.78,
+    "overflow": 0,
+    "success": 20323
+   },
+   "wide": {
+    "rows_per_world_max": 57,
+    "rows_per_world_p99.9": 45.0,
+    "contacts_per_world_max": 14,
+    "contacts_per_world_pool_mean": 1.82,
+    "candidate_pairs_per_world_pool_mean": 1.85,
+    "overflow": 0,
+    "success": 12118
+   }
+  },
+  "stack3": {
+   "chosen_nconmax": 40,
+   "chosen_njmax": 160,
+   "full": {
+    "rows_per_world_max": 97,
+    "rows_per_world_p99.9": 97.0,
+    "contacts_per_world_max": 24,
+    "contacts_per_world_pool_mean": 18.28,
+    "candidate_pairs_per_world_pool_mean": 6.27,
+    "overflow": 0,
+    "success": 32768
+   },
+   "wide": {
+    "rows_per_world_max": 109,
+    "rows_per_world_p99.9": 101.0,
+    "contacts_per_world_max": 27,
+    "contacts_per_world_pool_mean": 18.31,
+    "candidate_pairs_per_world_pool_mean": 6.34,
+    "overflow": 0,
+    "success": 32323
+   }
+  },
+  "drawer": {
+   "chosen_nconmax": 24,
+   "chosen_njmax": 96,
+   "full": {
+    "rows_per_world_max": 43,
+    "rows_per_world_p99.9": 43.0,
+    "contacts_per_world_max": 10,
+    "contacts_per_world_pool_mean": 5.08,
+    "candidate_pairs_per_world_pool_mean": 2.91,
+    "overflow": 0,
+    "success": 32768
+   },
+   "wide": {
+    "rows_per_world_max": 51,
+    "rows_per_world_p99.9": 43.0,
+    "contacts_per_world_max": 12,
+    "contacts_per_world_pool_mean": 4.26,
+    "candidate_pairs_per_world_pool_mean": 1.91,
+    "overflow": 0,
+    "success": 32768
+   }
+  }
+ }
+}

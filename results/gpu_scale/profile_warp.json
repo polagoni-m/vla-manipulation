@@ -1,0 +1,256 @@
+{
+ "system": {
+  "time": "2026-12-24T18:13:34",
+  "python": "3.12.3",
+  "packages": {
+   "mujoco": "4.1.0",
+   "mujoco-mjx": "4.1.0",
+   "mujoco-warp": "4.1.0",
+   "warp-lang": "1.20.1",
+   "jax": "0.12.1",
+   "numpy": "2.5.5"
+  },
+  "cpu": "AMD Ryzen 5 8645HS w/ Radeon 760M Graphics",
+  "logical_cpus": 12,
+  "load_avg": [
+   5.95,
+   8.68,
+   10.92
+  ],
+  "gpu": {
+   "name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+   "driver": "610.91",
+   "memory_total_mb": "6141",
+   "memory_used_mb": "607",
+   "utilization_pct": "23",
+   "sm_clock_mhz": "210",
+   "temp_c": "66",
+   "power_w": "4.67"
+  }
+ },
+ "note": "shared machine; shares only",
+ "tasks": {
+  "peg_in_hole": [
+   {
+    "n": 16,
+    "states": 10,
+    "whole_step_us": 297.4,
+    "sum_of_stages_us": 299.9,
+    "stage_us": {
+     "kinematics and inertia": 30.0,
+     "collision": 40.8,
+     "constraint rows": 23.6,
+     "velocity, actuation, smooth acceleration": 72.1,
+     "constraint solver": 100.4,
+     "integration": 33.0
+    },
+    "share_pct": {
+     "kinematics and inertia": 10.0,
+     "collision": 13.6,
+     "constraint rows": 7.9,
+     "velocity, actuation, smooth acceleration": 24.0,
+     "constraint solver": 33.5,
+     "integration": 11.0
+    },
+    "mean_solver_iterations": 1.16,
+    "mean_constraint_rows": 3.1
+   },
+   {
+    "n": 1024,
+    "states": 10,
+    "whole_step_us": 366.5,
+    "sum_of_stages_us": 394.6,
+    "stage_us": {
+     "kinematics and inertia": 43.8,
+     "collision": 44.8,
+     "constraint rows": 32.5,
+     "velocity, actuation, smooth acceleration": 71.3,
+     "constraint solver": 169.4,
+     "integration": 32.9
+    },
+    "share_pct": {
+     "kinematics and inertia": 11.1,
+     "collision": 11.3,
+     "constraint rows": 8.2,
+     "velocity, actuation, smooth acceleration": 18.1,
+     "constraint solver": 42.9,
+     "integration": 8.3
+    },
+    "mean_solver_iterations": 1.12,
+    "mean_constraint_rows": 2.7
+   },
+   {
+    "n": 8192,
+    "states": 10,
+    "whole_step_us": 1737.8,
+    "sum_of_stages_us": 1557.4,
+    "stage_us": {
+     "kinematics and inertia": 153.4,
+     "collision": 87.1,
+     "constraint rows": 101.6,
+     "velocity, actuation, smooth acceleration": 330.2,
+     "constraint solver": 762.9,
+     "integration": 122.2
+    },
+    "share_pct": {
+     "kinematics and inertia": 9.8,
+     "collision": 5.6,
+     "constraint rows": 6.5,
+     "velocity, actuation, smooth acceleration": 21.2,
+     "constraint solver": 49.0,
+     "integration": 7.8
+    },
+    "mean_solver_iterations": 1.13,
+    "mean_constraint_rows": 2.7
+   }
+  ],
+  "stack3": [
+   {
+    "n": 16,
+    "states": 10,
+    "whole_step_us": 311.7,
+    "sum_of_stages_us": 343.7,
+    "stage_us": {
+     "kinematics and inertia": 33.5,
+     "collision": 48.1,
+     "constraint rows": 51.8,
+     "velocity, actuation, smooth acceleration": 86.4,
+     "constraint solver": 84.4,
+     "integration": 39.6
+    },
+    "share_pct": {
+     "kinematics and inertia": 9.7,
+     "collision": 14.0,
+     "constraint rows": 15.1,
+     "velocity, actuation, smooth acceleration": 25.1,
+     "constraint solver": 24.6,
+     "integration": 11.5
+    },
+    "mean_solver_iterations": 1.01,
+    "mean_constraint_rows": 64.4
+   },
+   {
+    "n": 1024,
+    "states": 10,
+    "whole_step_us": 733.9,
+    "sum_of_stages_us": 672.5,
+    "stage_us": {
+     "kinematics and inertia": 42.5,
+     "collision": 57.3,
+     "constraint rows": 151.4,
+     "velocity, actuation, smooth acceleration": 74.7,
+     "constraint solver": 291.6,
+     "integration": 55.1
+    },
+    "share_pct": {
+     "kinematics and inertia": 6.3,
+     "collision": 8.5,
+     "constraint rows": 22.5,
+     "velocity, actuation, smooth acceleration": 11.1,
+     "constraint solver": 43.4,
+     "integration": 8.2
+    },
+    "mean_solver_iterations": 1.01,
+    "mean_constraint_rows": 63.1
+   },
+   {
+    "n": 8192,
+    "states": 10,
+    "whole_step_us": 5826.1,
+    "sum_of_stages_us": 5609.4,
+    "stage_us": {
+     "kinematics and inertia": 202.4,
+     "collision": 325.6,
+     "constraint rows": 1412.7,
+     "velocity, actuation, smooth acceleration": 530.2,
+     "constraint solver": 2869.4,
+     "integration": 269.1
+    },
+    "share_pct": {
+     "kinematics and inertia": 3.6,
+     "collision": 5.8,
+     "constraint rows": 25.2,
+     "velocity, actuation, smooth acceleration": 9.5,
+     "constraint solver": 51.2,
+     "integration": 4.8
+    },
+    "mean_solver_iterations": 1.01,
+    "mean_constraint_rows": 63.1
+   }
+  ],
+  "drawer": [
+   {
+    "n": 16,
+    "states": 10,
+    "whole_step_us": 314.4,
+    "sum_of_stages_us": 311.8,
+    "stage_us": {
+     "kinematics and inertia": 28.8,
+     "collision": 41.2,
+     "constraint rows": 27.0,
+     "velocity, actuation, smooth acceleration": 77.9,
+     "constraint solver": 99.7,
+     "integration": 37.3
+    },
+    "share_pct": {
+     "kinematics and inertia": 9.2,
+     "collision": 13.2,
+     "constraint rows": 8.6,
+     "velocity, actuation, smooth acceleration": 25.0,
+     "constraint solver": 32.0,
+     "integration": 12.0
+    },
+    "mean_solver_iterations": 1.21,
+    "mean_constraint_rows": 11.6
+   },
+   {
+    "n": 1024,
+    "states": 10,
+    "whole_step_us": 397.2,
+    "sum_of_stages_us": 409.9,
+    "stage_us": {
+     "kinematics and inertia": 41.2,
+     "collision": 45.3,
+     "constraint rows": 49.5,
+     "velocity, actuation, smooth acceleration": 65.7,
+     "constraint solver": 172.8,
+     "integration": 35.4
+    },
+    "share_pct": {
+     "kinematics and inertia": 10.0,
+     "collision": 11.1,
+     "constraint rows": 12.1,
+     "velocity, actuation, smooth acceleration": 16.0,
+     "constraint solver": 42.2,
+     "integration": 8.6
+    },
+    "mean_solver_iterations": 1.18,
+    "mean_constraint_rows": 12.6
+   },
+   {
+    "n": 8192,
+    "states": 10,
+    "whole_step_us": 2327.1,
+    "sum_of_stages_us": 2034.4,
+    "stage_us": {
+     "kinematics and inertia": 171.4,
+     "collision": 143.5,
+     "constraint rows": 277.6,
+     "velocity, actuation, smooth acceleration": 385.2,
+     "constraint solver": 914.1,
+     "integration": 142.5
+    },
+    "share_pct": {
+     "kinematics and inertia": 8.4,
+     "collision": 7.1,
+     "constraint rows": 13.6,
+     "velocity, actuation, smooth acceleration": 18.9,
+     "constraint solver": 44.9,
+     "integration": 7.0
+    },
+    "mean_solver_iterations": 1.19,
+    "mean_constraint_rows": 12.6
+   }
+  ]
+ }
+}
