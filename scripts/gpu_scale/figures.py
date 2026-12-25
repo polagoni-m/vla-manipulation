@@ -142,7 +142,7 @@ def robustness():
             ax.fill_between(x, [100 * p["lo"] for p in g], [100 * p["hi"] for p in g], color="#f47230", alpha=0.25, lw=0)
             ax.plot(x, [100 * p["rate"] for p in g], color="#f47230", lw=2, label="MuJoCo Warp, 95 % band")
             ax.plot(x, 100 * np.asarray(cur[k]["cpu_rate"]), "s", color="#257de0", ms=4, label="C MuJoCo, same episodes")
-            ax.set(xlabel=NAMES[k], ylim=(100 * min(lows) - (2 if min(lows) > 0.5 else 5), 101))
+            ax.set(xlabel=NAMES[k], ylim=(lo := 100 * min(lows) - (2 if min(lows) > 0.5 else 5), 100 + 0.04 * (100 - lo)))
         axes[i, 0].set_ylabel("success, %")
         axes[i, 0].set_title(f"{TITLE[task]}: {row['episodes']:,} episodes")
         m = list(row["maps"].values())[0]
@@ -153,7 +153,7 @@ def robustness():
         ax.grid(False)
         ax.set(xlabel=NAMES[m["x"]], ylabel=NAMES[m["y"]])
         fig.colorbar(im, ax=ax, label="success, %")
-    axes[0, 0].legend(frameon=False, fontsize=8, loc="lower left")
+    axes[0, 2].legend(frameon=False, fontsize=8, loc="upper left")
     save(fig, "robustness_map.png")
 
 

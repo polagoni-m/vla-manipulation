@@ -3,7 +3,7 @@
 The states come from the GPU run; C MuJoCo is used for rendering. A green or red tile marks the
 outcome of each environment at the end of its episode.
 
-    MUJOCO_GL=egl python scripts/gpu_scale/render_grid.py --task peg_in_hole --n 4096 --show 12
+    MUJOCO_GL=egl python scripts/gpu_scale/render_grid.py --task peg_in_hole --n 4096 --show 8
 """
 
 import argparse
@@ -25,7 +25,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--task", choices=S.TASKS, default="peg_in_hole")
     ap.add_argument("--n", type=int, default=4096)
-    ap.add_argument("--show", type=int, default=12, help="environments per side of the drawn grid")
+    ap.add_argument("--show", type=int, default=8, help="environments per side of the drawn grid")
     ap.add_argument("--every", type=int, default=5, help="control ticks per frame")
     ap.add_argument("--width", type=int, default=720)
     ap.add_argument("--height", type=int, default=405)
@@ -52,14 +52,14 @@ def main():
     fields = tm.fields(np, p)
     names = [f for f in ("body_pos", "geom_size") if f in fields]
     m.vis.map.zfar = 200.0
-    renderer = mujoco.Renderer(m, 2 * a.height, 2 * a.width, max_geom=k * m.ngeom + 2 * k)
+    renderer = mujoco.Renderer(m, 2 * a.height, 2 * a.width, max_geom=k * m.ngeom + 2 * k + 1)
     scn, opt, pert = renderer.scene, mujoco.MjvOption(), mujoco.MjvPerturb()
     side = (a.show - 1) * SPACING
     frames = []
     for f, q in enumerate(qpos):
         cam = mujoco.MjvCamera()
-        cam.lookat[:] = [0.45 + side * 0.42, side * 0.5, 0.0]
-        cam.distance, cam.elevation, cam.azimuth = 0.85 * side + 2.0, -27.0, 205.0 + 20.0 * f / len(qpos)
+        cam.lookat[:] = [0.35 + side * 0.5, side * 0.5, 0.15]
+        cam.distance, cam.elevation, cam.azimuth = 1.12 * side + 1.4, -38.0, 215.0 + 14.0 * f / len(qpos)
         count = 0
         for i in range(k):
             for name in names:
@@ -79,6 +79,12 @@ def main():
                         scn.geoms[g].pos[:] += offset
                         j += 1
             count = scn.ngeom
+        for g in range(scn.ngeom):      # each environment's own floor is replaced by one below the grid
+            if scn.geoms[g].type == mujoco.mjtGeom.mjGEOM_PLANE:
+                scn.geoms[g].rgba[3] = 0.0
+        mujoco.mjv_initGeom(scn.geoms[scn.ngeom], mujoco.mjtGeom.mjGEOM_BOX, np.array([60.0, 60.0, 0.01]),
+                            np.array([side / 2, side / 2, -0.012]), np.eye(3).ravel(), np.array([0.74, 0.77, 0.82, 1.0], dtype=np.float32))
+        scn.ngeom += 1
         if f == len(qpos) - 1:
             for i in range(k):
                 mujoco.mjv_initGeom(scn.geoms[scn.ngeom], mujoco.mjtGeom.mjGEOM_BOX, np.array([0.5, 0.5, 0.004]),
