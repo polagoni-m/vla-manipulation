@@ -1,0 +1,330 @@
+"""Fill the numbers of docs/gpu_scale.md and of the README section from results/gpu_scale.
+
+The text lives in ``docs/templates/*.md.in``; ``{{ expression }}`` is evaluated on the result
+files with the helpers below. tests/test_scale_docs.py renders again and compares, so the
+documents cannot drift from the results.
+
+    python scripts/gpu_scale/render_docs.py          # write
+    python scripts/gpu_scale/render_docs.py --check  # compare only
+"""
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+RESULTS = ROOT / "results" / "gpu_scale"
+BEGIN, END = "<!-- gpu-scale:begin -->", "<!-- gpu-scale:end -->"
+TASKS = ("peg_in_hole", "stack3", "drawer")
+NAME = {"peg_in_hole": "peg-in-hole", "stack3": "3-block stack", "drawer": "drawer"}
+BACKEND = {"cpu": "C MuJoCo pool", "warp": "MuJoCo Warp", "mjx": "MJX (JAX)"}
+
+
+class Results(dict):
+    """R["scaling"] loads results/gpu_scale/scaling.json on first use."""
+
+    def __missing__(self, k):
+        self[k] = json.loads((RESULTS / f"{k}.json").read_text())
+        return self[k]
+
+
+R = Results()
+
+
+# ------------------------------------------------------------------ formats
+def big(v):
+    return f"{v / 1e6:.2f}M" if v >= 1e6 else f"{v / 1e3:.0f}k" if v >= 1e4 else f"{v / 1e3:.1f}k" if v >= 1e3 else f"{v:.0f}"
+
+
+def num(v, d=0):
+    return f"{v:,.{d}f}"
+
+
+def pct(r, d=1):
+    return f"{100 * r['k'] / r['n']:.{d}f} %"
+
+
+def ci(r, d=1):
+    return f"{100 * r['lo']:.{d}f}–{100 * r['hi']:.{d}f} %"
+
+
+def frac(r):
+    return f"{r['k']:,}/{r['n']:,}"
+
+
+def sig(v, d=2):
+    return f"{v:.{d}g}"
+
+
+def table(head, rows):
+    return "\n".join(["| " + " | ".join(head) + " |", "|" + "---|" * len(head)] + ["| " + " | ".join(str(c) for c in r) + " |" for r in rows])
+
+
+# ------------------------------------------------------------------ scaling
+def points(task, backend, ok=True):
+    """Points by number of environments (the file holds them in the shuffled order of the runs)."""
+    return sorted((p for p in R["scaling"]["points"] if p["task"] == task and p["backend"] == backend and ("error" not in p) == ok),
+                  key=lambda p: p["n"])
+
+
+def at(task, backend, n):
+    return next(p for p in points(task, backend) if p["n"] == n)
+
+
+def rate(p, kind="env"):
+    return p[kind]["steps_per_s"]["median"]
+
+
+def best(task, backend, kind="env"):
+    return max(points(task, backend), key=lambda p: rate(p, kind))
+
+
+def cpu_best(task, kind="env"):
+    """Fastest CPU point of the tuning run and of the scaling run."""
+    q = [p for p in R["cpu_tuning"]["points"] if p["task"] == task and "error" not in p] + points(task, "cpu")
+    return max(q, key=lambda p: rate(p, kind))
+
+
+def speedup(task, backend="warp", kind="env"):
+    return rate(best(task, backend, kind), kind) / rate(cpu_best(task, kind), kind)
+
+
+def crossover(task, backend="warp", kind="env"):
+    """Smallest measured N at which the backend beats the CPU pool's best rate (at any N)."""
+    ref = rate(cpu_best(task, kind), kind)
+    return next((p["n"] for p in points(task, backend) if rate(p, kind) > ref), None)
+
+
+def largest(task, backend="warp"):
+    return points(task, backend)[-1]
+
+
+def flat_from(task, backend="warp", frac=0.9):
+    top = rate(best(task, backend))
+    return next(p["n"] for p in points(task, backend) if rate(p) >= frac * top)
+
+
+def scaling_table(backend, sizes):
+    rows = []
+    for t in TASKS:
+        for n in sizes:
+            q = [p for p in points(t, backend) if p["n"] == n]
+            if q:
+                p = q[0]
+                s = p["env"]["steps_per_s"]
+                rows.append([NAME[t], num(n), big(s["median"]), f"{big(s['min'])}–{big(s['max'])}", big(rate(p, "physics")) if "physics" in p else "–",
+                             big(p["env"]["control_steps_per_s"]), num(p["env"]["real_time_factor"]) + "x",
+                             num(p["memory_mb"]) if "memory_mb" in p else "–", num(p["compile_s"], 1)])
+    return table(["task", "envs", "physics steps/s", "range of repeats", "physics alone", "control steps/s", "real time", "MiB", "start + compile, s"], rows)
+
+
+def tasks_range(f, fmt):
+    v = [f(t) for t in TASKS]
+    return f"{fmt(min(v))}–{fmt(max(v))}"
+
+
+def step(task, name, group="steps"):
+    return next(r for r in R["improvements"]["tasks"][task][group] if r["name"] == name)
+
+
+def improvement_table():
+    rows = []
+    for t in TASKS:
+        for r in R["improvements"]["tasks"][t]["steps"]:
+            rows.append([NAME[t], r["name"], big(r["steps_per_s"]["median"]), pct(r["success"]), r["vs_shipped"]["flips"], r["overflow"]])
+    return table(["task", "configuration (cumulative)", "physics steps/s", "success", "episodes that differ from shipped", "overflowed"], rows)
+
+
+def option_table():
+    rows = []
+    for t in TASKS:
+        s = R["improvements"]["tasks"][t]["shipped"]
+        rows.append([NAME[t], "**shipped**", num(s["sim_seconds_per_s"]["median"]), "", pct(s["success"]), "", s["overflow"], ""])
+        for r in R["improvements"]["tasks"][t]["options"]:
+            d = r["sim_seconds_per_s"]["median"] / s["sim_seconds_per_s"]["median"]
+            c = r.get("cpu_same_setting")
+            rows.append([NAME[t], r["name"], num(r["sim_seconds_per_s"]["median"]), f"{d:.2f}x", pct(r["success"]), r["vs_shipped"]["flips"], r["overflow"],
+                         pct(c["success"]) if c else "–"])
+    return table(["task", "change", "simulated s per s", "speed", "success", "differs from shipped", "overflowed", "C MuJoCo, same setting"], rows)
+
+
+def correctness_table():
+    rows = []
+    for t in TASKS:
+        for g in ("nominal", "full", "wide"):
+            e = R["correctness"]["episodes"][t][g]
+            rows.append([NAME[t], g, frac(e["cpu"]["success"])] + [f"{frac(e[b]['success'])} ({e[b]['vs_cpu']['disagree']})" for b in ("warp", "warp_gjk", "mjx")]
+                        + [f"{frac(e['cpu_perturbed']['success'])} ({e['cpu_perturbed']['vs_cpu']['disagree']})"])
+    return table(["task", "ranges", "C MuJoCo", "MuJoCo Warp", "Warp, GJK boxes", "MJX", "C, moved 1e-7 m"], rows)
+
+
+def horizon_table():
+    rows = []
+    for t in TASKS:
+        for b, name in (("cpu", "C MuJoCo restarted"), ("warp", "MuJoCo Warp"), ("warp_gjk", "Warp, GJK boxes"), ("mjx", "MJX")):
+            h = R["correctness"]["short_horizon"][t]["backends"][b]
+            c = h["same_state_contacts"]
+            d = c["deepest_penetration_difference_mm"]
+            rows.append([NAME[t], name] + [f"{sig(h['arm_error_rad'][k]['median'])} / {sig(h['arm_error_rad'][k]['max'])}" for k in ("1", "25")]
+                        + [f"{sig(h['object_error_mm']['25']['median'])} / {sig(h['object_error_mm']['25']['max'])}" if t != "peg_in_hole" else "–",
+                           f"{100 * h['object_acceleration_error']['share_above_1']:.2f} %" if h["object_acceleration_error"] else "–",
+                           f"{c['states_with_equal_count']}/{c['states_in_contact']}", sig(d["max"]) if d else "–"])
+    return table(["task", "backend", "arm error after 1 tick, rad (median / max)", "after 25 ticks", "object error after 25 ticks, mm",
+                  "object acceleration error above 1, share of states", "states with equal contact count", "largest penetration difference, mm"], rows)
+
+
+def robust_table():
+    rows = []
+    for t in TASKS:
+        r, run = R["robustness"]["tasks"][t], R["robustness_runs"]["tasks"][t]
+        g = r["agreement"]
+        rows.append([NAME[t], num(r["episodes"]), f"{pct(r['gpu'], 2)} ({ci(r['gpu'], 2)})", pct(r["cpu"], 2), g["flips"],
+                     f"{100 * g['largest_difference_not_ruled_out']:.3f}", num(run["warp"]["total_s"]), num(run["cpu"]["total_s"]), f"{r['speedup_with_start_up']:.1f}x"])
+    return table(["task", "episodes", "success, MuJoCo Warp (95 % interval)", "success, C MuJoCo", "episodes that differ",
+                  "largest rate difference not ruled out, points", "GPU wall s, with start-up", "CPU wall s, with start-up", "GPU speed-up"], rows)
+
+
+def correctness_count(what):
+    rows = [e[b] for t in R["correctness"]["episodes"].values() for e in t.values() for b in ("warp", "warp_gjk", "mjx")]
+    return sum(r["success"]["n"] if what == "episodes" else r[what] for r in rows)
+
+
+def energy_table():
+    rows = []
+    for b, name in (("cpu", "C MuJoCo"), ("warp", "MuJoCo Warp"), ("warp_gjk", "Warp, GJK boxes"), ("mjx", "MJX")):
+        e = R["correctness"]["energy"][b]
+        t, d = e["tower"], e["drop"]
+        rows.append([name, f"{t['start_mJ']:.3f} → {t['end_mJ']:.3f}", sig(t["largest_rise_mJ"]), f"{t['top_shift_mm']:.4f}", sig(t["final_speed"]),
+                     f"{d['start_mJ']:.2f} → {d['end_mJ']:.2f}", sig(d["largest_rise_mJ"])])
+    return table(["backend", "tower energy, mJ", "largest rise, mJ", "top block shift, mm", "final speed (m/s, rad/s)", "drop energy, mJ", "largest rise, mJ"], rows)
+
+
+def mode(task, m):
+    return R["legacy_check"]["full_randomization"][task]["mass_modes"][m]
+
+
+def legacy_table():
+    rows = []
+    label = {"mass_only": "`mass_only` (published)", "inertia": "inertia scaled, constants nominal", "constants": "constants updated, inertia nominal",
+             "consistent": "`consistent`"}
+    for t in TASKS:
+        for m in label:
+            r = mode(t, m)
+            q = r["paired_with_mass_only"]
+            rows.append([NAME[t], label[m], frac(r["first_50_seeds"]), f"{frac(r)} = {pct(r)} ({ci(r)})", r["unstable"],
+                         "–" if m == "mass_only" else f"{q['fixed']} / {q['broken']}"])
+    return table(["task", "mass mode", "first 50 seeds", "all seeds (95 % interval)", "unstable", "episodes fixed / broken against published"], rows)
+
+
+def cause_table():
+    g = R["legacy_check"]["stack_instability_grid"]
+    rows = [["yes" if c in r["updated"] else "" for c in g["constants"]] + [frac(r), r["unstable"]] for r in g["rows"]]
+    return table([f"`{c}`" for c in g["constants"]] + ["success", "unstable"], rows)
+
+
+def published_table():
+    q = R["legacy_check"]["published_mass_rows"]
+    name = {"full": "full", "mass_lo": "object mass x0.7 only", "mass_hi": "object mass x1.5 only"}
+    cell = lambda v, n: f"{v['success']}/{n} ({v['unstable']} NaN)"  # noqa: E731
+    rows = [[NAME[r["task"]], name[r["config"]], cell(r["published"], r["n"])]
+            + [cell(r[m], r["n"]) for m in ("mass_only", "constants", "consistent")] for r in q["rows"]]
+    return table(["task", "ranges", "published", "run again as published", "constants recomputed", "constants and inertia"], rows)
+
+
+def headline_table():
+    rows = []
+    for t in TASKS:
+        c, w, m = cpu_best(t), best(t, "warp"), best(t, "mjx")
+        rows.append([NAME[t], f"{big(rate(c))} ({c['workers']} workers, {num(c['n'])} envs)", f"{big(rate(w))} ({num(w['n'])} envs)",
+                     f"{big(rate(m))} ({num(m['n'])} envs)", f"**{speedup(t):.1f}x**", f"{speedup(t, 'mjx'):.2f}x", num(crossover(t))])
+    return table(["task", "CPU pool, best", "MuJoCo Warp, best", "MJX, best", "Warp / CPU", "MJX / CPU", "Warp passes the CPU pool's best at"], rows)
+
+
+def tuning_table():
+    q = [p for p in R["cpu_tuning"]["points"] if p["per_worker"] == 64]
+    w = sorted({p["workers"] for p in q})
+    rows = [[NAME[t]] + [big(rate(next(p for p in q if p["task"] == t and p["workers"] == k))) for k in w] for t in TASKS]
+    return table(["physics steps/s, 64 envs per worker"] + [f"{k} worker{'s' * (k > 1)}" for k in w], rows)
+
+
+def memory_table():
+    rows = []
+    for t in TASKS:
+        for b in ("warp", "mjx"):
+            m = R["max_envs"]["tasks"][t][b]
+            buf = f"{m['buffers']['nconmax']} / {m['buffers']['njmax']}" if m.get("buffers") else "one slot per possible contact"
+            rows.append([NAME[t], BACKEND[b], num(m["largest"]), num(m["memory_mb"]), num(m["used_before_mb"]), f"{1024 * m['memory_mb'] / m['largest']:.0f}", buf])
+    return table(["task", "backend", "largest number of environments", "MiB used", "MiB held by other programs", "KiB per environment", "contacts / constraint rows per environment"], rows)
+
+
+def buffer_table():
+    rows = []
+    for t in TASKS:
+        b = R["buffer_sizing"]["tasks"][t]
+        for g in ("full", "wide"):
+            rows.append([NAME[t], g, b[g]["contacts_per_world_max"], b[g]["contacts_per_world_pool_mean"], b["chosen_nconmax"], b[g]["rows_per_world_max"], b["chosen_njmax"]])
+    return table(["task", "ranges", "most contacts in one env", "most contacts, mean over the batch", "pool size per env", "most rows in one env", "row limit"], rows)
+
+
+def overflow_default():
+    v = [f"{num(step(t, 'library default buffers', 'options')['overflow'])} of {num(R['improvements']['args']['episodes'])} {NAME[t]} episodes" for t in TASKS]
+    return f"{v[0]}, {v[1]} and {v[2]} overflowed."
+
+
+def profile_table():
+    rows, groups = [], []
+    for t in TASKS:
+        for r in R["profile_warp"]["tasks"][t]:
+            groups += [g for g in r["share_pct"] if g not in groups]
+    for t in TASKS:
+        for r in R["profile_warp"]["tasks"][t]:
+            rows.append([NAME[t], num(r["n"]), num(r["whole_step_us"]), f"{r['mean_solver_iterations']:.1f}"]
+                        + [f"{r['share_pct'].get(g, 0):.0f} %" for g in groups])
+    return table(["task", "envs", "one physics step, µs", "mean Newton iterations"] + groups, rows)
+
+
+def prof(task, n):
+    return next(r for r in R["profile_warp"]["tasks"][task] if r["n"] == n)
+
+
+def ladder_table():
+    L = R["legacy_check"]["cpu_ladder"]
+    rows = [[r["rung"]] + [big(L[t]["rungs"][i]["steps_per_s"]["median"]) for t in TASKS] for i, r in enumerate(L["peg_in_hole"]["rungs"])]
+    return table(["steps/s in one process"] + [NAME[t] for t in TASKS], rows)
+
+
+def render(text):
+    env = {k: v for k, v in globals().items() if not k.startswith("__")}
+    return re.sub(r"\{\{(.+?)\}\}", lambda m: str(eval(m.group(1).strip(), env)), text, flags=re.S)  # noqa: S307 (own templates)
+
+
+def outputs():
+    """{path: expected full text}"""
+    t = ROOT / "docs" / "templates"
+    doc = render((t / "gpu_scale.md.in").read_text(encoding="utf-8"))
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    a, b = readme.index(BEGIN) + len(BEGIN), readme.index(END)
+    section = render((t / "readme_section.md.in").read_text(encoding="utf-8"))
+    return {ROOT / "docs" / "gpu_scale.md": doc, ROOT / "README.md": readme[:a] + "\n" + section + readme[b:]}
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--check", action="store_true")
+    a = ap.parse_args()
+    stale = 0
+    for path, text in outputs().items():
+        if a.check:
+            same = path.exists() and path.read_text(encoding="utf-8") == text
+            stale += not same
+            print("up to date" if same else "STALE", path.relative_to(ROOT))
+        else:
+            path.write_text(text, encoding="utf-8")
+            print("wrote", path.relative_to(ROOT))
+    sys.exit(bool(stale))
+
+
+if __name__ == "__main__":
+    main()
