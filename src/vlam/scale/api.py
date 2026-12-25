@@ -126,7 +126,10 @@ class BatchEnv:
 
     def params(self) -> np.ndarray: raise NotImplementedError        # noqa: E704
     def get_state(self) -> dict: raise NotImplementedError           # noqa: E704
-    def set_state(self, qpos, qvel, warmstart=None) -> None: raise NotImplementedError   # noqa: E704
+    def set_state(self, qpos, qvel, warmstart=None, ctrl=None) -> None:
+        """Overwrite the state and evaluate it (forward pass), optionally with actuator targets."""
+        raise NotImplementedError
+
     def contacts(self) -> list: raise NotImplementedError            # noqa: E704
     def _log(self): raise NotImplementedError                        # noqa: E704
 

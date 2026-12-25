@@ -391,6 +391,28 @@ def test_backend_agrees_with_c_mujoco_in_free_motion(task, backend):
     np.testing.assert_allclose(sb.reward, sa.reward, atol=2e-3)
 
 
+@pytest.mark.parametrize("task", ["stack3", "drawer"])
+def test_accelerations_agree_with_c_mujoco(task):
+    """Unconstrained accelerations of objects with randomized mass, against C MuJoCo and against
+    gravity. C MuJoCo reads their inertia from a derived constant, Warp rebuilds it."""
+    n = 6
+    p = np.repeat(P.nominal_params(task), n, axis=0)
+    p[:, P.MASS] = np.linspace(0.5, 3.0, n)
+    c, w = make(task, "cpu", n, auto_reset=False), make(task, "warp", n, auto_reset=False)
+    c.reset(params=p), w.reset(params=p)
+    st = c.get_state()
+    q, v = st["qpos"].copy(), st["qvel"].copy()
+    if task == "stack3":
+        q[:, [11, 18, 25]] += 0.3       # blocks in free fall
+    v[:, 9:] = 0.2
+    for e in (c, w):
+        e.set_state(q, v, ctrl=np.tile(c.tm.home["ctrl"], (n, 1)))
+    want = c.get_state()["qacc_smooth"]
+    np.testing.assert_allclose(w.get_state()["qacc_smooth"], want, rtol=1e-4, atol=2e-3)
+    if task == "stack3":
+        np.testing.assert_allclose(want[:, [11, 17, 23]], -9.81, rtol=1e-9)
+
+
 @pytest.mark.parametrize("backend", ["warp", "mjx"])
 def test_drawer_episode_has_the_same_outcome(backend):
     """One whole episode through grasp, pull and release."""

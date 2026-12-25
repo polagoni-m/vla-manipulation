@@ -179,7 +179,7 @@ def _mass_env(task, mode, mass=1.4):
 def test_mass_modes_change_what_they_say(task):
     nominal = S.build(task)
     b = DR.object_bodies(nominal, task)
-    derived = ("body_subtreemass", "body_invweight0", "dof_invweight0")
+    derived = ("body_subtreemass", "body_invweight0", "dof_invweight0", "dof_M0")
     for mode in DR.MASS_MODES:
         env = _mass_env(task, mode)
         m = env.model

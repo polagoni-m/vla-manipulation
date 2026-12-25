@@ -368,8 +368,10 @@ full scripted episodes, controller included, timed on a second run after compila
 - Wall times were measured on a shared laptop (12 cores, a 6 GB GPU with other jobs on it).
 - In every result above DR changes `body_mass` without re-running `mj_setConst`, on CPU and MJX
   alike, and does not scale `body_inertia` with the mass factor (the rotational inertia stays
-  nominal). This is `DRConfig(mass_mode="mass_only")`, the default. `mass_mode="consistent"`
-  corrects both; the paired comparison over 2,048 episodes, and the unstable stacking episodes
-  that the default causes, are in [`gpu_scale.md`](gpu_scale.md#relation-to-the-published-single-environment-suite).
+  nominal). This is `DRConfig(mass_mode="mass_only")`, the default. Derived constants then keep
+  their nominal values; in C MuJoCo that includes the inertia of the free blocks and of the
+  drawer slide, so a block with 1.5 times the mass falls at 1.5 g. `mass_mode="consistent"`
+  corrects this. The affected rows run both ways, and the unstable stacking episodes, are in
+  [`gpu_scale.md`](gpu_scale.md#correction-randomized-mass-in-the-published-suite).
 - Penetration is sampled at the end of each physics step (`contact.dist`), so very short
   overlaps between samples are not seen.

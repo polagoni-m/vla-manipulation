@@ -20,8 +20,8 @@ How the mass multiplier is applied (``mass_mode``):
 
 * ``mass_only``   (default, used for every result in results/contact_suite) changes ``body_mass``
                   and nothing else. The rotational inertia and the constants MuJoCo derives from
-                  the mass (``mj_setConst``) stay nominal, which makes some stacking episodes
-                  unstable; see docs/gpu_scale.md
+                  the mass (``mj_setConst``) stay nominal; the stale constants make some stacking
+                  episodes unstable, see docs/gpu_scale.md
 * ``consistent``  scales the inertia with the mass (uniform density) and updates the derived
                   constants, as the batched environments of ``vlam.scale`` do
 * ``inertia``, ``constants``  one of the two corrections alone, to tell their effects apart
@@ -124,11 +124,13 @@ class Nominal:
     FIELDS = ("geom_friction", "body_mass", "dof_damping", "dof_frictionloss",
               "actuator_gainprm", "actuator_biasprm")
     # follow from the mass; edited by the mass modes other than "mass_only"
-    DERIVED = ("body_subtreemass", "body_invweight0", "dof_invweight0")
+    DERIVED = ("body_subtreemass", "body_invweight0", "dof_invweight0", "dof_M0")
+    # also follow from the mass, but only place cameras and lights that track a body
+    VIEW = ("cam_poscom0", "light_poscom0")
 
     def __init__(self, model: mujoco.MjModel):
         self.vals = {f: getattr(model, f).copy() for f in self.FIELDS}
-        self.mass_vals = {f: getattr(model, f).copy() for f in ("body_inertia",) + self.DERIVED}
+        self.mass_vals = {f: getattr(model, f).copy() for f in ("body_inertia",) + self.DERIVED + self.VIEW}
         self.timestep = float(model.opt.timestep)
         self._scratch = None
 
@@ -179,7 +181,7 @@ def _apply_mass_mode(model: mujoco.MjModel, nominal: Nominal, task: str, p: dict
         m, d = nominal._scratch
         m.body_mass[:], m.body_inertia[:] = model.body_mass, model.body_inertia
         mujoco.mj_setConst(m, d)
-        for f in Nominal.DERIVED:
+        for f in Nominal.DERIVED + Nominal.VIEW:
             getattr(model, f)[:] = getattr(m, f)
 
 

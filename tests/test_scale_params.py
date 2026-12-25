@@ -9,6 +9,7 @@ jax = pytest.importorskip("jax")
 import jax.numpy as jnp  # noqa: E402
 
 from vlam.contact import control as C  # noqa: E402
+from vlam.contact import dr as DR  # noqa: E402
 from vlam.contact import scenes as S  # noqa: E402
 from vlam.scale import make_env  # noqa: E402
 from vlam.scale import params as P  # noqa: E402
@@ -85,6 +86,13 @@ def test_parameters_stay_in_range_and_fill_it(task, name):
         assert (p[:, P.LAYOUT + 2:] == 0).all()
 
 
+def test_wide_ranges_are_the_documented_ones():
+    """The robustness map is only meaningful for the ranges docs/gpu_scale.md states."""
+    w = P.WIDE
+    assert (w.friction, w.mass, w.damping, w.gain) == ((0.2, 2.0), (0.5, 3.0), (0.5, 2.0), (0.7, 1.3))
+    assert (w.frictionloss, w.clearance, w.pose_error) == ((0.0, 15.0), (0.0002, 0.002), 0.006)
+
+
 def test_full_ranges_match_the_cpu_suite():
     from vlam.contact.dr import DRConfig
     a, b = DRConfig.full(), P.FULL
@@ -105,21 +113,51 @@ def test_lean_model_has_the_same_dynamics(task):
         assert np.array_equal(getattr(full, f)[keep], getattr(lean, f)), f
 
 
+def numeric_arrays(m):
+    """Every numeric array of a compiled model, and the numbers in ``m.stat``."""
+    out = {f: np.array(a) for f in dir(m) if not f.startswith("_") and isinstance(a := getattr(m, f), np.ndarray) and a.dtype.kind in "fiu"}
+    return {**out, **{f"stat.{f}": np.array(getattr(m.stat, f)) for f in ("meaninertia", "meanmass", "meansize", "extent", "center")}}
+
+
+def recompiled(m, bodies, mult):
+    """The oracle: mass and inertia scaled, then MuJoCo's own mj_setConst on a copy."""
+    ref = m.__copy__()
+    ref.body_mass[bodies] *= mult
+    ref.body_inertia[bodies] *= mult      # our choice (uniform density); mj_setConst does not do it
+    mujoco.mj_setConst(ref, mujoco.MjData(ref))
+    return numeric_arrays(ref)
+
+
+MASSES = [0.5, 0.7, 1.0, 1.5, 3.0, *np.random.default_rng(5).uniform(0.5, 3.0, 8)]
+
+
 @pytest.mark.parametrize("task", ["stack3", "drawer"])
-def test_mass_randomization_matches_mj_setconst(task):
-    """Scaling mass and inertia and then calling mj_setConst gives the same derived constants."""
+def test_mass_randomization_equals_mj_setconst_in_every_array(task):
+    """No list of derived constants here: whatever mj_setConst changes has to be followed, for
+    the batched C MuJoCo models and for the "consistent" mode of the single-environment suite."""
     tm = TaskModel(task)
-    p = P.nominal_params(task)
-    p[0, P.MASS] = 2.5
-    got = tm.fields(np, p)
-    m = tm.model.__copy__()
-    for b in tm.obj_bodies:
-        m.body_mass[b] *= 2.5
-        m.body_inertia[b] *= 2.5
-    d = mujoco.MjData(m)
-    mujoco.mj_setConst(m, d)
-    for f in ("body_mass", "body_inertia", "body_subtreemass", "body_invweight0", "dof_invweight0"):
-        np.testing.assert_allclose(got[f][0], getattr(m, f), rtol=1e-9, atol=1e-12, err_msg=f)
+    p = np.repeat(P.nominal_params(task), len(MASSES), axis=0)
+    p[:, P.MASS] = MASSES
+    f = tm.c_fields(p)
+    single = S.build(task)
+    nominal = DR.Nominal(single)
+    # mj_setConst on the unchanged model must be a no-op, or the comparison would mean nothing
+    for m in (tm.model, single):
+        for k, a in recompiled(m, tm.obj_bodies, 1.0).items():
+            np.testing.assert_allclose(a, numeric_arrays(m)[k], rtol=1e-9, atol=1e-12, err_msg=k)
+    draw = {"friction": 1.0, "damping": 1.0, "frictionloss": 1.0, "actuator_gain": 1.0, "timestep": 1.0, "mass_mode": "consistent"}
+    start = numeric_arrays(single)
+    for i, mult in enumerate(MASSES):
+        batched = {**numeric_arrays(tm.model), **{k: v[i] for k, v in f.items() if k != "body_pos"}}   # pose, not mass
+        DR.apply_cpu(single, nominal, task, {**draw, "mass": mult})
+        for have, m in ((batched, tm.model), (numeric_arrays(single), S.build(task))):
+            want = recompiled(m, tm.obj_bodies, mult)
+            assert set(have) == set(want)
+            for k, a in want.items():
+                np.testing.assert_allclose(have[k], a, rtol=1e-9, atol=1e-12, err_msg=f"mass x{mult:.3f}: {k}")
+    DR.apply_cpu(single, nominal, task, {**draw, "mass": 1.0, "mass_mode": "mass_only"})
+    for k, a in numeric_arrays(single).items():
+        assert np.array_equal(a, start[k]), k
 
 
 @pytest.mark.parametrize("task", TASKS)

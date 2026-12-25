@@ -233,11 +233,14 @@ class MjxEnv(BatchEnv):
     def get_state(self):
         d = self.state.d
         return {"qpos": np.asarray(d.qpos), "qvel": np.asarray(d.qvel), "warmstart": np.asarray(d.qacc_warmstart),
+                "qacc": np.asarray(d.qacc), "qacc_smooth": np.asarray(d.qacc_smooth),
                 "tick": np.asarray(self.state.tick)}
 
-    def set_state(self, qpos, qvel, warmstart=None):
+    def set_state(self, qpos, qvel, warmstart=None, ctrl=None):
         f = lambda a: jnp.asarray(a, dtype=jnp.float32)  # noqa: E731
         d = self.state.d.replace(qpos=f(qpos), qvel=f(qvel), qacc_warmstart=jnp.zeros_like(self.state.d.qvel))
+        if ctrl is not None:
+            d = d.replace(ctrl=f(ctrl))
         if not hasattr(self, "_jit_fwd"):
             self._jit_fwd = jax.jit(jax.vmap(mjx.forward, in_axes=(self.axes, 0)))
         d = self._jit_fwd(self.mx.tree_replace(self.state.fields), d)

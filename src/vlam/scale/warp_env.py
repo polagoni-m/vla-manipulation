@@ -19,7 +19,7 @@ from vlam.scale import warp_kernels as K
 from vlam.scale.api import BatchEnv, Step
 
 # Per-world buffer sizes: measured high-water marks plus headroom (docs/gpu_scale.md).
-BUFFERS = {"peg_in_hole": (48, 160), "stack3": (48, 192), "drawer": (32, 128)}
+BUFFERS = {"peg_in_hole": (24, 96), "stack3": (40, 160), "drawer": (24, 96)}
 
 
 def _host(a: wp.array) -> np.ndarray:
@@ -34,8 +34,10 @@ class WarpEnv(BatchEnv):
                  nccdmax: int | None = None, graph_ticks: int = 1, reset_forward: bool = False,
                  mjw_options: dict | None = None, **kw):
         """``graph_ticks``: control ticks per captured graph in :meth:`run`. ``reset_forward``
-        runs a full forward pass after resets instead of writing the known home kinematics (kept
-        to measure the difference). ``mjw_options``: MuJoCo Warp ``Option`` fields to override."""
+        asks the host after every tick whether an environment finished and, if so, resets with a
+        full forward pass, instead of the conditional reset inside the graph that writes the known
+        home kinematics (kept to measure the difference; a forward pass allocates memory, which
+        a conditional graph body cannot do). ``mjw_options``: MuJoCo Warp ``Option`` fields to override."""
         super().__init__(task, num_envs, **kw)
         wp.config.quiet = True
         wp.init()
@@ -164,11 +166,21 @@ class WarpEnv(BatchEnv):
         wp.launch(K.finish, n, [c, self.max_ticks_wp, self.p, d.qpos, d.qvel, d.site_xpos, d.overflow, self.tick,
                   self.episode, self.acc, self.finished, self.reward, self.done, self.success, self.ended,
                   self.any_done, self.count, self.log_i, self.log_f])
-        if self.auto_reset:
+        if self.auto_reset and not self.reset_forward:
             wp.capture_if(self.any_done, on_true=lambda: self._reset_masked(self.done))
         self._observe()
 
     def _launch(self, mode, ticks=1):
+        if self.reset_forward:
+            for _ in range(ticks):
+                self._launch_graph(mode)
+                if self.auto_reset and self.any_done.numpy()[0]:
+                    self._reset_masked(self.done)
+                    self._observe()
+            return
+        self._launch_graph(mode, ticks)
+
+    def _launch_graph(self, mode, ticks=1):
         if not self.device.is_cuda:
             for _ in range(ticks):
                 self._tick_ops(mode)
@@ -248,13 +260,16 @@ class WarpEnv(BatchEnv):
     def get_state(self):
         d = self.d
         return {"qpos": _host(d.qpos), "qvel": _host(d.qvel), "warmstart": _host(d.qacc_warmstart),
+                "qacc": _host(d.qacc), "qacc_smooth": _host(d.qacc_smooth),
                 "energy": _host(d.energy), "tick": _host(self.tick)}
 
-    def set_state(self, qpos, qvel, warmstart=None):
+    def set_state(self, qpos, qvel, warmstart=None, ctrl=None):
         d = self.d
         with wp.ScopedDevice(self.device):
             d.qpos.assign(np.asarray(qpos, dtype=np.float32))
             d.qvel.assign(np.asarray(qvel, dtype=np.float32))
+            if ctrl is not None:
+                d.ctrl.assign(np.asarray(ctrl, dtype=np.float32))
             d.qacc_warmstart.zero_()
             mjw.forward(self.m, d)
             if warmstart is not None:

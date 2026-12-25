@@ -85,6 +85,7 @@ class TaskModel:
         if self.place_bid >= 0 and not (np.array_equal(m.body_quat[self.place_bid], [1, 0, 0, 0])
                                         and m.body_weldid[self.place_bid] == 0):
             raise ValueError("the placed body must be world-fixed and unrotated")
+        self.obj_dofs = np.flatnonzero(np.isin(m.dof_bodyid, self.obj_bodies))
         self._home()
         self._plan_tables()
 
@@ -247,4 +248,15 @@ class TaskModel:
                     continue
                 v = v * (1.0 - g[None, :, None]) + g[None, :, None] * new[:, None, :]
             out[f] = v
+        return out
+
+    def c_fields(self, p) -> dict:
+        """``fields`` for C MuJoCo, which needs one more: it takes the inertia of dofs that do not
+        couple with others (free blocks, the drawer's slide) from the precomputed ``dof_M0``
+        instead of rebuilding it. With a stale value a block of 3 times the mass falls at 3 g."""
+        out, m = self.fields(np, p), self.model
+        if len(self.obj_dofs):
+            own = np.zeros(m.nv)
+            own[self.obj_dofs] = (m.dof_M0 - m.dof_armature)[self.obj_dofs]
+            out["dof_M0"] = m.dof_M0[None] + own[None] * (p[:, P.MASS] - 1.0)[:, None]
         return out

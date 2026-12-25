@@ -147,8 +147,8 @@ def field_gain(mask: wp.array[int], p: wp.array2d[float], base_g: wp.array[vec10
     w, i = wp.tid()
     if mask[w] == 0:
         return
-    # Copy first, then edit the copy: a local bound to base_g[i] would alias the shared nominal
-    # values, and every world would multiply them again.
+    # Copy first, then edit the copy. With `g, b = base_g[i], base_b[i]` Warp 1.20 binds g and b to
+    # the array elements, so editing them changes the shared nominal values for every world.
     gain[w, i] = base_g[i]
     bias[w, i] = base_b[i]
     if i < 7:

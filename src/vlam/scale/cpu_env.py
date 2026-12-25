@@ -61,7 +61,7 @@ class Shard:
     def reset(self, idx, episodes, params=None):
         idx = np.asarray(idx)
         p = P.sample(np, self.tm.task, self.cfg["seed"], episodes, self.cfg["ranges"]) if params is None else params
-        q0, fields = self.tm.init_qpos(np, p), self.tm.fields(np, p)
+        q0, fields = self.tm.init_qpos(np, p), self.tm.c_fields(p)
         for j, i in enumerate(idx):
             m, d = self.models[i], self.data[i]
             for f, a in fields.items():
@@ -172,11 +172,14 @@ class Shard:
         elif cmd == "get_state":
             return {"qpos": np.stack([d.qpos for d in self.data]), "qvel": np.stack([d.qvel for d in self.data]),
                     "warmstart": np.stack([d.qacc_warmstart for d in self.data]),
+                    "qacc": np.stack([d.qacc for d in self.data]), "qacc_smooth": np.stack([d.qacc_smooth for d in self.data]),
                     "energy": np.stack([d.energy for d in self.data]), "tick": self.tick.copy()}
         elif cmd == "set_state":
-            q, v, w = (a[self.lo:self.lo + self.n] for a in arg)
+            q, v, w, u = (None if a is None else a[self.lo:self.lo + self.n] for a in arg)
             for i, d in enumerate(self.data):
                 d.qpos[:], d.qvel[:] = q[i], v[i]
+                if u is not None:
+                    d.ctrl[:] = u[i]
                 mujoco.mj_forward(self.models[i], d)
                 d.qacc_warmstart[:] = w[i]
             self.observe()
@@ -306,9 +309,10 @@ class CpuEnv(BatchEnv):
         parts = self._all("get_state")
         return {k: np.concatenate([p[k] for p in parts]) for k in parts[0]}
 
-    def set_state(self, qpos, qvel, warmstart=None):
+    def set_state(self, qpos, qvel, warmstart=None, ctrl=None):
         w = np.zeros_like(qvel) if warmstart is None else warmstart
-        self._all("set_state", (np.asarray(qpos, float), np.asarray(qvel, float), np.asarray(w, float)))
+        self._all("set_state", (np.asarray(qpos, float), np.asarray(qvel, float), np.asarray(w, float),
+                                None if ctrl is None else np.asarray(ctrl, float)))
 
     def contacts(self):
         return [c for p in self._all("contacts") for c in p]
