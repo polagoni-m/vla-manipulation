@@ -1,0 +1,45 @@
+
+## Batched GPU simulation of the contact tasks
+
+**MuJoCo Warp simulates the three contact tasks at {{ tasks_range(lambda t: rate(best(t, "warp")) / 1e6, lambda v: f"{v:.1f}") }} million physics steps per second on a
+laptop GPU, {{ tasks_range(speedup, lambda v: f"{v:.1f}") }} times a tuned {{ cpu_best("peg_in_hole")["workers"] }}-process C MuJoCo pool, with success rates within {{ f"{100 * max(R['robustness']['tasks'][t]['agreement']['largest_difference_not_ruled_out'] for t in TASKS):.2f}" }} percentage points
+of C MuJoCo on {{ num(sum(R["robustness"]["tasks"][t]["episodes"] for t in TASKS)) }} matched episodes.** The speeds are for complete environments: controller,
+domain randomization, observation, reward and per-environment reset included.
+
+![64 of 4,096 peg-in-hole environments](results/gpu_scale/media/peg_in_hole_grid.gif)
+
+`src/vlam/scale/` runs the same three tasks behind one interface on three backends: C MuJoCo on
+worker processes, MJX (JAX) and MuJoCo Warp.
+
+{{ headline_table() }}
+
+![Throughput against number of environments](results/gpu_scale/figures/scaling.png)
+
+- **Where the GPU loses**: with up to {{ num(last_loss("peg_in_hole")) }}, {{ num(last_loss("stack3")) }} and {{ num(last_loss("drawer")) }} environments (peg, stack, drawer) the CPU pool is faster,
+  and MJX on JAX stays below the pool at every size measured.
+- **Checked against C MuJoCo before measuring speed**: contacts and penetration at identical states,
+  short-horizon state error, energy, and paired episode outcomes.
+- **Randomized world-fixed bodies keep their collision geometry.** MuJoCo Warp fixes the pose of
+  such geoms when the data is created; the environment updates them at every reset, and a
+  regression test covers it.
+- **No dropped contacts.** Buffer overflow is recorded per episode. No episode in the scaling and
+  robustness runs overflowed.
+- **Before and after** each optimization, speed is reported together with task success.
+- **Robustness maps** of the scripted controllers over {{ num(R["robustness"]["tasks"]["peg_in_hole"]["episodes"]) }} randomized episodes per task, with the
+  same episodes run in C MuJoCo.
+- **Larger samples of the rates in the previous section**, from the same first seed and with full
+  randomization: peg-in-hole {{ pct(mode("peg_in_hole", "mass_only")) }} ({{ ci(mode("peg_in_hole", "mass_only")) }}, {{ num(mode("peg_in_hole", "mass_only")["n"]) }} episodes), which supersedes 34/50; stacking
+  {{ pct(mode("stack3", "mass_only")) }} as published and {{ pct(mode("stack3", "consistent")) }} with mass-derived constants that follow the randomized mass; drawer {{ pct(mode("drawer", "mass_only")) }}.
+- **Tests** run without a GPU, and {{ R["mutations"]["caught"] }} of {{ R["mutations"]["planted"] }} bugs planted on purpose are caught.
+
+Design, correctness, bottlenecks, negative results and limits: [`docs/gpu_scale.md`](docs/gpu_scale.md).
+Simulation on one laptop ({{ R["scaling"]["system"]["cpu"].strip().split(" w/")[0] }}, {{ R["scaling"]["system"]["gpu"]["name"] }}). All durations are measured with
+`CLOCK_MONOTONIC_RAW`, because the default timers ran slow under WSL2 (by {{ f"{100 * (1 - min(m['monotonic_over_raw'] for m in R['clock']['measurements'])):.1f}" }} % at worst during
+this session). The steps/s in the previous section predate that and are not comparable.
+
+```bash
+pip install -r requirements-gpu-scale.txt
+pytest -q tests/test_scale_params.py tests/test_scale_env.py      # no GPU needed
+python scripts/gpu_scale/benchmark.py sweep --tasks drawer --backends cpu,warp --sizes 1024 --workers 12 --out outputs/try.json
+```
+

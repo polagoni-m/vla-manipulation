@@ -179,6 +179,9 @@ and a batched MJX (JAX) rollout path that runs the same controller on the GPU.
 | 3-block stack | 40 mm cubes, grasp, place, release, settle | 50/50 | 49/50 |
 | drawer | slide joint, damping 5 N·s/m, frictionloss 2 N | 50/50 | 50/50 |
 
+These rates are 50-episode samples with the suite's default mass randomisation
+(`mass_mode="mass_only"`). Larger samples and a corrected mass mode are in the next section.
+
 The contact parameters of every geom (condim, friction, solref, solimp, margin) are in one
 table (`scenes.py::CONTACT`) and documented in the study. Domain randomisation covers friction,
 mass, damping, drawer frictionloss, servo gain, timestep jitter, object pose and block yaw;
@@ -235,6 +238,58 @@ learned policies; seed counts per cell are small (5–50); wall times come from 
 (12 CPU cores, a 6 GB RTX 4050 with other jobs on it, MJX memory capped at 22%). The arm links
 of the MJX Panda model do not collide; only the hand and fingertip pads do.
 
+<!-- gpu-scale:begin -->
+
+## Batched GPU simulation of the contact tasks
+
+**MuJoCo Warp simulates the three contact tasks at 1.6–5.0 million physics steps per second on a
+laptop GPU, 3.8–5.7 times a tuned 12-process C MuJoCo pool, with success rates within 0.27 percentage points
+of C MuJoCo on 73,728 matched episodes.** The speeds are for complete environments: controller,
+domain randomization, observation, reward and per-environment reset included.
+
+![64 of 4,096 peg-in-hole environments](results/gpu_scale/media/peg_in_hole_grid.gif)
+
+`src/vlam/scale/` runs the same three tasks behind one interface on three backends: C MuJoCo on
+worker processes, MJX (JAX) and MuJoCo Warp.
+
+| task | CPU pool, best | MuJoCo Warp, best | MJX, best | Warp / CPU | MJX / CPU | Warp passes the CPU pool's best at |
+|---|---|---|---|---|---|---|
+| peg-in-hole | 876k (12 workers, 768 envs) | 5.01M (8,192 envs) | 87k (1,024 envs) | **5.7x** | 0.10x | 256 |
+| 3-block stack | 413k (12 workers, 1,536 envs) | 1.56M (2,048 envs) | 107k (4,096 envs) | **3.8x** | 0.26x | 128 |
+| drawer | 765k (12 workers, 1,536 envs) | 4.04M (8,192 envs) | 303k (4,096 envs) | **5.3x** | 0.40x | 256 |
+
+![Throughput against number of environments](results/gpu_scale/figures/scaling.png)
+
+- **Where the GPU loses**: with up to 128, 64 and 128 environments (peg, stack, drawer) the CPU pool is faster,
+  and MJX on JAX stays below the pool at every size measured.
+- **Checked against C MuJoCo before measuring speed**: contacts and penetration at identical states,
+  short-horizon state error, energy, and paired episode outcomes.
+- **Randomized world-fixed bodies keep their collision geometry.** MuJoCo Warp fixes the pose of
+  such geoms when the data is created; the environment updates them at every reset, and a
+  regression test covers it.
+- **No dropped contacts.** Buffer overflow is recorded per episode. No episode in the scaling and
+  robustness runs overflowed.
+- **Before and after** each optimization, speed is reported together with task success.
+- **Robustness maps** of the scripted controllers over 24,576 randomized episodes per task, with the
+  same episodes run in C MuJoCo.
+- **Larger samples of the rates in the previous section**, from the same first seed and with full
+  randomization: peg-in-hole 60.3 % (58.2–62.4 %, 2,048 episodes), which supersedes 34/50; stacking
+  94.5 % as published and 100.0 % with mass-derived constants that follow the randomized mass; drawer 100.0 %.
+- **Tests** run without a GPU, and 28 of 28 bugs planted on purpose are caught.
+
+Design, correctness, bottlenecks, negative results and limits: [`docs/gpu_scale.md`](docs/gpu_scale.md).
+Simulation on one laptop (AMD Ryzen 5 8645HS, NVIDIA GeForce RTX 4050 Laptop GPU). All durations are measured with
+`CLOCK_MONOTONIC_RAW`, because the default timers ran slow under WSL2 (by 1.9 % at worst during
+this session). The steps/s in the previous section predate that and are not comparable.
+
+```bash
+pip install -r requirements-gpu-scale.txt
+pytest -q tests/test_scale_params.py tests/test_scale_env.py      # no GPU needed
+python scripts/gpu_scale/benchmark.py sweep --tasks drawer --backends cpu,warp --sizes 1024 --workers 12 --out outputs/try.json
+```
+
+<!-- gpu-scale:end -->
+
 ## Repository layout
 
 ```
@@ -247,6 +302,9 @@ src/vlam/eval/      skill execution + failure categorisation
 src/vlam/contact/   contact suite: MJCF scenes, scripted controller, env API, DR, MJX rollout, probes
 scripts/contact_suite/  contact-suite experiments and report
 docs/failure_modes.md   contact failure-mode study
+src/vlam/scale/     batched environments: C MuJoCo workers, MJX, MuJoCo Warp
+scripts/gpu_scale/  correctness, scaling, before/after, robustness map, planted-bug check
+docs/gpu_scale.md   batched simulation: design, correctness, scaling, limits
 scripts/            collect / train / eval / planner / long-horizon / report
 benchmarks/         70 hand-labelled planner instructions
 configs/            YAML configs for collection and training
@@ -291,7 +349,7 @@ results/            metrics, logs, plots, GIFs (results/contact_suite/ for the c
 
 - This repository: MIT (see `LICENSE`).
 - Franka Emika Panda MJCF and meshes: [google-deepmind/mujoco_menagerie](https://github.com/google-deepmind/mujoco_menagerie), Apache-2.0. They are fetched by `scripts/fetch_assets.sh` and not redistributed here.
-- [MuJoCo](https://github.com/google-deepmind/mujoco): Apache-2.0.
+- [MuJoCo](https://github.com/google-deepmind/mujoco) and MJX, [MuJoCo Warp](https://github.com/google-deepmind/mujoco_warp), [NVIDIA Warp](https://github.com/NVIDIA/warp), [JAX](https://github.com/jax-ml/jax): Apache-2.0.
 - [LeRobot](https://github.com/huggingface/lerobot) (dataset format and writer, `lerobot==0.7.1`): Apache-2.0.
 - [Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct): Apache-2.0. Downloaded at run time, not redistributed.
 - [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2): Apache-2.0.

@@ -1,0 +1,428 @@
+# Batched GPU simulation of the contact tasks
+
+The three contact tasks of this repository (peg-in-hole, three-block stack, drawer) as batched
+environments with one interface over three physics backends: C MuJoCo on a pool of worker
+processes, MJX (JAX) and MuJoCo Warp. This document covers how they are built, how they were
+checked against C MuJoCo, how fast they run and why, and what a large batch of episodes says
+about the scripted controllers.
+
+Every measured number below is filled in from the files in `results/gpu_scale` by
+`scripts/gpu_scale/render_docs.py`, and a test fails when text and results differ.
+
+**Results**
+
+- **Speed.** MuJoCo Warp runs the complete environments at {{ big(rate(best("peg_in_hole", "warp"))) }} (peg), {{ big(rate(best("stack3", "warp"))) }} (stack) and {{ big(rate(best("drawer", "warp"))) }}
+  (drawer) physics steps per second: {{ f"{speedup('peg_in_hole'):.1f}x, {speedup('stack3'):.1f}x and {speedup('drawer'):.1f}x" }} the fastest C MuJoCo pool found on the same laptop.
+- **Agreement.** On {{ num(sum(R["robustness"]["tasks"][t]["episodes"] for t in TASKS)) }} matched episodes, success rates differ from C MuJoCo by {{ points_ci(R["robustness"]["tasks"]["peg_in_hole"]["agreement"]) }} percentage points for the
+  peg, {{ points_ci(R["robustness"]["tasks"]["stack3"]["agreement"]) }} for the stack and {{ points_ci(R["robustness"]["tasks"]["drawer"]["agreement"]) }} for the drawer (95 % intervals in brackets).
+- **Where the GPU loses.** MJX on its JAX implementation stays below the CPU pool on all three tasks
+  ({{ f"{speedup('peg_in_hole', 'mjx'):.2f}x, {speedup('stack3', 'mjx'):.2f}x, {speedup('drawer', 'mjx'):.2f}x" }}). With up to {{ num(last_loss("peg_in_hole")) }}, {{ num(last_loss("stack3")) }} and {{ num(last_loss("drawer")) }} environments MuJoCo Warp is
+  slower than the pool's best rate (it is ahead from {{ num(crossover("peg_in_hole")) }}, {{ num(crossover("stack3")) }} and {{ num(crossover("drawer")) }} on), and with one environment it is {{ f"{min(rate(at(t, 'cpu', 1)) / rate(at(t, 'warp', 1)) for t in TASKS):.0f} to {max(rate(at(t, 'cpu', 1)) / rate(at(t, 'warp', 1)) for t in TASKS):.0f}" }} times slower than a single CPU process.
+- **What it was used for.** Maps of where each scripted controller works, over {{ num(R["robustness"]["tasks"]["peg_in_hole"]["episodes"]) }} randomized
+  episodes per task (section 6).
+
+## Scope
+
+- Simulation in MuJoCo. No physical robot is involved, and nothing here measures how a result
+  would transfer to one.
+- One laptop: {{ R["scaling"]["system"]["cpu"].strip() }} ({{ R["scaling"]["system"]["logical_cpus"] }} threads) and
+  {{ R["scaling"]["system"]["gpu"]["name"] }} ({{ num(int(R["scaling"]["system"]["gpu"]["memory_total_mb"])) }} MiB, driver {{ R["scaling"]["system"]["gpu"]["driver"] }}), Ubuntu 24.04 under WSL2.
+  Ratios between CPU and GPU depend on both parts.
+- State-based environments: no cameras or rendering in the loop.
+- The controllers are scripted and read the simulator state. They are not learned.
+- In the Panda model used here (the MJX variant of MuJoCo Menagerie) the hand and fingertips
+  collide; the arm links do not.
+- Versions: {{ ", ".join(f"{k} {v}" for k, v in R["scaling"]["system"]["packages"].items()) }}.
+
+## 1. Interface
+
+```python
+from vlam.scale import make_env
+
+env = make_env("peg_in_hole", "warp", num_envs=4096, seed=0, ranges="full")   # or "cpu", "mjx"
+obs = env.reset()
+out = env.step()                    # scripted controller; env.step(action) for your own policy
+out.obs, out.reward, out.done, out.success, out.episode
+records = env.run_episodes(10_000)  # one record per episode, with failure flags
+```
+
+| part | where | what it does |
+|---|---|---|
+| task description | `scale/model.py` | compiled model, plan tables, home configuration, map from episode parameters to model fields |
+| sampling | `scale/params.py` | counter-based generator, ranges |
+| controller, observation, reward, success | `scale/batched.py` (NumPy and JAX), `scale/warp_kernels.py` (Warp) | same definitions as the single-environment suite |
+| backends | `scale/cpu_env.py`, `scale/mjx_env.py`, `scale/warp_env.py` | reset, step, auto-reset, episode records |
+
+Choices that matter for correctness at scale:
+
+- **An episode is a pure function of `(seed, episode id)`.** Parameters come from a PCG hash of
+  those two integers, with identical random bits in NumPy, JAX and Warp. Environment `i` of `N` runs
+  episodes `i, i+N, i+2N, ...`, so an episode id names the same episode on every backend and at
+  every batch size. That is what makes paired comparison and replay possible.
+- **Auto-reset happens inside the step**, per environment. The record of the finished episode is
+  written to a ring buffer on the device; reading it late raises an error instead of losing records.
+- **Resets write known kinematics.** Every episode starts from the same arm pose, so the poses the
+  first controller call reads are constants. No forward pass is needed (section 5).
+- **The scripted plan is a table per control tick**, computed once in float64. Deciding in float32
+  whether tick time 1.8 s lies before the waypoint at 1.8 s could move the gripper command by one
+  tick between backends.
+- **Failures are data.** Instability, buffer overflow and the solver's iteration cap are flags in
+  every episode record.
+
+Control runs at 50 Hz with 10 physics steps of 2 ms per control step, Newton solver with 20
+iterations, `implicitfast`, pyramidal friction cones. All backends use the same settings.
+
+## 2. Backend choices
+
+- **C MuJoCo** (float64) is the reference and the CPU baseline. Persistent workers, shared memory,
+  one `mj_step(model, data, 10)` call per control tick, controller and rewards vectorized over the
+  worker's environments.
+- **MJX, JAX implementation.** It allocates a slot for every possible contact, so nothing can
+  overflow, and every step pays for all slots: the peg task has
+  {{ num(R["correctness"]["episodes"]["peg_in_hole"]["nominal"]["mjx"]["nefc_max"]) }} constraint rows per environment in MJX, while MuJoCo Warp needed at most
+  {{ max(R["buffer_sizing"]["tasks"]["peg_in_hole"][k]["rows_per_world_max"] for k in ("full", "wide")) }} in {{ num(2 * R["buffer_sizing"]["episodes"]) }} episodes.
+- **MuJoCo Warp**, used directly rather than through MJX. Contacts are generated as they occur into
+  fixed buffers. Direct use gives access to the overflow bits, the solver's early exit, and one
+  CUDA graph that holds the whole control tick, including controller and conditional reset.
+
+Box contacts: MuJoCo Warp's default for box pairs is an iterative GJK/EPA routine with up to 4
+contacts. C MuJoCo uses an analytic box routine with up to 8. MuJoCo Warp has that routine too,
+selected with the `NATIVECCD` disable flag, and it is used here because it was both closer to C
+MuJoCo and faster (sections 3 and 5). C MuJoCo stays the reference. What still differs from it is
+float32 arithmetic and the order in which contacts and constraint rows are processed.
+
+## 3. Correctness
+
+### Same states, same actuator commands
+
+States were taken every {{ R["correctness"]["args"]["every"] }} control ticks along {{ R["correctness"]["args"]["horizon_envs"] }} randomized C MuJoCo episodes per task. Each backend was
+set to those states, its contacts compared, then stepped with the recorded commands.
+
+{{ horizon_table() }}
+
+"C MuJoCo restarted" is C MuJoCo itself put through the same procedure.
+For the stack, MuJoCo Warp with the analytic box routine has the same number of contacts as C
+MuJoCo in {{ contacts("stack3", "warp") }} states, and the block accelerations differ by at most {{ sig(acc("stack3", "warp")["max"]) }} (m/s² or rad/s²).
+With its default box routine the count agrees in {{ contacts("stack3", "warp_gjk") }} states, and in {{ f"{100 * acc('stack3', 'warp_gjk')['share_above_1']:.0f}" }} % of them a block
+acceleration differs by more than 1. MJX uses a different contact set as well. The next
+table shows what this means for whole episodes.
+
+### Task success on the same episodes
+
+{{ num(R["correctness"]["args"]["episodes"]) }} episodes per cell. In brackets: episodes whose outcome differs from C MuJoCo.
+
+{{ correctness_table() }}
+
+The last column is C MuJoCo with the object moved by 1e-7 m, about one float32 rounding error. It
+shows how many episodes are decided by rounding in the reference itself. In all
+{{ num(correctness_count("episodes")) }} episodes of this table on the GPU backends there were {{ correctness_count("overflow") }} buffer overflows and {{ correctness_count("unstable") }} unstable
+episodes. Section 6 repeats the paired comparison on a much larger sample.
+
+### Energy
+
+Three blocks resting as a tower for 5 s, and three blocks dropped from 5 cm. A resting tower must
+neither gain energy nor creep.
+
+{{ energy_table() }}
+The tower loses a little energy while it settles into its contacts and then stays in place on every backend.
+
+### Static geometry and randomized bodies
+
+MuJoCo Warp computes the world pose of geoms on world-fixed bodies once, in `make_data` (version
+4.1.0, `mujoco_warp/_src/smooth.py`, lines 212-215: "for such static geoms, geom_xpos and
+geom_xquat are computed only once during make_data"). If `body_pos` of such a body changes later,
+the body and its sites move and its collision geometry does not.
+
+- **Symptom.** The peg task randomizes the position of a world-fixed socket this way. Without
+  further measures the controller aims at a socket that is somewhere else for the contact solver:
+  nominal success collapses and penetrations of several millimetres appear, with no overflow, no
+  instability and no error message.
+- **What the code does.** `place_static_geoms` in `warp_kernels.py` rewrites those geom poses at every
+  reset.
+- **Test.** `test_static_collision_geometry_follows_the_randomized_body` compares the collision
+  geometry with C MuJoCo after randomization, and fails when the kernel is removed (one of the
+  planted bugs in `mutations.json`).
+
+### Relation to the published single-environment suite
+
+The batched C MuJoCo backend reproduces `ContactEnv` in every observation and reward
+(`test_cpu_backend_reproduces_contact_env`, tolerance 1e-7). The published success rates are
+50-episode samples. Running {{ num(R["legacy_check"]["full_randomization"]["peg_in_hole"]["mass_modes"]["mass_only"]["n"]) }} episodes from the same first seed, with the same "full" ranges:
+
+{{ legacy_table() }}
+
+- **Peg-in-hole.** The first 50 seeds still give the published 34/50. The larger sample
+  supersedes it. The task has no randomized object mass, so the mass mode changes nothing. The
+  {{ num(R["correctness"]["args"]["episodes"]) }} episodes of the table above are the first of the {{ num(R["legacy_check"]["full_randomization"]["peg_in_hole"]["batched"]["n"]) }} batched ones;
+  against the remaining {{ num(R["legacy_check"]["full_randomization"]["peg_in_hole"]["correctness_subset"]["remaining"]["n"]) }} they differ by z = {{ R["legacy_check"]["full_randomization"]["peg_in_hole"]["correctness_subset"]["z"] }}, within sampling error.
+- **Stacking.** {{ mode("stack3", "mass_only")["failed_and_unstable"] }} of the {{ mode("stack3", "mass_only")["n"] - mode("stack3", "mass_only")["k"] }} failures are numerical instabilities, explained below.
+- **Drawer.** {{ mode("drawer", "mass_only")["paired_with_mass_only"]["broken"] + mode("drawer", "consistent")["paired_with_mass_only"]["broken"] + mode("drawer", "consistent")["paired_with_mass_only"]["fixed"] }} episodes changed their outcome between `mass_only` and `consistent`.
+
+### Correction: randomized mass in the published suite
+
+`docs/failure_modes.md` says that `mj_setConst` is not run again after a mass is changed. This is
+what follows from it. MuJoCo derives {{ len(R["legacy_check"]["stack_instability_grid"]["constants"]) }} arrays that affect the motion from the masses at compile time
+({{ ", ".join(f"`{c}`" for c in R["legacy_check"]["stack_instability_grid"]["constants"]) }}), and
+editing `body_mass` in a compiled model leaves all of them at their old values. One effect is easy
+to state: C MuJoCo takes the inertia of free blocks and of the drawer's slide from `dof_M0`, while
+gravity uses `body_mass`. A block with 1.5 times the mass is then pulled 1.5 times as hard with
+unchanged inertia, and falls at 1.5 g. MuJoCo Warp rebuilds that inertia at every step and does
+not have the effect.
+
+The published rows with a randomized object mass, same seeds and simulator (C MuJoCo, `ContactEnv`):
+
+{{ published_table() }}
+
+The first column repeats exactly, down to the failing seeds. The {{ sum(r["published"]["unstable"] for r in R["legacy_check"]["published_mass_rows"]["rows"]) }} unstable stacking episodes, seed 10032
+among them, do not occur when the constants are recomputed. The drawer rows are the same in all modes.
+
+Which of the constants cause the unstable stacking episodes was tested with every combination of
+them brought up to date, on the same {{ num(R["legacy_check"]["full_randomization"]["stack3"]["mass_modes"]["mass_only"]["n"]) }} seeds, in C MuJoCo with nominal inertia:
+
+{{ cause_table() }}
+
+One constant decides it: `{{ R["legacy_check"]["stack_instability_grid"]["single_cause"][0] }}`. The {{ len(R["legacy_check"]["stack_instability_grid"]["rows"]) // 2 }} combinations with an up-to-date value have {{ grid_range("body_subtreemass", True) }} unstable
+episodes, the {{ len(R["legacy_check"]["stack_instability_grid"]["rows"]) // 2 }} with the old value have {{ grid_range("body_subtreemass", False) }}. With the old value, `body_invweight0`
+and `dof_M0` change which episodes become unstable, and `dof_invweight0` changes nothing. MuJoCo divides by this array to get the centre of mass of each
+kinematic tree, the point that its spatial inertias and velocities refer to. With an old value that
+point no longer matches the masses that were summed.
+
+The suite has the corrected handling as an explicit option, `DRConfig(mass_mode="consistent")`. It
+also scales the rotational inertia with the mass, which means uniform density. That is a choice of
+this project: `mj_setConst` does not scale inertia. The default `mass_only` keeps every published
+result reproducible, and the batched environments always use the consistent form.
+`test_mass_randomization_equals_mj_setconst_in_every_array` compares every numeric array of the
+model with MuJoCo's own `mj_setConst`, for masses from 0.5 to 3 times nominal, and
+`test_accelerations_agree_with_c_mujoco` checks that heavy blocks fall at g on both simulators.
+
+## 4. Scaling
+
+Two workloads per point, each point in a fresh process: the **complete environment** (controller,
+randomization, observation, reward, termination, auto-reset; one repeat is one whole episode of
+every environment including its reset) and the **physics alone** (the recorded actuator commands of
+the same episode replayed with nothing else in the loop). Compilation and warm-up are never inside
+a timed repeat and are listed separately. The points around the crossover and the peak have {{ max(p["repeats"] for p in R["scaling"]["points"]) }}
+repeats, the others {{ min(p["repeats"] for p in R["scaling"]["points"]) }}; the physics-only workload has 3. All points ran in one shuffled order after the
+GPU had reached a steady temperature. GPU clock, temperature, power and CPU load are logged for
+every point.
+
+![Throughput against number of environments](../results/gpu_scale/figures/scaling.png)
+
+The labels in the figure are the peaks of this scaling run. The table takes the faster CPU value of the
+scaling run and the tuning run.
+
+{{ headline_table() }}
+
+"CPU pool" is the fastest configuration found, from a separate tuning run over
+{{ ", ".join(str(w) for w in sorted({p["workers"] for p in R["cpu_tuning"]["points"]})) }} workers and {{ min(p["per_worker"] for p in R["cpu_tuning"]["points"]) }} to {{ max(p["per_worker"] for p in R["cpu_tuning"]["points"]) }} environments per worker (`cpu_tuning.json`):
+
+{{ tuning_table() }}
+
+### MuJoCo Warp
+
+{{ scaling_table("warp", (1, 64, 128, 256, 1024, 2048, 4096, 8192, 16384, 32768)) }}
+
+### MJX
+
+{{ scaling_table("mjx", (1, 1024, 4096)) }}
+
+### Why the curve looks like this
+
+- **Up to about 128 environments the step time is constant.** One physics step of the whole peg batch
+  takes {{ num(step_us("peg_in_hole", 16)) }} µs with 16 environments and {{ num(step_us("peg_in_hole", 128)) }} µs with 128. That is the cost of launching the
+  kernels, so throughput grows in proportion to the batch, and this decides the crossover.
+- **Then the work itself takes over.** At 8,192 environments the step takes {{ num(step_us("peg_in_hole", 8192)) }} µs (peg), {{ num(step_us("stack3", 8192)) }} µs (stack) and
+  {{ num(step_us("drawer", 8192)) }} µs (drawer), nearly proportional to the batch, and throughput is flat. 90 % of the
+  peak is reached at {{ num(flat_from("peg_in_hole")) }}, {{ num(flat_from("stack3")) }} and {{ num(flat_from("drawer")) }} environments. The stack flattens first because it has the most
+  constraint rows per environment (section 5).
+- **At the plateau the GPU is at its power limit.** It draws about {{ num(gpu("stack3", 8192, "gpu_power_w")) }} W from there on, and its clock falls from
+  {{ num(gpu("stack3", 128, "sm_clock_mhz")) }} to {{ num(gpu("stack3", 8192, "sm_clock_mhz")) }} MHz on the stack.
+- **Beyond the peak throughput drops a little:** by {{ f"{100 * (1 - rate(at('peg_in_hole', 'warp', 32768)) / rate(best('peg_in_hole', 'warp'))):.0f}" }} % for the peg and {{ f"{100 * (1 - rate(at('drawer', 'warp', 32768)) / rate(best('drawer', 'warp'))):.0f}" }} % for the drawer at 32,768 environments. The clock
+  explains part of it at most; the rest was not investigated.
+- **Controller, observation, reward and resets cost almost nothing on the GPU**, because they are part of
+  the same graph: the complete environment and the physics alone differ by a few percent. On the CPU
+  they matter more, so on physics alone the advantage is {{ f"{speedup('peg_in_hole', 'warp', 'physics'):.1f}x, {speedup('stack3', 'warp', 'physics'):.1f}x and {speedup('drawer', 'warp', 'physics'):.1f}x" }}.
+- **MJX** computes every possible contact in every environment, so it does much more work per step.
+
+### Conditions of the session
+
+The points were measured in one session with two planned pauses; after each pause the GPU was warmed up again.
+A 15 s log of the machine is summarized per point in `session_log.json`. The rule for disturbed
+points was fixed during the session, after the first disturbance and before the remaining points:
+another program using a full CPU core for more than 25 % of the point. {{ len(R["session_log"]["disturbed"]) }} points are marked:
+{{ ", ".join(R["session_log"]["disturbed"]) }}. The second is next to a crossover and was repeated once at the end:
+{{ big(rate(at("drawer", "warp", 128))) }} at first and {{ big(rate(R["scaling_repeats"]["points"][0])) }} in the repeat, against {{ big(rate(cpu_best("drawer"))) }} for the CPU pool, so the crossover is the same with either
+value. The tables and figures show the first measurement. The C MuJoCo drawer point with 768 environments
+ran in the same minutes and is about a fifth slower than in the tuning run. The rule does not mark
+it, and the comparison uses the faster value from the tuning run.
+
+### Memory
+
+![Device memory](../results/gpu_scale/figures/memory.png)
+
+{{ memory_table() }}
+
+"Largest" is a rule of this benchmark, in steps of 4,096 environments: the environments must run,
+with at most {{ num(100 * R["max_envs"]["full_device"]) }} % of the device memory in use after they are built. Under WSL2 the driver can
+move allocations to host memory instead of reporting that the device is full, and runs then become
+extremely slow. The largest size depends on what other programs hold, which is why that is listed.
+
+### Buffer sizes and overflow
+
+{{ buffer_table() }}
+
+The high-water marks come from {{ num(R["buffer_sizing"]["episodes"]) }} episodes per range with oversized buffers. The library's own
+default for these models is 48 contacts and 64 constraint rows per environment. With it,
+{{ overflow_default() }} MuJoCo Warp then keeps running and drops contacts. Here the overflow bits
+are carried into each episode record, and a test shrinks the buffers and checks that the flag
+appears.
+
+## 5. Bottlenecks, and what changed
+
+Each stage of a physics step was recorded as its own CUDA graph and replayed many times from states
+taken along an episode (`profile_warp.json`). This profile was taken on a shared machine, so the
+shares matter more than the microseconds:
+
+{{ profile_table() }}
+
+Three things follow from it.
+
+- **A physics step has a fixed cost.** From {{ prof("peg_in_hole", 16)["n"] }} to {{ num(prof("peg_in_hole", 1024)["n"]) }} environments the peg step grows from {{ num(prof("peg_in_hole", 16)["whole_step_us"]) }} to
+  {{ num(prof("peg_in_hole", 1024)["whole_step_us"]) }} µs, for 64 times the work. That time is spent starting many small kernels one after
+  another, and it is why few environments are slow on a GPU. Work that adds launches (a forward
+  pass at every reset, a separate launch per host call) is therefore expensive.
+- **The constraint solver is the largest stage** at {{ num(prof("stack3", 8192)["n"]) }} environments: {{ tasks_range(lambda t: prof(t, 8192)["share_pct"]["constraint solver"], lambda v: f"{v:.0f}") }} %. Newton needs {{ tasks_range(lambda t: prof(t, 8192)["mean_solver_iterations"], lambda v: f"{v:.1f}") }}
+  iterations on average, because the graph leaves the loop when every environment has converged and
+  the previous solution is a good start. The cap of 20 is a safety limit, so lowering it saves
+  little.
+- **Stacking costs more per environment** because it has {{ num(prof("stack3", 8192)["mean_constraint_rows"]) }} constraint rows on average against {{ num(prof("peg_in_hole", 8192)["mean_constraint_rows"]) }} for
+  the peg and {{ num(prof("drawer", 8192)["mean_constraint_rows"]) }} for the drawer.
+
+### Before and after
+
+One change at a time, from a direct port to the shipped configuration, with
+{{ num(R["improvements"]["args"]["n"]) }} environments. Success is on the same {{ num(R["improvements"]["args"]["episodes"]) }} episodes with the wide ranges.
+
+![Speed and success after each change](../results/gpu_scale/figures/improvements.png)
+
+{{ improvement_table() }}
+
+Together the changes give {{ f"{total_gain('peg_in_hole'):.2f}x, {total_gain('stack3'):.2f}x and {total_gain('drawer'):.2f}x" }}, with success unchanged within its interval.
+
+- **Analytic box contacts** give {{ tasks_range(lambda t: gain(t, "analytic box-box contacts", "no visual geometry in the model"), lambda v: f"{v:.0f}") }} %, and they are also the closer match to C MuJoCo (section 3).
+- **Buffers sized from measurements** give {{ tasks_range(lambda t: gain(t, "buffers sized from measurements", "reset inside the graph, no forward pass"), lambda v: f"{v:.0f}") }} %.
+- **No visual geometry** gives {{ tasks_range(lambda t: gain(t, "no visual geometry in the model", "observations and rewards stay on the device"), lambda v: f"{v:.0f}") }} %, and **keeping observations and rewards on the device** {{ tasks_range(lambda t: gain(t, "observations and rewards stay on the device", "direct port"), lambda v: f"{v:.0f}") }} %.
+- **Resetting inside the graph without a forward pass** gives {{ tasks_range(lambda t: gain(t, "reset inside the graph, no forward pass", "analytic box-box contacts"), lambda v: f"{v:.0f}") }} %. All environments of this benchmark
+  finish on the same tick. When they finish at different times almost every tick would
+  need the forward pass; that case was not measured.
+
+### Options tried on the shipped configuration
+
+{{ option_table() }}
+
+**Did not help.** Recording 10 control ticks in one graph changes nothing measurable. Sweep-and-prune is
+slower than the default broadphase here. CG is about half as fast as Newton, which converges in about one
+iteration on average.
+
+**Rejected for what they do to the task.** One solver iteration is faster by up to {{ f"{100 * (max(option_speed(t, 'solver iterations 20 -> 1') for t in TASKS) - 1):.0f}" }} %, and peg success falls
+to {{ pct(step("peg_in_hole", "solver iterations 20 -> 1", "options")["success"]) }}. A 10 ms timestep simulates more than four times as many seconds per second, and stacking success
+falls to {{ pct(step("stack3", "timestep 2 -> 10 ms", "options")["success"]) }}, in C MuJoCo as well ({{ pct(step("stack3", "timestep 2 -> 10 ms", "options")["cpu_same_setting"]["success"]) }}).
+
+**The library's default buffers** are as fast as the shipped ones, and every stacking episode overflows
+({{ num(step("stack3", "library default buffers", "options")["overflow"]) }} of {{ num(R["improvements"]["args"]["episodes"]) }}). The success rate does not show it, which is why overflow is recorded separately.
+
+**A 4 ms timestep** nearly doubles the simulated time per second with success within {{ f"{100 * max(abs(step(t, 'timestep 2 -> 4 ms', 'options')['success']['rate'] - R['improvements']['tasks'][t]['shipped']['success']['rate']) for t in TASKS):.1f}" }} points on all tasks. It was not
+adopted, to keep the settings of the published suite.
+
+**The two simulators differ when the solver is cut short.** With 2 iterations, C MuJoCo stacks in {{ pct(step("stack3", "solver iterations 20 -> 2", "options")["cpu_same_setting"]["success"]) }} of the
+episodes and MuJoCo Warp in {{ pct(step("stack3", "solver iterations 20 -> 2", "options")["success"]) }}. Fewer line-search steps and the CG solver separate them too. One known
+difference is the starting point: MuJoCo Warp always starts from the previous solution, C MuJoCo from the
+better of that and the unconstrained one. Which difference causes the gap was not isolated. The shipped
+settings leave the solver room to converge, and there the two agree (sections 3 and 6). Agreement should
+not be assumed for a truncated solver.
+
+### On the CPU side
+
+The baseline was tuned as well, since a slow baseline would flatter the GPU. One process, whole
+episodes, identical trajectories (largest final state difference {{ sig(max(r["final_state_difference"] for t in TASKS for r in R["legacy_check"]["cpu_ladder"][t]["rungs"])) }}), 2 ms timestep throughout:
+
+{{ ladder_table() }}
+
+## 6. Robustness map
+
+{{ num(R["robustness"]["tasks"]["peg_in_hole"]["episodes"]) }} episodes per task with the wide ranges. The ranges were fixed from physical arguments and
+committed before this run (`params.py`, `WIDE`): friction 0.2 to 2 times nominal, object mass 0.5
+to 3 times, joint damping 0.5 to 2 times, servo gain 0.7 to 1.3 times, drawer friction 0 to 30 N,
+peg clearance 0.2 to 2 mm per side, and an error of up to 6 mm per axis in the object position
+the controller believes.
+
+![Success against each parameter](../results/gpu_scale/figures/robustness_map.png)
+
+{{ robust_table() }}
+
+**What limits each controller**
+
+- **Peg-in-hole** depends most on the servo gain and on the position error. Success falls from {{ curve("peg_in_hole", "gain", 0) }} in
+  the lowest gain bin to {{ curve("peg_in_hole", "gain", -1) }} in the highest, and from {{ curve("peg_in_hole", "err", 0) }} with the smallest position errors to {{ curve("peg_in_hole", "err", -1) }} with the largest. A larger clearance helps
+  ({{ curve("peg_in_hole", "clearance", 0) }} to {{ curve("peg_in_hole", "clearance", -1) }}). The gain dependence is the over-lift that `failure_modes.md` describes: gravity
+  compensation uses the nominal gain.
+- **Stacking** is robust in these ranges. Its {{ num(R["robustness"]["tasks"]["stack3"]["gpu_failures"]) }} failures concentrate at low servo gain ({{ curve("stack3", "gain", 0) }} in the lowest bin) and
+  low friction ({{ curve("stack3", "friction", 0) }}).
+- **The drawer** has no failure anywhere in the ranges. With {{ num(R["robustness"]["tasks"]["drawer"]["episodes"]) }} episodes the success rate is above {{ f"{100 * R['robustness']['tasks']['drawer']['gpu']['lo']:.2f}" }} %
+  at 95 % confidence.
+
+**Are the GPU's failures real?** The same episodes were run in C MuJoCo. Of the GPU's {{ num(R["robustness"]["tasks"]["peg_in_hole"]["gpu_failures"]) }} peg failures {{ f"{100 * R['robustness']['tasks']['peg_in_hole']['gpu_failures_that_fail_in_c']['rate']:.1f}" }} % fail
+there too, and of its {{ num(R["robustness"]["tasks"]["stack3"]["gpu_failures"]) }} stacking failures {{ f"{100 * R['robustness']['tasks']['stack3']['gpu_failures_that_fail_in_c']['rate']:.1f}" }} %. A sample was also replayed in C MuJoCo from the exact float32
+parameters: {{ frac(R["robustness_runs"]["tasks"]["peg_in_hole"]["failure_replay"]["fail_in_c_too"]) }} (peg) and {{ frac(R["robustness_runs"]["tasks"]["stack3"]["failure_replay"]["fail_in_c_too"]) }} (stack) fail again.
+
+**The peg difference is small and systematic.** Of the {{ R["robustness"]["tasks"]["peg_in_hole"]["agreement"]["flips"] }} peg episodes that end differently, MuJoCo Warp succeeds in {{ R["robustness"]["tasks"]["peg_in_hole"]["agreement"]["only_gpu_succeeds"] }} and C MuJoCo in
+{{ R["robustness"]["tasks"]["peg_in_hole"]["agreement"]["only_cpu_succeeds"] }}. The interval of the difference does not contain zero, so this is more than sampling noise. Its cause was
+not identified. For the stack and the drawer the interval contains zero.
+
+**Are the differing episodes close calls?** Partly. In C MuJoCo, moving the object by 1e-7 to 1e-5 m (16 variants)
+changes the outcome of {{ R["robustness_runs"]["tasks"]["peg_in_hole"]["replicas"]["flipped_episodes_that_also_change_in_c"] }} of the {{ R["robustness_runs"]["tasks"]["peg_in_hole"]["replicas"]["episodes_each"] }} differing peg episodes and {{ R["robustness_runs"]["tasks"]["stack3"]["replicas"]["flipped_episodes_that_also_change_in_c"] }} of the {{ R["robustness_runs"]["tasks"]["stack3"]["replicas"]["episodes_each"] }} stacking ones, and of {{ R["robustness_runs"]["tasks"]["peg_in_hole"]["replicas"]["agreeing_episodes_that_change_in_c"] + R["robustness_runs"]["tasks"]["stack3"]["replicas"]["agreeing_episodes_that_change_in_c"] }} episodes in equally large samples on
+which the simulators agree. The others need a larger change than that.
+
+**Time.** The GPU column uses {{ num(R["robustness_runs"]["tasks"]["peg_in_hole"]["warp"]["envs"]) }} environments and the CPU column the fastest pool of the tuning run. "With
+start-up" adds the start of a fresh process with a filled kernel cache. The first run on a machine
+also compiles the kernels, {{ f"{min(R['cold_start']['tasks'][t]['warp_empty_cache']['start_and_compile_s'] for t in TASKS):.0f} to {max(R['cold_start']['tasks'][t]['warp_empty_cache']['start_and_compile_s'] for t in TASKS):.0f}" }} s once (`cold_start.json`, measured on a shared machine).
+
+## 7. Limits
+
+- The GPU advantage needs a large batch. Below the crossover the CPU pool is faster.
+- Episode-level agreement is statistical. Contact-rich episodes near the edge of success can end
+  differently after a perturbation of one rounding error, on any backend.
+- Repeated runs on the GPU are not identical. The last row of the before/after table is the shipped
+  configuration run a second time: {{ step("peg_in_hole", "buffers sized from measurements")["vs_shipped"]["flips"] }}, {{ step("stack3", "buffers sized from measurements")["vs_shipped"]["flips"] }} and {{ step("drawer", "buffers sized from measurements")["vs_shipped"]["flips"] }} of {{ num(R["improvements"]["args"]["episodes"]) }} episodes (peg, stack, drawer) end differently.
+  Exact repetition is tested on Warp's CPU device.
+- Buffer sizes were measured for these tasks and ranges. Other objects or wider ranges need the
+  measurement again; the overflow flag shows when.
+- Times come from one laptop whose GPU clock depends on temperature and power.
+
+## 8. Reproduce
+
+```bash
+bash scripts/fetch_assets.sh                       # Franka Panda from MuJoCo Menagerie, pinned
+pip install -e . --no-deps && pip install -r requirements-gpu-scale.txt
+pip install "jax[cuda12]==0.12.1"                  # GPU runs only
+pytest -q tests/test_scale_params.py tests/test_scale_env.py tests/test_scale_docs.py   # no GPU needed
+
+python scripts/gpu_scale/correctness.py            # section 3
+python scripts/gpu_scale/legacy_check.py --part success
+python scripts/gpu_scale/buffer_sizing.py
+python scripts/gpu_scale/profile_warp.py
+python scripts/gpu_scale/benchmark.py largest --backends warp,mjx
+bash scripts/gpu_scale/timing_session.sh 12        # sections 4 to 6, needs an idle machine
+python scripts/gpu_scale/improvements.py --cpu-check
+python scripts/gpu_scale/mutation_check.py         # planted bugs
+python scripts/gpu_scale/session_log.py --output ... --machine ... --notes ...   # optional, see its help
+python scripts/gpu_scale/figures.py && python scripts/gpu_scale/render_docs.py
+MUJOCO_GL=egl python scripts/gpu_scale/render_grid.py
+```
+
+## 9. Credits
+
+MuJoCo, MJX and MuJoCo Warp (Google DeepMind and NVIDIA), NVIDIA Warp and JAX are Apache-2.0. The
+Franka Panda model comes from MuJoCo Menagerie (Apache-2.0) and is fetched by script, not
+redistributed. The PCG hash follows M. E. O'Neill's PCG family, in the GPU form described by
+Jarzynski and Olano, "Hash Functions for GPU Rendering", JCGT 2020.

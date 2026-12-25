@@ -78,13 +78,13 @@ def rate(p, kind="env"):
 
 
 def best(task, backend, kind="env"):
-    return max(points(task, backend), key=lambda p: rate(p, kind))
+    return max((p for p in points(task, backend) if kind in p), key=lambda p: rate(p, kind))
 
 
 def cpu_best(task, kind="env"):
     """Fastest CPU point of the tuning run and of the scaling run."""
     q = [p for p in R["cpu_tuning"]["points"] if p["task"] == task and "error" not in p] + points(task, "cpu")
-    return max(q, key=lambda p: rate(p, kind))
+    return max((p for p in q if kind in p), key=lambda p: rate(p, kind))
 
 
 def speedup(task, backend="warp", kind="env"):
@@ -95,6 +95,11 @@ def crossover(task, backend="warp", kind="env"):
     """Smallest measured N at which the backend beats the CPU pool's best rate (at any N)."""
     ref = rate(cpu_best(task, kind), kind)
     return next((p["n"] for p in points(task, backend) if rate(p, kind) > ref), None)
+
+
+def last_loss(task, backend="warp"):
+    """Largest measured N, before the crossover, at which the backend is below the CPU pool's best rate."""
+    return max(p["n"] for p in points(task, backend) if p["n"] < crossover(task, backend))
 
 
 def largest(task, backend="warp"):
@@ -175,15 +180,62 @@ def horizon_table():
                   "object acceleration error above 1, share of states", "states with equal contact count", "largest penetration difference, mm"], rows)
 
 
+def start_up(task, backend):
+    """Start and compilation in a fresh process with a filled kernel cache, from the scaling run."""
+    n = R["robustness_runs"]["tasks"][task][backend]["envs"]
+    return at(task, backend, n)["compile_s"]
+
+
+def robust_seconds(task, backend, start=False):
+    return R["robustness_runs"]["tasks"][task][backend]["episodes_s"] + (start_up(task, backend) if start else 0.0)
+
+
+def robust_speedup(task, start=False):
+    return robust_seconds(task, "cpu", start) / robust_seconds(task, "warp", start)
+
+
+def points_ci(g):
+    return f"{100 * g['difference']:+.2f} ({100 * g['paired_ci'][0]:+.2f} to {100 * g['paired_ci'][1]:+.2f})"
+
+
 def robust_table():
     rows = []
     for t in TASKS:
-        r, run = R["robustness"]["tasks"][t], R["robustness_runs"]["tasks"][t]
+        r = R["robustness"]["tasks"][t]
         g = r["agreement"]
-        rows.append([NAME[t], num(r["episodes"]), f"{pct(r['gpu'], 2)} ({ci(r['gpu'], 2)})", pct(r["cpu"], 2), g["flips"],
-                     f"{100 * g['largest_difference_not_ruled_out']:.3f}", num(run["warp"]["total_s"]), num(run["cpu"]["total_s"]), f"{r['speedup_with_start_up']:.1f}x"])
-    return table(["task", "episodes", "success, MuJoCo Warp (95 % interval)", "success, C MuJoCo", "episodes that differ",
-                  "largest rate difference not ruled out, points", "GPU wall s, with start-up", "CPU wall s, with start-up", "GPU speed-up"], rows)
+        rows.append([NAME[t], num(r["episodes"]), f"{pct(r['gpu'], 2)} ({ci(r['gpu'], 2)})", pct(r["cpu"], 2),
+                     f"{g['flips']} ({g['only_gpu_succeeds']} / {g['only_cpu_succeeds']})", points_ci(g),
+                     num(robust_seconds(t, "warp"), 1), num(robust_seconds(t, "cpu"), 1), f"{robust_speedup(t):.1f}x", f"{robust_speedup(t, True):.1f}x"])
+    return table(["task", "episodes", "success, MuJoCo Warp (95 % interval)", "success, C MuJoCo", "episodes that differ (Warp / C succeeds)",
+                  "Warp minus C, points (95 % interval)", "GPU, s", "CPU pool, s", "speed-up", "with start-up"], rows)
+
+
+def curve(task, k, i):
+    return f"{100 * R['robustness']['tasks'][task]['curves'][k]['gpu'][i]['rate']:.0f} %"
+
+
+def step_us(task, n):
+    """Wall time of one physics step of the whole batch, in microseconds."""
+    return 1e6 * n / rate(at(task, "warp", n))
+
+
+def gpu(task, n, k):
+    return at(task, "warp", n)["during"][k]["mean"]
+
+
+def gain(task, name, before):
+    """Speed after a cumulative step, relative to the step before it."""
+    return 100 * (step(task, name)["steps_per_s"]["median"] / step(task, before)["steps_per_s"]["median"] - 1)
+
+
+def total_gain(task):
+    q = R["improvements"]["tasks"][task]["steps"]
+    return q[-1]["steps_per_s"]["median"] / q[0]["steps_per_s"]["median"]
+
+
+def option_speed(task, name):
+    s = R["improvements"]["tasks"][task]["shipped"]
+    return step(task, name, "options")["sim_seconds_per_s"]["median"] / s["sim_seconds_per_s"]["median"]
 
 
 def correctness_count(what):
@@ -215,7 +267,7 @@ def legacy_table():
             q = r["paired_with_mass_only"]
             rows.append([NAME[t], label[m], frac(r["first_50_seeds"]), f"{frac(r)} = {pct(r)} ({ci(r)})", r["unstable"],
                          "–" if m == "mass_only" else f"{q['fixed']} / {q['broken']}"])
-    return table(["task", "mass mode", "first 50 seeds", "all seeds (95 % interval)", "unstable", "episodes fixed / broken against published"], rows)
+    return table(["task", "mass mode", "first 50 seeds", "all seeds (95 % interval)", "unstable", "episodes gained / lost against published"], rows)
 
 
 def cause_table():
