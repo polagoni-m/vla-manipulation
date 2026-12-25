@@ -1,0 +1,296 @@
+{
+ "packages": {
+  "mujoco": "4.1.0",
+  "mujoco-mjx": "4.1.0",
+  "mujoco-warp": "4.1.0",
+  "warp-lang": "1.20.1",
+  "jax": "0.12.1",
+  "numpy": "2.5.5"
+ },
+ "python": "3.12.3",
+ "planted": 28,
+ "caught": 28,
+ "mutations": [
+  {
+   "bug": "static collision geometry left behind when the socket moves",
+   "file": "src/vlam/scale/warp_env.py",
+   "tests": [
+    "tests/test_scale_params.py::test_static_collision_geometry_follows_the_randomized_body"
+   ],
+   "caught": true,
+   "failing_test": "tests/test_scale_params.py::test_static_collision_geometry_follows_the_randomized_body[peg_in_hole]",
+   "message": ""
+  },
+  {
+   "bug": "servo gain multiplied into the shared nominal values",
+   "file": "src/vlam/scale/warp_kernels.py",
+   "tests": [
+    "tests/test_scale_params.py::test_model_fields_agree_across_backends"
+   ],
+   "caught": true,
+   "failing_test": "tests/test_scale_params.py::test_model_fields_agree_across_backends[peg_in_hole]",
+   "message": ""
+  },
+  {
+   "bug": "overflow bits ignored in the episode record",
+   "file": "src/vlam/scale/warp_kernels.py",
+   "tests": [
+    "tests/test_scale_env.py::test_full_buffers_are_flagged"
+   ],
+   "caught": true,
+   "failing_test": "tests/test_scale_env.py::test_full_buffers_are_flagged[kw0]",
+   "message": "assert (..."
+  },
+  {
+   "bug": "overflow bits survive the reset",
+   "file": "src/vlam/scale/warp_kernels.py",
+   "tests": [
+    "tests/test_scale_env.py::test_overflow_flag_clears_with_the_next_episode"
+   ],
+   "caught": true,
+   "failing_test": "tests/test_scale_env.py::test_overflow_flag_clears_with_the_next_episode",
+   "message": ""
+  },
+  {
+   "bug": "NaN state not detected (Warp)",
+   "file": "src/vlam/scale/warp_kernels.py",
+   "tests": [
+    "tests/test_scale_env.py::test_unstable_environment_is_flagged_and_recovers_alone"
+   ],
+   "caught": true,
+   "failing_test": "tests/test_scale_env.py::test_unstable_environment_is_flagged_and_recovers_alone[warp]",
+   "message": ""
+  },
+  {
+   "bug": "NaN state not detected (C MuJoCo)",
+   "file": "src/vlam/scale/cpu_env.py",
+   "tests": [
+    "tests/test_scale_env.py::test_unstable_environment_is_flagged_and_recovers_alone"
+   ],
+   "caught": true,
+   "failing_test": "tests/test_scale_env.py::test_unstable_environment_is_flagged_and_recovers_alone[cpu]",
+   "message": ""
+  },
+  {
+   "bug": "controller integral kept across resets (Warp)",
+   "file": "src/vlam/scale/warp_kernels.py",
+   "tests": [
+    "tests/test_scale_env.py::test_an_episode_after_auto_reset_equals_the_same_episode_from_a_fresh_start"
+   ],
+   "caught": true,
+   "failing_test": "tests/test_scale_env.py::test_an_episode_after_auto_reset_equals_the_same_episode_from_a_fresh_start[warp]",
+   "message": ""
+  },
+  {
+   "bug": "controller integral kept across resets (C MuJoCo)",
+   "file": "src/vlam/scale/cpu_env.py",
+   "tests": [
+    "tests/test_scale_env.py::test_an_episode_after_auto_reset_equals_the_same_episode_from_a_fresh_start"
+   ],
+   "caught": true,
+   "failing_test": "tests/test_scale_env.py::test_an_episode_after_auto_reset_equals_the_same_episode_from_a_fresh_start[cpu]",
+   "message": ""
+  },
+  {
+   "bug": "next episode id off by one",
+   "file": "src/vlam/scale/warp_kernels.py",
+   "tests": [
+    "tests/test_scale_env.py::test_auto_reset_starts_the_next_episode"
+   ],
+   "caught": true,
+   "failing_test": "tests/test_scale_env.py::test_auto_reset_starts_the_next_episode[warp]",
+   "message": ""
+  },
+  {
+   "bug": "time limit one tick late",
+   "file": "src/vlam/scale/warp_kernels.py",
+   "tests": [
+    "tests/test_scale_env.py::test_auto_reset_starts_the_next_episode"
+   ],
+   "caught": true,
+   "failing_test": "tests/test_scale_env.py::test_auto_reset_starts_the_next_episode[warp]",
+   "message": ""
+  },
+  {
+   "bug": "model not re-randomized after auto-reset",
+   "file": "src/vlam/scale/warp_env.py",
+   "tests": [
+    "tests/test_scale_env.py::test_auto_reset_starts_the_next_episode"
+   ],
+   "caught": true,
+   "failing_test": "tests/test_scale_env.py::test_auto_reset_starts_the_next_episode[warp]",
+   "message": ""
+  },
+  {
+   "bug": "seed ignored by the generator",
+   "file": "src/vlam/scale/params.py",
+   "tests": [
+    "tests/test_scale_params.py::test_parameters_depend_on_seed_and_episode_only"
+   ],
+   "caught": true,
+   "failing_test": "tests/test_scale_params.py::test_parameters_depend_on_seed_and_episode_only[peg_in_hole]",
+   "message": ""
+  },
+  {
+   "bug": "generator constant wrong on the device",
+   "file": "src/vlam/scale/warp_kernels.py",
+   "tests": [
+    "tests/test_scale_params.py::test_parameters_agree_across_backends"
+   ],
+   "caught": true,
+   "failing_test": "tests/test_scale_params.py::test_parameters_agree_across_backends[peg_in_hole]",
+   "message": ""
+  },
+  {
+   "bug": "wide friction range differs from the documented one",
+   "file": "src/vlam/scale/params.py",
+   "tests": [
+    "tests/test_scale_params.py::test_wide_ranges_are_the_documented_ones"
+   ],
+   "caught": true,
+   "failing_test": "tests/test_scale_params.py::test_wide_ranges_are_the_documented_ones",
+   "message": ""
+  },
+  {
+   "bug": "pose error only on x",
+   "file": "src/vlam/scale/warp_kernels.py",
+   "tests": [
+    "tests/test_scale_env.py::test_warp_plan_applies_the_pose_error"
+   ],
+   "caught": true,
+   "failing_test": "tests/test_scale_env.py::test_warp_plan_applies_the_pose_error[peg_in_hole]",
+   "message": ""
+  },
+  {
+   "bug": "pose error with the wrong sign (NumPy)",
+   "file": "src/vlam/scale/batched.py",
+   "tests": [
+    "tests/test_scale_env.py::test_plan_tables_match_the_scripted_plan"
+   ],
+   "caught": true,
+   "failing_test": "tests/test_scale_env.py::test_plan_tables_match_the_scripted_plan[peg_in_hole]",
+   "message": ""
+  },
+  {
+   "bug": "gravity compensation dropped",
+   "file": "src/vlam/scale/warp_kernels.py",
+   "tests": [
+    "tests/test_scale_env.py::test_controller_matches_the_reference_in_numpy_and_warp"
+   ],
+   "caught": true,
+   "failing_test": "tests/test_scale_env.py::test_controller_matches_the_reference_in_numpy_and_warp",
+   "message": ""
+  },
+  {
+   "bug": "integral gain missing its time step",
+   "file": "src/vlam/scale/warp_kernels.py",
+   "tests": [
+    "tests/test_scale_env.py::test_controller_matches_the_reference_in_numpy_and_warp"
+   ],
+   "caught": true,
+   "failing_test": "tests/test_scale_env.py::test_controller_matches_the_reference_in_numpy_and_warp",
+   "message": ""
+  },
+  {
+   "bug": "peg success ignores the lateral offset",
+   "file": "src/vlam/scale/batched.py",
+   "tests": [
+    "tests/test_scale_env.py::test_peg_success_needs_depth_and_alignment"
+   ],
+   "caught": true,
+   "failing_test": "tests/test_scale_env.py::test_peg_success_needs_depth_and_alignment",
+   "message": "..."
+  },
+  {
+   "bug": "stack success ignores the top block (Warp)",
+   "file": "src/vlam/scale/warp_kernels.py",
+   "tests": [
+    "tests/test_scale_env.py::test_success_and_reward_on_constructed_states"
+   ],
+   "caught": true,
+   "failing_test": "tests/test_scale_env.py::test_success_and_reward_on_constructed_states[stack3-warp]",
+   "message": ""
+  },
+  {
+   "bug": "reward without the success bonus",
+   "file": "src/vlam/scale/warp_kernels.py",
+   "tests": [
+    "tests/test_scale_env.py::test_success_and_reward_on_constructed_states"
+   ],
+   "caught": true,
+   "failing_test": "tests/test_scale_env.py::test_success_and_reward_on_constructed_states[stack3-warp]",
+   "message": ""
+  },
+  {
+   "bug": "block inertia not scaled with mass",
+   "file": "src/vlam/scale/model.py",
+   "tests": [
+    "tests/test_scale_params.py::test_mass_randomization_equals_mj_setconst_in_every_array"
+   ],
+   "caught": true,
+   "failing_test": "tests/test_scale_params.py::test_mass_randomization_equals_mj_setconst_in_every_array[stack3]",
+   "message": ""
+  },
+  {
+   "bug": "inertia of free blocks left at the nominal mass (C MuJoCo)",
+   "file": "src/vlam/scale/cpu_env.py",
+   "tests": [
+    "tests/test_scale_env.py::test_accelerations_agree_with_c_mujoco"
+   ],
+   "caught": true,
+   "failing_test": "tests/test_scale_env.py::test_accelerations_agree_with_c_mujoco[stack3]",
+   "message": ""
+  },
+  {
+   "bug": "one derived constant missing from the consistent mass mode",
+   "file": "src/vlam/contact/dr.py",
+   "tests": [
+    "tests/test_scale_params.py::test_mass_randomization_equals_mj_setconst_in_every_array"
+   ],
+   "caught": true,
+   "failing_test": "tests/test_scale_params.py::test_mass_randomization_equals_mj_setconst_in_every_array[stack3]",
+   "message": ""
+  },
+  {
+   "bug": "contacts counted once per tick are never cleared",
+   "file": "src/vlam/scale/warp_kernels.py",
+   "tests": [
+    "tests/test_scale_env.py::test_contact_tracking"
+   ],
+   "caught": true,
+   "failing_test": "tests/test_scale_env.py::test_contact_tracking[warp]",
+   "message": "assert np.False_"
+  },
+  {
+   "bug": "records silently overwritten when the log is full",
+   "file": "src/vlam/scale/api.py",
+   "tests": [
+    "tests/test_scale_env.py::test_log_overrun_is_an_error_not_a_loss"
+   ],
+   "caught": true,
+   "failing_test": "tests/test_scale_env.py::test_log_overrun_is_an_error_not_a_loss",
+   "message": "Fai..."
+  },
+  {
+   "bug": "ten substeps become nine (Warp)",
+   "file": "src/vlam/scale/warp_env.py",
+   "tests": [
+    "tests/test_scale_env.py::test_backend_agrees_with_c_mujoco_in_free_motion"
+   ],
+   "caught": true,
+   "failing_test": "tests/test_scale_env.py::test_backend_agrees_with_c_mujoco_in_free_motion[peg_in_hole-warp]",
+   "message": ""
+  },
+  {
+   "bug": "velocity kept across resets (MJX)",
+   "file": "src/vlam/scale/mjx_env.py",
+   "tests": [
+    "tests/test_scale_env.py::test_auto_reset_starts_the_next_episode",
+    "tests/test_scale_env.py::test_unstable_environment_is_flagged_and_recovers_alone"
+   ],
+   "caught": true,
+   "failing_test": "tests/test_scale_env.py::test_auto_reset_starts_the_next_episode[mjx]",
+   "message": ""
+  }
+ ]
+}
