@@ -25,13 +25,13 @@ from vlam.scale import make_env
 from vlam.scale.api import OVERFLOW, SOLVER_LIMIT, UNSTABLE
 from vlam.scale.stats import RESULTS, disk_guard, gpu_query, newcombe, rate, save_json, spread, system_info
 
-BIG = dict(nconmax=64, njmax=256)
+BIG = dict(nconmax=64, njmax=256)   # generous sizes, chosen without measuring
 NAIVE = dict(lean=False, disable=(), reset_forward=True, fetch=True, **BIG)
 STEPS = [("direct port", {}),
-         ("no host transfer per tick", {"fetch": False}),
+         ("observations and rewards stay on the device", {"fetch": False}),
          ("no visual geometry in the model", {"lean": True}),
          ("analytic box-box contacts", {"disable": ("NATIVECCD",)}),
-         ("reset without a forward pass", {"reset_forward": False}),
+         ("reset inside the graph, no forward pass", {"reset_forward": False}),
          ("buffers sized from measurements", {"nconmax": None, "njmax": None})]
 OPTIONS = [("library default buffers", {"nconmax": 48, "njmax": 64}, False),
            ("10 control ticks per graph", {"graph_ticks": 10}, False),
@@ -46,11 +46,11 @@ OPTIONS = [("library default buffers", {"nconmax": 48, "njmax": 64}, False),
            ("contact tracking every step", {"track": "step"}, False)]
 
 
-def measure(task, cfg, n, episodes, repeats, ref, seed=300):
+def speed(task, cfg, n, repeats):
+    """Physics steps/s of each repeat (one whole episode of every environment), and the timestep."""
     disk_guard()
     cfg = dict(cfg)
-    fetch = cfg.pop("fetch", False)
-    track = cfg.pop("track", "off")
+    fetch, track = cfg.pop("fetch", False), cfg.pop("track", "off")
     with make_env(task, "warp", n, ranges="full", track=track, **cfg) as env:
         env.reset()
 
@@ -62,16 +62,26 @@ def measure(task, cfg, n, episodes, repeats, ref, seed=300):
             else:
                 env.run(env.tm.ticks)
             env.sync()
-            return n * env.tm.ticks * env.tm.dt * env.tm.n_sub / (now() - t), env.tm.dt
+            return n * env.tm.ticks * env.tm.n_sub / (now() - t)
 
         once()
-        sim = [once() for _ in range(repeats)]
-    # simulated seconds per second divided by the timestep = physics steps per second
-    out = {"steps_per_s": spread([a / dt for a, dt in sim]), "sim_seconds_per_s": spread([a for a, _ in sim])}
+        return [once() for _ in range(repeats)], env.tm.dt
+
+
+def speeds(values, dt):
+    return {"steps_per_s": spread(values), "sim_seconds_per_s": spread([v * dt for v in values]), "timestep": dt}
+
+
+def episodes_of(task, cfg, n, episodes, seed=300):
+    cfg = {k: v for k, v in cfg.items() if k not in ("fetch", "track")}
     with make_env(task, "warp", n, ranges="wide", seed=seed, track="off", **cfg) as env:
-        r = env.run_episodes(episodes)
-    out.update(outcome(r, ref))
-    return out, r
+        return env.run_episodes(episodes)
+
+
+def measure(task, cfg, n, episodes, repeats, ref):
+    out = speeds(*speed(task, cfg, n, repeats))
+    out.update(outcome(episodes_of(task, cfg, n, episodes), ref))
+    return out
 
 
 def outcome(r, ref):
@@ -141,17 +151,29 @@ def main():
         if not jobs and "shipped" in rows:
             continue
         random.Random(1).shuffle(jobs)      # so that temperature drift does not follow the order of the changes
-        m, ref = measure(task, {}, a.n, a.episodes, a.repeats, None)
-        rows.setdefault("shipped", m)
-        show(task, "shipped", m)
-        for kind, name, conf in jobs:
-            m, _ = measure(task, conf, a.n, a.episodes, a.repeats if kind == "steps" else min(a.repeats, 3), ref)
+        # The shipped configuration is the denominator of every comparison: it is measured again
+        # after every fourth configuration, and all its repeats are pooled.
+        ref = episodes_of(task, {}, a.n, a.episodes)
+        base = rows.setdefault("shipped", {"runs": [], **outcome(ref, None)})
+
+        def shipped():
+            v, dt = speed(task, {}, a.n, 3)
+            base["runs"] += v
+            base.update(speeds(base["runs"], dt))
+            show(task, "shipped", base)
+            save_json(out, res)
+
+        for k, (kind, name, conf) in enumerate(jobs):
+            if k % 4 == 0:
+                shipped()
+            m = measure(task, conf, a.n, a.episodes, a.repeats if kind == "steps" else min(a.repeats, 3), ref)
             rows[kind].append({"name": name, "config": {k: list(v) if isinstance(v, tuple) else v for k, v in conf.items()},
                                "gpu_temp_c": gpu_query("temperature.gpu")[0], **m})
             order = [x[0] for x in (STEPS if kind == "steps" else OPTIONS)]
             rows[kind].sort(key=lambda r: order.index(r["name"]))
             show(task, name, m)
             save_json(out, res)
+        shipped()
 
 
 if __name__ == "__main__":

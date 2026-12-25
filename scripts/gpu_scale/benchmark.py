@@ -36,11 +36,11 @@ from vlam.scale.stats import RESULTS, disk_guard, gpu_query, save_json, spread, 
 MARK = "@@RESULT "
 # Sizes measured. The points that decide the peak and the crossover get the full number of repeats
 # (KEY_N), the others three.
-GRID = {"warp": (1, 16, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536),
-        "mjx": (1, 64, 1024, 4096), "cpu": (1, 12, 48, 192, 768, 1536)}
-KEY_N = {"warp": (64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384), "mjx": (1024,), "cpu": (192, 768, 1536)}
-MAX_N = {("stack3", "warp"): 16384, ("drawer", "warp"): 32768}   # stops well past the plateau
-PHYSICS_MAX_N = {"cpu": 768, "warp": 8192, "mjx": 64}   # largest N of the physics-only workload
+GRID = {"warp": (1, 16, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768),
+        "mjx": (1, 1024, 4096), "cpu": (1, 48, 192, 768, 1536)}
+KEY_N = {"warp": (64, 128, 256, 512, 1024, 2048, 4096, 8192), "mjx": (1024,), "cpu": (192, 768, 1536)}
+MAX_N = {("stack3", "warp"): 16384}   # stops well past the plateau
+PHYSICS_MAX_N = {"cpu": 768, "warp": 8192, "mjx": 1}   # largest N of the physics-only workload
 # Beyond this share of the device memory in use, the WSL2 driver moves allocations to host memory
 # instead of failing, and a run takes hours. Such a point counts as not fitting.
 FULL_DEVICE = 0.92
@@ -184,7 +184,7 @@ def largest(a):
             row = res["tasks"].setdefault(task, {}).setdefault(backend, {"tries": []})
             tries = row["tries"]
             lo = max((t["n"] // 4096 for t in tries if not t.get("error")), default=0)
-            hi = min((t["n"] // 4096 for t in tries if t.get("error")), default=64 if backend == "warp" else 12)
+            hi = min((t["n"] // 4096 for t in tries if t.get("error")), default=64)
             while hi - lo > 1:
                 mid = (lo + hi) // 2
                 r = spawn(task, backend, 4096 * mid, 1, physics=False, ticks=20, timeout=900)

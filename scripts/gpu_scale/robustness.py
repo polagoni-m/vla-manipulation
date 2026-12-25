@@ -11,7 +11,7 @@ pose error and object layout from the "wide" ranges (``vlam.scale.params.WIDE``)
 * for the disagreements: how often C MuJoCo itself changes its answer when the object is moved by
   1e-7 to 1e-5 m, compared with episodes on which the backends agree
 
-    python scripts/gpu_scale/robustness.py run --episodes 51200 --n 4096 --workers 12
+    python scripts/gpu_scale/robustness.py run --episodes 24576 --n 4096 --workers 12
     python scripts/gpu_scale/robustness.py analyze        # from the stored episodes, no simulation
 
 ``run`` stores one compressed record per episode (results/gpu_scale/robustness_<task>.npz).
@@ -67,6 +67,17 @@ def timed_run(task, backend, n_env, episodes, **kw):
                "episodes_s": round(t2 - t1, 2), "total_s": round(t2 - t0, 2), "steps_per_s": round(steps / (t2 - t1))}
 
 
+def fastest_pool(task, most):
+    """(workers, environments) of the fastest C MuJoCo pool of the tuning run, up to ``most`` workers."""
+    path = RESULTS / "cpu_tuning.json"
+    pts = json.loads(path.read_text())["points"] if path.exists() else []
+    pts = [p for p in pts if p["task"] == task and "error" not in p and p["workers"] <= most]
+    if not pts:
+        return most, 64 * most
+    p = max(pts, key=lambda p: p["env"]["steps_per_s"]["median"])
+    return p["workers"], p["n"]
+
+
 def bistability(task, ids, workers, replicas=16):
     """Fraction of C MuJoCo replicas, moved by 1e-7..1e-5 m, that disagree with the unmoved run."""
     ids = np.asarray(ids)
@@ -105,8 +116,9 @@ def run(a):
             continue        # finished in an earlier session
         gpu, tg = timed_run(task, "warp", a.n, a.episodes)
         print(task, "warp", tg, flush=True)
-        cpu, tc = timed_run(task, "cpu", a.cpu_envs or 64 * a.workers, a.episodes, workers=a.workers)
-        tc["workers"] = a.workers
+        w, n_cpu = (a.workers, a.cpu_envs) if a.cpu_envs else fastest_pool(task, a.workers)
+        cpu, tc = timed_run(task, "cpu", n_cpu, a.episodes, workers=w)
+        tc["workers"] = w
         print(task, "cpu", tc, flush=True)
         np.savez_compressed(RESULTS / f"robustness_{task}.npz", gpu_success=np.packbits(gpu["success"].astype(bool)),
                             cpu_success=np.packbits(cpu["success"].astype(bool)), gpu_flags=gpu["flags"].astype(np.uint8),
@@ -206,10 +218,10 @@ def analyze(a):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("mode", choices=("run", "analyze"))
-    ap.add_argument("--episodes", type=int, default=51200)
+    ap.add_argument("--episodes", type=int, default=24576)
     ap.add_argument("--n", type=int, default=4096)
     ap.add_argument("--workers", type=int, default=4)
-    ap.add_argument("--cpu-envs", type=int, default=0)
+    ap.add_argument("--cpu-envs", type=int, default=0, help="0: the fastest pool of cpu_tuning.json")
     ap.add_argument("--flip-sample", type=int, default=256)
     ap.add_argument("--replay", type=int, default=512)
     ap.add_argument("--tasks", default=",".join(S.TASKS))

@@ -1,90 +1,111 @@
-"""Where the time of one MuJoCo Warp control tick goes, per kernel, at several batch sizes.
+"""Where the time of a MuJoCo Warp physics step goes, by stage, at several batch sizes.
 
-Kernels are timed on the device (CUDA events) while one tick per 25 of an episode runs without
-graph capture. Small batches show the fixed cost of launching kernels, large ones the cost per
-environment.
+Each stage of ``mujoco_warp.step`` is captured as its own graph and replayed many times from
+states taken along an episode; the wall time per replay is measured after waiting for the device.
+The whole step is timed the same way, so the sum of the stages can be checked against it. (Timing
+single kernels outside a graph was tried first: every launch then costs far more than the kernel,
+which hides the differences.)
 
     python scripts/gpu_scale/profile_warp.py
 """
 
 import argparse
-import collections
-import re
 
+import mujoco_warp as mjw
+import numpy as np
 import warp as wp
+from mujoco_warp._src import collision_driver, constraint, forward, solver
 
+from vlam.clock import now
 from vlam.contact import scenes as S
 from vlam.scale import make_env
 from vlam.scale.stats import RESULTS, save_json, system_info
 
-GROUPS = (("collision", ("collision", "broadphase", "nxn", "sap", "primitive", "narrow", "ccd", "contact_params", "geom_pairs")),
-          ("this repo", ("vlam", "plan_action", "controller", "finish", "observe", "track_", "sample_params", "field_", "place_static", "reset_state")),
-          ("constraint rows", ("efc", "constraint", "contact_pyramidal", "contact_elliptic", "friction_dof", "limit_", "equality")),
-          ("solver", ("solver", "linesearch", "cholesky", "solve_", "jtdaj", "update_", "ctx", "grad", "search", "cost", "warmstart", "tile")))
+
+def stages(env, saved):
+    m, d = env.m, env.d
+
+    def implicit():     # integrates, so put the state back
+        forward.implicit(m, d)
+        wp.copy(d.qpos, saved["qpos"])
+        wp.copy(d.qvel, saved["qvel"])
+        wp.copy(d.qacc_warmstart, saved["warmstart"])
+
+    def step():
+        mjw.step(m, d)
+        wp.copy(d.qpos, saved["qpos"])
+        wp.copy(d.qvel, saved["qvel"])
+        wp.copy(d.qacc_warmstart, saved["warmstart"])
+
+    return {"kinematics and inertia": lambda: forward.fwd_kinematics(m, d),
+            "collision": lambda: collision_driver.collision(m, d),
+            "constraint rows": lambda: constraint.make_constraint(m, d),
+            "velocity, actuation, smooth acceleration": lambda: (forward.fwd_velocity(m, d), forward.fwd_actuation(m, d),
+                                                                 forward.fwd_acceleration(m, d, factorize=True)),
+            "constraint solver": lambda: solver.solve(m, d),
+            "integration": implicit, "whole step": step}
 
 
-def group(name, modules):
-    text = (modules.get(name, "") + " " + name).lower()
-    for g, words in GROUPS:
-        if any(w in text for w in words):
-            return g
-    return "kinematics, inertia, integration"
-
-
-def kernel_modules():
-    out = {}
-    for m in list(wp._src.context.user_modules.values()):
-        for k in m.kernels.values():
-            out[k.key] = m.name.replace("mujoco_warp._src.", "")
-    return out
-
-
-def profile(task, n, every):
+def profile(task, n, samples, replays):
     env = make_env(task, "warp", n, ranges="full", track="off")
     env.reset()
-    total, count, ticks = collections.Counter(), collections.Counter(), 0
+    d, total, iters, rows = env.d, {}, [], []
+    saved = {"qpos": wp.clone(d.qpos), "qvel": wp.clone(d.qvel), "warmstart": wp.clone(d.qacc_warmstart)}
+    marks = np.linspace(0, env.tm.ticks, samples + 2)[1:-1].astype(int)
+    done, graphs = 0, {}
     with wp.ScopedDevice(env.device):
-        env._tick_ops("script")     # load every kernel before timing
+        for name, f in stages(env, saved).items():
+            with wp.ScopedCapture(env.device) as cap:
+                f()
+            graphs[name] = cap.graph
         env.reset()
-        for t in range(0, env.tm.ticks - 1, every):
-            env.run(every - 1)
-            env.sync()
-            wp.timing_begin(cuda_filter=wp.TIMING_KERNEL | wp.TIMING_KERNEL_BUILTIN)
-            env._tick_ops("script")
-            for r in wp.timing_end():
-                name = re.sub(r"^forward kernel |^builtin kernel ", "", r.name)
-                total[name] += r.elapsed
-                count[name] += 1
-            ticks += 1
-    mods = kernel_modules()
-    steps = ticks * env.tm.n_sub
-    ms = sum(total.values())
-    g = collections.Counter()
-    for k, v in total.items():
-        g[group(k, mods)] += v
+        for mark in marks:
+            env.run(int(mark) - done)
+            done = int(mark)
+            keep = [wp.clone(a) for a in (d.qpos, d.qvel, d.qacc_warmstart)]
+            for a, b in zip(saved.values(), keep):
+                wp.copy(a, b)
+            mjw.step(env.m, d)      # leaves every intermediate result of this state in place
+            for a, b in zip((d.qpos, d.qvel, d.qacc_warmstart), keep):
+                wp.copy(a, b)
+            iters.append(float(d.solver_niter.numpy().mean()))
+            rows.append(float(d.nefc.numpy().mean()))
+            for name, g in graphs.items():
+                for _ in range(3):
+                    wp.capture_launch(g)
+                env.sync()
+                t = now()
+                for _ in range(replays):
+                    wp.capture_launch(g)
+                env.sync()
+                total.setdefault(name, []).append(1e6 * (now() - t) / replays)
+            for a, b in zip((d.qpos, d.qvel, d.qacc_warmstart), keep):
+                wp.copy(a, b)
     env.close()
-    return {"n": n, "profiled_ticks": ticks, "kernel_launches_per_step": round(sum(count.values()) / steps, 1),
-            "kernel_us_per_step": round(1e3 * ms / steps, 1), "kernel_us_per_step_per_env": round(1e3 * ms / steps / n, 5),
-            "share_pct": {k: round(100 * v / ms, 1) for k, v in g.most_common()},
-            "top_kernels": [{"kernel": re.sub(r"_[0-9a-f]{8}$", "", k), "module": mods.get(k, ""), "share_pct": round(100 * v / ms, 1),
-                             "launches_per_step": round(count[k] / steps, 1)} for k, v in total.most_common(14)]}
+    us = {k: float(np.mean(v)) for k, v in total.items()}
+    whole = us.pop("whole step")
+    parts = sum(us.values())
+    return {"n": n, "states": len(marks), "whole_step_us": round(whole, 1), "sum_of_stages_us": round(parts, 1),
+            "stage_us": {k: round(v, 1) for k, v in us.items()}, "share_pct": {k: round(100 * v / parts, 1) for k, v in us.items()},
+            "mean_solver_iterations": round(float(np.mean(iters)), 2), "mean_constraint_rows": round(float(np.mean(rows)), 1)}
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--sizes", default="16,1024,8192")
-    ap.add_argument("--every", type=int, default=25)
+    ap.add_argument("--samples", type=int, default=10, help="states along the episode")
+    ap.add_argument("--replays", type=int, default=200)
     ap.add_argument("--tasks", default=",".join(S.TASKS))
+    ap.add_argument("--note", default="")
     ap.add_argument("--out", default=str(RESULTS / "profile_warp.json"))
     a = ap.parse_args()
-    res = {"system": system_info(), "tasks": {}}
+    res = {"system": system_info(), "note": a.note, "tasks": {}}
     for task in a.tasks.split(","):
-        res["tasks"][task] = [profile(task, int(n), a.every) for n in a.sizes.split(",")]
-        for r in res["tasks"][task]:
-            print(task, {k: v for k, v in r.items() if k != "top_kernels"}, flush=True)
-            for k in r["top_kernels"][:8]:
-                print("    ", k, flush=True)
-    save_json(a.out, res)
+        res["tasks"][task] = []
+        for n in a.sizes.split(","):
+            res["tasks"][task].append(profile(task, int(n), a.samples, a.replays))
+            print(task, res["tasks"][task][-1], flush=True)
+            save_json(a.out, res)
 
 
 if __name__ == "__main__":
