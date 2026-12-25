@@ -1,0 +1,555 @@
+{
+ "system": {
+  "time": "2026-12-25T16:15:43",
+  "python": "3.12.3",
+  "packages": {
+   "mujoco": "4.1.0",
+   "mujoco-mjx": "4.1.0",
+   "mujoco-warp": "4.1.0",
+   "warp-lang": "1.20.1",
+   "jax": "0.12.1",
+   "numpy": "2.5.5"
+  },
+  "cpu": "AMD Ryzen 5 8645HS w/ Radeon 760M Graphics",
+  "logical_cpus": 12,
+  "load_avg": [
+   1.5,
+   1.14,
+   0.72
+  ],
+  "gpu": {
+   "name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+   "driver": "610.91",
+   "memory_total_mb": "6141",
+   "memory_used_mb": "941",
+   "utilization_pct": "32",
+   "sm_clock_mhz": "450",
+   "temp_c": "65",
+   "power_w": "7.79"
+  }
+ },
+ "backend": "C MuJoCo",
+ "truncated": [
+  {
+   "task": "stack3",
+   "name": "solver iterations 20 -> 5",
+   "option": {
+    "iterations": 5
+   },
+   "seed": 300,
+   "mj_step": {
+    "k": 1777,
+    "n": 2048,
+    "rate": 0.8677,
+    "lo": 0.8523,
+    "hi": 0.8817,
+    "unstable": 0,
+    "crashed": 0,
+    "timeout": 0
+   },
+   "split_step": {
+    "k": 1777,
+    "n": 2048,
+    "rate": 0.8677,
+    "lo": 0.8523,
+    "hi": 0.8817,
+    "unstable": 0,
+    "crashed": 0,
+    "timeout": 0
+   },
+   "force": {
+    "k": 2017,
+    "n": 2048,
+    "rate": 0.9849,
+    "lo": 0.9786,
+    "hi": 0.9893,
+    "unstable": 0,
+    "crashed": 0,
+    "timeout": 0
+   },
+   "split_step_differs_from_mj_step": 0
+  },
+  {
+   "task": "stack3",
+   "name": "solver iterations 20 -> 2",
+   "option": {
+    "iterations": 2
+   },
+   "seed": 300,
+   "mj_step": {
+    "k": 226,
+    "n": 2048,
+    "rate": 0.1104,
+    "lo": 0.0975,
+    "hi": 0.1247,
+    "unstable": 1,
+    "crashed": 0,
+    "timeout": 0
+   },
+   "split_step": {
+    "k": 226,
+    "n": 2048,
+    "rate": 0.1104,
+    "lo": 0.0975,
+    "hi": 0.1247,
+    "unstable": 1,
+    "crashed": 0,
+    "timeout": 0
+   },
+   "force": {
+    "k": 2023,
+    "n": 2048,
+    "rate": 0.9878,
+    "lo": 0.982,
+    "hi": 0.9917,
+    "unstable": 0,
+    "crashed": 0,
+    "timeout": 0
+   },
+   "split_step_differs_from_mj_step": 0
+  },
+  {
+   "task": "stack3",
+   "name": "solver iterations 20 -> 1",
+   "option": {
+    "iterations": 1
+   },
+   "seed": 300,
+   "mj_step": {
+    "k": 0,
+    "n": 2048,
+    "rate": 0.0,
+    "lo": 0.0,
+    "hi": 0.0019,
+    "unstable": 258,
+    "crashed": 0,
+    "timeout": 0
+   },
+   "split_step": {
+    "k": 0,
+    "n": 2048,
+    "rate": 0.0,
+    "lo": 0.0,
+    "hi": 0.0019,
+    "unstable": 258,
+    "crashed": 0,
+    "timeout": 0
+   },
+   "force": {
+    "k": 2024,
+    "n": 2048,
+    "rate": 0.9883,
+    "lo": 0.9826,
+    "hi": 0.9921,
+    "unstable": 0,
+    "crashed": 0,
+    "timeout": 0
+   },
+   "split_step_differs_from_mj_step": 0
+  },
+  {
+   "task": "stack3",
+   "name": "line search 10 -> 4",
+   "option": {
+    "ls_iterations": 4
+   },
+   "seed": 300,
+   "mj_step": {
+    "k": 1464,
+    "n": 2048,
+    "rate": 0.7148,
+    "lo": 0.6949,
+    "hi": 0.734,
+    "unstable": 0,
+    "crashed": 0,
+    "timeout": 0
+   },
+   "split_step": {
+    "k": 1464,
+    "n": 2048,
+    "rate": 0.7148,
+    "lo": 0.6949,
+    "hi": 0.734,
+    "unstable": 0,
+    "crashed": 0,
+    "timeout": 0
+   },
+   "force": {
+    "k": 2013,
+    "n": 2048,
+    "rate": 0.9829,
+    "lo": 0.9763,
+    "hi": 0.9877,
+    "unstable": 0,
+    "crashed": 0,
+    "timeout": 0
+   },
+   "split_step_differs_from_mj_step": 0
+  },
+  {
+   "task": "stack3",
+   "name": "CG instead of Newton",
+   "option": {
+    "solver": "cg"
+   },
+   "seed": 300,
+   "mj_step": {
+    "k": 1508,
+    "n": 2048,
+    "rate": 0.7363,
+    "lo": 0.7168,
+    "hi": 0.755,
+    "unstable": 0,
+    "crashed": 0,
+    "timeout": 0
+   },
+   "split_step": {
+    "k": 1508,
+    "n": 2048,
+    "rate": 0.7363,
+    "lo": 0.7168,
+    "hi": 0.755,
+    "unstable": 0,
+    "crashed": 0,
+    "timeout": 0
+   },
+   "force": {
+    "k": 2003,
+    "n": 2048,
+    "rate": 0.978,
+    "lo": 0.9707,
+    "hi": 0.9835,
+    "unstable": 0,
+    "crashed": 0,
+    "timeout": 0
+   },
+   "split_step_differs_from_mj_step": 0
+  },
+  {
+   "task": "peg_in_hole",
+   "name": "solver iterations 20 -> 2",
+   "option": {
+    "iterations": 2
+   },
+   "seed": 300,
+   "mj_step": {
+    "k": 439,
+    "n": 2048,
+    "rate": 0.2144,
+    "lo": 0.1971,
+    "hi": 0.2327,
+    "unstable": 49,
+    "crashed": 0,
+    "timeout": 0
+   },
+   "split_step": {
+    "k": 439,
+    "n": 2048,
+    "rate": 0.2144,
+    "lo": 0.1971,
+    "hi": 0.2327,
+    "unstable": 49,
+    "crashed": 0,
+    "timeout": 0
+   },
+   "force": {
+    "k": 738,
+    "n": 2048,
+    "rate": 0.3604,
+    "lo": 0.3398,
+    "hi": 0.3814,
+    "unstable": 0,
+    "crashed": 0,
+    "timeout": 0
+   },
+   "split_step_differs_from_mj_step": 0
+  },
+  {
+   "task": "peg_in_hole",
+   "name": "line search 10 -> 4",
+   "option": {
+    "ls_iterations": 4
+   },
+   "seed": 300,
+   "mj_step": {
+    "k": 608,
+    "n": 2048,
+    "rate": 0.2969,
+    "lo": 0.2775,
+    "hi": 0.317,
+    "unstable": 14,
+    "crashed": 0,
+    "timeout": 0
+   },
+   "split_step": {
+    "k": 608,
+    "n": 2048,
+    "rate": 0.2969,
+    "lo": 0.2775,
+    "hi": 0.317,
+    "unstable": 14,
+    "crashed": 0,
+    "timeout": 0
+   },
+   "force": {
+    "k": 773,
+    "n": 2048,
+    "rate": 0.3774,
+    "lo": 0.3567,
+    "hi": 0.3986,
+    "unstable": 0,
+    "crashed": 0,
+    "timeout": 0
+   },
+   "split_step_differs_from_mj_step": 0
+  },
+  {
+   "task": "stack3",
+   "name": "shipped",
+   "option": {},
+   "seed": 300,
+   "mj_step": {
+    "k": 2019,
+    "n": 2048,
+    "rate": 0.9858,
+    "lo": 0.9797,
+    "hi": 0.9901,
+    "unstable": 0,
+    "crashed": 0,
+    "timeout": 0
+   },
+   "split_step": {
+    "k": 2019,
+    "n": 2048,
+    "rate": 0.9858,
+    "lo": 0.9797,
+    "hi": 0.9901,
+    "unstable": 0,
+    "crashed": 0,
+    "timeout": 0
+   },
+   "force": {
+    "k": 2019,
+    "n": 2048,
+    "rate": 0.9858,
+    "lo": 0.9797,
+    "hi": 0.9901,
+    "unstable": 0,
+    "crashed": 0,
+    "timeout": 0
+   },
+   "split_step_differs_from_mj_step": 0
+  }
+ ],
+ "peg": {
+  "seed": 2026,
+  "episodes": 24576,
+  "shipped_minus_warp": {
+   "differ": 92,
+   "only_first": 22,
+   "only_second": 70,
+   "difference": -0.001953,
+   "ci": [
+    -0.002718,
+    -0.001189
+   ]
+  },
+  "rows": [
+   {
+    "name": "split step",
+    "properties": [],
+    "success": {
+     "k": 9206,
+     "n": 24576,
+     "rate": 0.3746,
+     "lo": 0.3686,
+     "hi": 0.3807,
+     "unstable": 0,
+     "crashed": 0,
+     "timeout": 0
+    },
+    "minus_warp": {
+     "differ": 92,
+     "only_first": 22,
+     "only_second": 70,
+     "difference": -0.001953,
+     "ci": [
+      -0.002718,
+      -0.001189
+     ]
+    },
+    "minus_shipped_c": {
+     "differ": 0,
+     "only_first": 0,
+     "only_second": 0,
+     "difference": 0.0,
+     "ci": [
+      -0.000122,
+      0.000122
+     ]
+    },
+    "of_the_differing_episodes_now_as_warp": 0,
+    "differing_episodes": 92,
+    "of_the_agreeing_episodes_now_different": 0
+   },
+   {
+    "name": "Warp's solver tolerance",
+    "properties": [
+     "tolerance"
+    ],
+    "success": {
+     "k": 9223,
+     "n": 24576,
+     "rate": 0.3753,
+     "lo": 0.3693,
+     "hi": 0.3814,
+     "unstable": 0,
+     "crashed": 0,
+     "timeout": 0
+    },
+    "minus_warp": {
+     "differ": 81,
+     "only_first": 25,
+     "only_second": 56,
+     "difference": -0.001261,
+     "ci": [
+      -0.001979,
+      -0.000544
+     ]
+    },
+    "minus_shipped_c": {
+     "differ": 41,
+     "only_first": 29,
+     "only_second": 12,
+     "difference": 0.000692,
+     "ci": [
+      0.000181,
+      0.001202
+     ]
+    },
+    "of_the_differing_episodes_now_as_warp": 26,
+    "differing_episodes": 92,
+    "of_the_agreeing_episodes_now_different": 15
+   },
+   {
+    "name": "Warp's integrated force",
+    "properties": [
+     "force"
+    ],
+    "success": {
+     "k": 9189,
+     "n": 24576,
+     "rate": 0.3739,
+     "lo": 0.3679,
+     "hi": 0.38,
+     "unstable": 0,
+     "crashed": 0,
+     "timeout": 0
+    },
+    "minus_warp": {
+     "differ": 111,
+     "only_first": 23,
+     "only_second": 88,
+     "difference": -0.002645,
+     "ci": [
+      -0.003484,
+      -0.001805
+     ]
+    },
+    "minus_shipped_c": {
+     "differ": 23,
+     "only_first": 3,
+     "only_second": 20,
+     "difference": -0.000692,
+     "ci": [
+      -0.001074,
+      -0.000309
+     ]
+    },
+    "of_the_differing_episodes_now_as_warp": 2,
+    "differing_episodes": 92,
+    "of_the_agreeing_episodes_now_different": 21
+   },
+   {
+    "name": "state rounded to float32",
+    "properties": [
+     "float32"
+    ],
+    "success": {
+     "k": 9258,
+     "n": 24576,
+     "rate": 0.3767,
+     "lo": 0.3707,
+     "hi": 0.3828,
+     "unstable": 0,
+     "crashed": 0,
+     "timeout": 0
+    },
+    "minus_warp": {
+     "differ": 48,
+     "only_first": 26,
+     "only_second": 22,
+     "difference": 0.000163,
+     "ci": [
+      -0.00039,
+      0.000715
+     ]
+    },
+    "minus_shipped_c": {
+     "differ": 80,
+     "only_first": 66,
+     "only_second": 14,
+     "difference": 0.002116,
+     "ci": [
+      0.001403,
+      0.002829
+     ]
+    },
+    "of_the_differing_episodes_now_as_warp": 62,
+    "differing_episodes": 92,
+    "of_the_agreeing_episodes_now_different": 18
+   },
+   {
+    "name": "all three",
+    "properties": [
+     "tolerance",
+     "force",
+     "float32"
+    ],
+    "success": {
+     "k": 9260,
+     "n": 24576,
+     "rate": 0.3768,
+     "lo": 0.3708,
+     "hi": 0.3829,
+     "unstable": 0,
+     "crashed": 0,
+     "timeout": 0
+    },
+    "minus_warp": {
+     "differ": 40,
+     "only_first": 23,
+     "only_second": 17,
+     "difference": 0.000244,
+     "ci": [
+      -0.00026,
+      0.000749
+     ]
+    },
+    "minus_shipped_c": {
+     "differ": 82,
+     "only_first": 68,
+     "only_second": 14,
+     "difference": 0.002197,
+     "ci": [
+      0.001476,
+      0.002919
+     ]
+    },
+    "of_the_differing_episodes_now_as_warp": 67,
+    "differing_episodes": 92,
+    "of_the_agreeing_episodes_now_different": 15
+   }
+  ]
+ }
+}
