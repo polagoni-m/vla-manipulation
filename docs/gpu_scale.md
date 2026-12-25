@@ -15,8 +15,8 @@ Every measured number below is filled in from the files in `results/gpu_scale` b
   (drawer) physics steps per second: 5.7x, 3.8x and 5.3x the fastest C MuJoCo pool found on the same laptop.
 - **Agreement.** On 73,728 matched episodes, success rates differ from C MuJoCo by +0.20 (+0.12 to +0.27) percentage points for the
   peg, +0.01 (-0.04 to +0.06) for the stack and +0.00 (-0.01 to +0.01) for the drawer (95 % intervals in brackets).
-- **Where the GPU loses.** MJX on its JAX implementation stays below the CPU pool on all three tasks
-  (0.10x, 0.26x, 0.40x). With up to 128, 64 and 128 environments MuJoCo Warp is
+- **Where the GPU loses.** MJX on its JAX implementation, measured with 1, 1,024 and 4,096 environments,
+  stays below the CPU pool's best rate on all three tasks (0.10x, 0.26x, 0.40x). With up to 128, 64 and 128 environments MuJoCo Warp is
   slower than the pool's best rate (it is ahead from 256, 128 and 256 on), and with one environment it is 8 to 11 times slower than a single CPU process.
 - **What it was used for.** Maps of where each scripted controller works, over 24,576 randomized
   episodes per task (section 6).
@@ -70,7 +70,9 @@ Choices that matter for correctness at scale:
   every episode record.
 
 Control runs at 50 Hz with 10 physics steps of 2 ms per control step, Newton solver with 20
-iterations, `implicitfast`, pyramidal friction cones. All backends use the same settings.
+iterations, `implicitfast`, pyramidal friction cones. All backends are given the same options. One of
+them is changed by the library: MuJoCo Warp raises the solver tolerance from 1e-8 to 1e-6, the value
+its authors consider suitable for float32 (`mujoco_warp/_src/io.py`, line 834).
 
 ## 2. Backend choices
 
@@ -88,8 +90,14 @@ iterations, `implicitfast`, pyramidal friction cones. All backends use the same 
 Box contacts: MuJoCo Warp's default for box pairs is an iterative GJK/EPA routine with up to 4
 contacts. C MuJoCo uses an analytic box routine with up to 8. MuJoCo Warp has that routine too,
 selected with the `NATIVECCD` disable flag, and it is used here because it was both closer to C
-MuJoCo and faster (sections 3 and 5). C MuJoCo stays the reference. What still differs from it is
-float32 arithmetic and the order in which contacts and constraint rows are processed.
+MuJoCo and faster (sections 3 and 5). C MuJoCo stays the reference. MuJoCo Warp still differs from it in
+
+- float32 arithmetic, and the order in which contacts and constraint rows are processed,
+- the solver tolerance (1e-6 instead of 1e-8),
+- the solver's starting point: always the previous solution, where C MuJoCo takes the better of that
+  and the unconstrained acceleration,
+- the force it integrates: the product M·qacc, where C MuJoCo uses the sum of smooth and constraint
+  forces. The two are equal once the solver has converged (section 5).
 
 ## 3. Correctness
 
@@ -266,7 +274,8 @@ Two workloads per point, each point in a fresh process: the **complete environme
 randomization, observation, reward, termination, auto-reset; one repeat is one whole episode of
 every environment including its reset) and the **physics alone** (the recorded actuator commands of
 the same episode replayed with nothing else in the loop). Compilation and warm-up are never inside
-a timed repeat and are listed separately. The points around the crossover and the peak have 5
+a timed repeat and are listed separately. In a timed run the CPU pool computes the observations once, at
+the end, while MuJoCo Warp and MJX compute them at every control step, which slightly favours the CPU. The points around the crossover and the peak have 5
 repeats, the others 3; the physics-only workload has 3. All points ran in one shuffled order after the
 GPU had reached a steady temperature. GPU clock, temperature, power and CPU load are logged for
 every point.
@@ -368,6 +377,7 @@ stack3 mjx N=1, drawer warp N=128, peg_in_hole warp N=1. The second is next to a
 value. The tables and figures show the first measurement. The C MuJoCo drawer point with 768 environments
 ran in the same minutes and is about a fifth slower than in the tuning run. The rule does not mark
 it, and the comparison uses the faster value from the tuning run.
+
 
 ### Memory
 
@@ -527,11 +537,25 @@ falls to 86.5 %, in C MuJoCo as well (86.5 %).
 **A 4 ms timestep** nearly doubles the simulated time per second with success within 0.3 points on all tasks. It was not
 adopted, to keep the settings of the published suite.
 
-**The two simulators differ when the solver is cut short.** With 2 iterations, C MuJoCo stacks in 10.6 % of the
-episodes and MuJoCo Warp in 98.8 %. Fewer line-search steps and the CG solver separate them too. One known
-difference is the starting point: MuJoCo Warp always starts from the previous solution, C MuJoCo from the
-better of that and the unconstrained one. Which difference causes the gap was not isolated. The shipped
-settings leave the solver room to converge, and there the two agree (sections 3 and 6). Agreement should
+**The two simulators differ when the solver is cut short, and the integrated force is the reason.** With
+2 iterations, C MuJoCo stacks in 10.6 % of the episodes and MuJoCo Warp in 98.8 %. With `implicitfast`, C MuJoCo
+integrates the sum of smooth and constraint forces, and MuJoCo Warp integrates M·qacc. At the solver's optimum the
+two are equal, and before it they are not. `solver_differences.py` runs C MuJoCo with the force that MuJoCo Warp uses,
+on 2,048 of the same episodes (MuJoCo Warp: 4,096):
+
+| task | solver setting | C MuJoCo | C MuJoCo, integrating M·qacc | MuJoCo Warp |
+|---|---|---|---|---|
+| 3-block stack | solver iterations 20 -> 5 | 86.8 % | 98.5 % | 98.7 % |
+| 3-block stack | solver iterations 20 -> 2 | 11.0 % | 98.8 % | 98.8 % |
+| 3-block stack | solver iterations 20 -> 1 | 0.0 % | 98.8 % | 99.0 % |
+| 3-block stack | line search 10 -> 4 | 71.5 % | 98.3 % | 98.7 % |
+| 3-block stack | CG instead of Newton | 73.6 % | 97.8 % | 95.9 % |
+| peg-in-hole | solver iterations 20 -> 2 | 21.4 % | 36.0 % | 35.7 % |
+| peg-in-hole | line search 10 -> 4 | 29.7 % | 37.7 % | 37.5 % |
+| 3-block stack | shipped | 98.6 % | 98.6 % | 98.6 % |
+
+With that one change C MuJoCo comes within two percentage points of MuJoCo Warp in every row. At the shipped settings the solver
+converges and the change makes no difference to the stacking rate. Agreement between the simulators should
 not be assumed for a truncated solver.
 
 ### On the CPU side
@@ -578,9 +602,21 @@ the controller believes.
 there too, and of its 291 stacking failures 93.8 %. A sample was also replayed in C MuJoCo from the exact float32
 parameters: 511/512 (peg) and 273/291 (stack) fail again.
 
-**The peg difference is small and systematic.** Of the 92 peg episodes that end differently, MuJoCo Warp succeeds in 70 and C MuJoCo in
-22. The interval of the difference does not contain zero, so this is more than sampling noise. Its cause was
-not identified. For the stack and the drawer the interval contains zero.
+**The peg difference is small and systematic, and float32 is its likely cause.** Of the 92 peg episodes that end
+differently, MuJoCo Warp succeeds in 70 and C MuJoCo in 22, more than sampling noise. All 24,576 episodes were
+run again in C MuJoCo with one property of MuJoCo Warp at a time:
+
+| C MuJoCo with | minus unchanged C, points (95 %) | minus Warp, points (95 %) | episodes that differ from Warp |
+|---|---|---|---|
+| unchanged | – | -0.20 (-0.27 to -0.12) | 92 |
+| Warp's solver tolerance | +0.07 (+0.02 to +0.12) | -0.13 (-0.20 to -0.05) | 81 |
+| Warp's integrated force | -0.07 (-0.11 to -0.03) | -0.26 (-0.35 to -0.18) | 111 |
+| state rounded to float32 | +0.21 (+0.14 to +0.28) | +0.02 (-0.04 to +0.07) | 48 |
+| all three | +0.22 (+0.15 to +0.29) | +0.02 (-0.03 to +0.07) | 40 |
+
+Rounding `qpos` and `qvel` to float32 before every step gives C MuJoCo the same shift, in size and direction. Its interval against
+MuJoCo Warp then contains zero, and 62 of the 92 differing episodes end as in MuJoCo Warp. Why rounding favours success slightly
+was not studied. For the stack and the drawer the interval contains zero from the start.
 
 **Are the differing episodes close calls?** Partly. In C MuJoCo, moving the object by 1e-7 to 1e-5 m (16 variants)
 changes the outcome of 24 of the 92 differing peg episodes and 7 of the 39 stacking ones, and of 0 episodes in equally large samples on
@@ -608,7 +644,7 @@ also compiles the kernels, 39 to 58 s once (`cold_start.json`, measured on a sha
 bash scripts/fetch_assets.sh                       # Franka Panda from MuJoCo Menagerie, pinned
 pip install -e . --no-deps && pip install -r requirements-gpu-scale.txt
 pip install "jax[cuda12]==0.12.1"                  # GPU runs only
-pytest -q tests/test_scale_params.py tests/test_scale_env.py tests/test_scale_docs.py   # no GPU needed
+pytest -q tests/test_scale_params.py tests/test_scale_env.py tests/test_scale_docs.py tests/test_scale_measure.py   # no GPU needed
 
 python scripts/gpu_scale/correctness.py            # section 3
 python scripts/gpu_scale/legacy_check.py --part success
@@ -617,6 +653,8 @@ python scripts/gpu_scale/profile_warp.py
 python scripts/gpu_scale/benchmark.py largest --backends warp,mjx
 bash scripts/gpu_scale/timing_session.sh 12        # sections 4 to 6, needs an idle machine
 python scripts/gpu_scale/improvements.py --cpu-check
+python scripts/gpu_scale/solver_differences.py    # truncated solver, peg difference
+python scripts/gpu_scale/spot_check.py            # second look at the headline points, needs an idle machine
 python scripts/gpu_scale/mutation_check.py         # planted bugs
 python scripts/gpu_scale/session_log.py --output ... --machine ... --notes ...   # optional, see its help
 python scripts/gpu_scale/figures.py && python scripts/gpu_scale/render_docs.py

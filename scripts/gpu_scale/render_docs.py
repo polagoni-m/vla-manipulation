@@ -81,9 +81,16 @@ def best(task, backend, kind="env"):
     return max((p for p in points(task, backend) if kind in p), key=lambda p: rate(p, kind))
 
 
+def spot_points(task, backend):
+    return [p for p in (R["spot_check"]["points"] if (RESULTS / "spot_check.json").exists() else [])
+            if p["task"] == task and p["backend"] == backend and "error" not in p]
+
+
 def cpu_best(task, kind="env"):
-    """Fastest CPU point of the tuning run and of the scaling run."""
+    """Fastest CPU point of the tuning run, of the scaling run and, when it exists, of the larger
+    batches in spot_check.json (see the rules in spot_check.py)."""
     q = [p for p in R["cpu_tuning"]["points"] if p["task"] == task and "error" not in p] + points(task, "cpu")
+    q += [p for p in spot_points(task, "cpu") if p["per_worker"] == 256]
     return max((p for p in q if kind in p), key=lambda p: rate(p, kind))
 
 
@@ -308,6 +315,32 @@ def headline_table():
     return table(["task", "CPU pool, best", "MuJoCo Warp, best", "MJX, best", "Warp / CPU", "MJX / CPU", "Warp passes the CPU pool's best at"], rows)
 
 
+def first_measurement(p):
+    """The stored point of the timing session with the same task, backend, batch and workers."""
+    q = R["scaling"]["points"] + R["cpu_tuning"]["points"]
+    q = [x for x in q if all(x.get(k) == p[k] for k in ("task", "backend", "n")) and "error" not in x and (p["backend"] != "cpu" or x["workers"] == p["workers"])]
+    return max(q, key=rate) if q else None
+
+
+def spot_section():
+    """Empty until spot_check.py has been run; its rules decide what the numbers may change."""
+    pts = sorted((p for t in TASKS for b in ("cpu", "warp") for p in spot_points(t, b)), key=lambda p: (TASKS.index(p["task"]), p["backend"], p["n"]))
+    if not pts:
+        return ""
+    rows = []
+    for p in pts:
+        f = first_measurement(p)
+        rows.append([NAME[p["task"]], BACKEND[p["backend"]], num(p["n"]), big(rate(f)) if f else "–", big(rate(p)), f"{100 * (rate(p) / rate(f) - 1):+.1f} %" if f else "new"])
+    far = [r for r in rows if r[-1] != "new" and abs(float(r[-1].split()[0])) > 5]
+    note = ("All repeated medians are within 5 % of the first ones." if not far else
+            "These medians differ by more than 5 %: " + "; ".join(f"{r[0]}, {r[1]}, {r[2]} environments ({r[-1]})" for r in far) + ".")
+    won = [NAME[t] for t in ("stack3", "drawer") if cpu_best(t).get("per_worker") == 256]
+    edge = (f"The larger batch of 256 environments per worker is the faster pool for {' and '.join(won)}, and the tables above use it." if won else
+            "The larger batch of 256 environments per worker does not beat the pools above.")
+    return ("### Second look at the headline points\n\nMeasured later on an idle machine by `spot_check.py`, whose rules were written before the run: repeated values "
+            "never replace the first ones, and a larger CPU batch counts if it is faster.\n\n" + table(["task", "backend", "envs", "first", "repeated", "change"], rows) + f"\n\n{note} {edge}\n")
+
+
 def tuning_table():
     q = [p for p in R["cpu_tuning"]["points"] if p["per_worker"] == 64]
     w = sorted({p["workers"] for p in q})
@@ -353,6 +386,31 @@ def profile_table():
 
 def prof(task, n):
     return next(r for r in R["profile_warp"]["tasks"][task] if r["n"] == n)
+
+
+def truncated(task, name):
+    return next(r for r in R["solver_differences"]["truncated"] if (r["task"], r["name"]) == (task, name))
+
+
+def truncated_table():
+    rows = [[NAME[r["task"]], r["name"], pct(r["mj_step"]), pct(r["force"]),
+             pct(R["improvements"]["tasks"][r["task"]]["shipped"]["success"] if r["name"] == "shipped" else step(r["task"], r["name"], "options")["success"])]
+            for r in R["solver_differences"]["truncated"]]
+    return table(["task", "solver setting", "C MuJoCo", "C MuJoCo, integrating M·qacc", "MuJoCo Warp"], rows)
+
+
+def peg_cause(name):
+    return next(r for r in R["solver_differences"]["peg"]["rows"] if r["name"] == name)
+
+
+def peg_cause_table():
+    rows = [["unchanged", "–", points_ci(R["solver_differences"]["peg"]["shipped_minus_warp"] | {"paired_ci": R["solver_differences"]["peg"]["shipped_minus_warp"]["ci"]}),
+             R["solver_differences"]["peg"]["shipped_minus_warp"]["differ"]]]
+    for r in R["solver_differences"]["peg"]["rows"]:
+        if r["properties"]:
+            c, w = r["minus_shipped_c"], r["minus_warp"]
+            rows.append([r["name"], points_ci(c | {"paired_ci": c["ci"]}), points_ci(w | {"paired_ci": w["ci"]}), w["differ"]])
+    return table(["C MuJoCo with", "minus unchanged C, points (95 %)", "minus Warp, points (95 %)", "episodes that differ from Warp"], rows)
 
 
 def ladder_table():

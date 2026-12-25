@@ -261,7 +261,7 @@ worker processes, MJX (JAX) and MuJoCo Warp.
 ![Throughput against number of environments](results/gpu_scale/figures/scaling.png)
 
 - **Where the GPU loses**: with up to 128, 64 and 128 environments (peg, stack, drawer) the CPU pool is faster,
-  and MJX on JAX stays below the pool at every size measured.
+  and MJX on JAX stays below the pool's best at the three sizes measured (1, 1,024 and 4,096).
 - **Checked against C MuJoCo before measuring speed**: contacts and penetration at identical states,
   short-horizon state error, energy, and paired episode outcomes.
 - **Randomized world-fixed bodies keep their collision geometry.** MuJoCo Warp fixes the pose of
@@ -275,7 +275,7 @@ worker processes, MJX (JAX) and MuJoCo Warp.
 - **Larger samples of the rates in the previous section**, from the same first seed and with full
   randomization: peg-in-hole 60.3 % (58.2–62.4 %, 2,048 episodes), which supersedes 34/50; stacking
   94.5 % as published and 100.0 % with mass-derived constants that follow the randomized mass; drawer 100.0 %.
-- **Tests** run without a GPU, and 28 of 28 bugs planted on purpose are caught.
+- **Tests** run without a GPU, and 31 of 31 bugs planted on purpose are caught.
 
 Design, correctness, bottlenecks, negative results and limits: [`docs/gpu_scale.md`](docs/gpu_scale.md).
 Simulation on one laptop (AMD Ryzen 5 8645HS, NVIDIA GeForce RTX 4050 Laptop GPU). All durations are measured with

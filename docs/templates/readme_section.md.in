@@ -16,7 +16,7 @@ worker processes, MJX (JAX) and MuJoCo Warp.
 ![Throughput against number of environments](results/gpu_scale/figures/scaling.png)
 
 - **Where the GPU loses**: with up to {{ num(last_loss("peg_in_hole")) }}, {{ num(last_loss("stack3")) }} and {{ num(last_loss("drawer")) }} environments (peg, stack, drawer) the CPU pool is faster,
-  and MJX on JAX stays below the pool at every size measured.
+  and MJX on JAX stays below the pool's best at the three sizes measured (1, 1,024 and 4,096).
 - **Checked against C MuJoCo before measuring speed**: contacts and penetration at identical states,
   short-horizon state error, energy, and paired episode outcomes.
 - **Randomized world-fixed bodies keep their collision geometry.** MuJoCo Warp fixes the pose of
