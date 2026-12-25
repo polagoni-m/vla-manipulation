@@ -20,6 +20,7 @@ def test_crossover_peak_and_plateau_from_shuffled_points(order):
     warp = [point("warp", 1, 4), point("warp", 256, 110), point("warp", 1024, 800), point("warp", 4096, 820)]
     D.R["scaling"] = {"points": [point("cpu", 768, 90, workers=12), *(warp[i] for i in order)]}
     D.R["cpu_tuning"] = {"points": [point("cpu", 512, 100, workers=8)]}
+    D.R["spot_check"] = {"points": []}
     assert D.cpu_best("drawer")["workers"] == 8
     assert D.crossover("drawer") == 256
     assert D.best("drawer", "warp")["n"] == 4096 and D.speedup("drawer") == pytest.approx(8.2)

@@ -66,4 +66,4 @@ jobs:
           pip install -e . --no-deps
           pip install -r requirements-gpu-scale.txt
       - name: Batched environment tests
-        run: pytest -q tests/test_scale_params.py tests/test_scale_env.py tests/test_scale_docs.py tests/test_scale_render.py
+        run: pytest -q tests/test_scale_params.py tests/test_scale_env.py tests/test_scale_docs.py tests/test_scale_render.py tests/test_scale_measure.py

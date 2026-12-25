@@ -42,6 +42,15 @@ def newcombe(k1: int, n1: int, k2: int, n2: int) -> tuple[float, float]:
     return (float(d - np.sqrt((p1 - l1) ** 2 + (u2 - p2) ** 2)), float(d + np.sqrt((u1 - p1) ** 2 + (p2 - l2) ** 2)))
 
 
+def paired_interval(only_a: int, only_b: int, n: int, z: float = 1.96) -> tuple[float, float]:
+    """95 % interval for the difference in success rate a - b on the same n episodes, from the
+    episodes in which one of the two succeeds. With no or few of them the normal interval
+    collapses, so the rule of three is its floor."""
+    d = (only_a - only_b) / n
+    half = max(z * np.sqrt(max(only_a + only_b - (only_a - only_b) ** 2 / n, 0.0)) / n, 3.0 / n)
+    return float(d - half), float(d + half)
+
+
 def spread(x) -> dict:
     x = np.asarray(x, dtype=float)
     return {"median": float(np.median(x)), "min": float(x.min()), "max": float(x.max()),

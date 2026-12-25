@@ -20,7 +20,8 @@ from vlam.clock import now
 from vlam.scale.stats import RESULTS, save_json, system_info
 
 ROOT = Path(__file__).resolve().parents[2]
-E, Q = "tests/test_scale_env.py", "tests/test_scale_params.py"
+E, Q, T = "tests/test_scale_env.py", "tests/test_scale_params.py", "tests/test_scale_measure.py"
+BE, ST = "scripts/gpu_scale/benchmark.py", "src/vlam/scale/stats.py"
 WK, WE, PA, BA, CE, MO, AP, MX = (f"src/vlam/scale/{f}.py" for f in (
     "warp_kernels", "warp_env", "params", "batched", "cpu_env", "model", "api", "mjx_env"))
 
@@ -64,6 +65,11 @@ MUTATIONS = [
      f"{E}::test_accelerations_agree_with_c_mujoco"),
     ("one derived constant missing from the consistent mass mode", "src/vlam/contact/dr.py", '"dof_invweight0", "dof_M0")', '"dof_invweight0")',
      f"{Q}::test_mass_randomization_equals_mj_setconst_in_every_array"),
+    ("clock stopped before the device has finished", BE, "        env.run(ticks)\n        env.sync()\n        runs[\"env\"]", "        env.run(ticks)\n        runs[\"env\"]",
+     f"{T}::test_the_clock_stops_after_the_device_has_finished"),
+    ("paired interval half as wide", ST, "z * np.sqrt(max(only_a", "0.5 * z * np.sqrt(max(only_a",
+     f"{T}::test_paired_interval_reference_values {T}::test_paired_interval_covers_the_true_difference"),
+    ("unstable episode counted as a success (C MuJoCo)", CE, "ok = ok & ~bad", "ok = ok", f"{E}::test_an_unstable_episode_is_never_a_success"),
     ("contacts counted once per tick are never cleared", WK, "    ncon[w] = 0\n", "", f"{E}::test_contact_tracking"),
     ("records silently overwritten when the log is full", AP, "if (new > self.log_capacity).any():", "if False:", f"{E}::test_log_overrun_is_an_error_not_a_loss"),
     ("ten substeps become nine (Warp)", WE, "        for _ in range(self.tm.n_sub):\n            mjw.step(self.m, d)\n            wp.launch(K.track_pool", "        for _ in range(self.tm.n_sub - 1):\n            mjw.step(self.m, d)\n            wp.launch(K.track_pool",
@@ -88,7 +94,7 @@ def main():
     rows, chosen = [], [m for m in MUTATIONS if a.only in m[0]]
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
-        for d in ("src", "tests"):
+        for d in ("src", "tests", "scripts"):
             shutil.copytree(ROOT / d, root / d, ignore=shutil.ignore_patterns("__pycache__", "*.egg-info"))
         shutil.copy(ROOT / "pyproject.toml", root)
         (root / "third_party").symlink_to(ROOT / "third_party")

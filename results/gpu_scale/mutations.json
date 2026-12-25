@@ -8,8 +8,8 @@
   "numpy": "2.5.5"
  },
  "python": "3.12.3",
- "planted": 28,
- "caught": 28,
+ "planted": 31,
+ "caught": 31,
  "mutations": [
   {
    "bug": "static collision geometry left behind when the socket moves",
@@ -249,6 +249,37 @@
    ],
    "caught": true,
    "failing_test": "tests/test_scale_params.py::test_mass_randomization_equals_mj_setconst_in_every_array[stack3]",
+   "message": ""
+  },
+  {
+   "bug": "clock stopped before the device has finished",
+   "file": "scripts/gpu_scale/benchmark.py",
+   "tests": [
+    "tests/test_scale_measure.py::test_the_clock_stops_after_the_device_has_finished"
+   ],
+   "caught": true,
+   "failing_test": "tests/test_scale_measure.py::test_the_clock_stops_after_the_device_has_finished",
+   "message": ""
+  },
+  {
+   "bug": "paired interval half as wide",
+   "file": "src/vlam/scale/stats.py",
+   "tests": [
+    "tests/test_scale_measure.py::test_paired_interval_reference_values",
+    "tests/test_scale_measure.py::test_paired_interval_covers_the_true_difference"
+   ],
+   "caught": true,
+   "failing_test": "tests/test_scale_measure.py::test_paired_interval_reference_values",
+   "message": "a..."
+  },
+  {
+   "bug": "unstable episode counted as a success (C MuJoCo)",
+   "file": "src/vlam/scale/cpu_env.py",
+   "tests": [
+    "tests/test_scale_env.py::test_an_unstable_episode_is_never_a_success"
+   ],
+   "caught": true,
+   "failing_test": "tests/test_scale_env.py::test_an_unstable_episode_is_never_a_success[cpu]",
    "message": ""
   },
   {

@@ -30,7 +30,7 @@ from vlam.contact import scenes as S
 from vlam.scale import make_env
 from vlam.scale import params as P
 from vlam.scale.api import OVERFLOW, UNSTABLE
-from vlam.scale.stats import RESULTS, disk_guard, newcombe, rate, save_json, system_info
+from vlam.scale.stats import RESULTS, disk_guard, newcombe, paired_interval, rate, save_json, system_info
 
 SEED = 2026
 BINS = 12
@@ -179,9 +179,7 @@ def analyze(a):
         cols = columns(task, P.sample(np, task, SEED, np.arange(n), P.WIDE))
         only_g, only_c = int((x & ~y).sum()), int((~x & y).sum())
         d = (only_g - only_c) / n
-        half = 1.96 * np.sqrt(max(only_g + only_c - (only_g - only_c) ** 2 / n, 0.0)) / n
-        # with no or few disagreements the normal interval collapses: use the rule of three as a floor
-        half = max(half, 3.0 / n)
+        p_lo, p_hi = paired_interval(only_g, only_c, n)
         lo, hi = newcombe(int(x.sum()), n, int(y.sum()), n)
         w, c = runs["tasks"][task]["warp"], runs["tasks"][task]["cpu"]
         row = {"episodes": n, "gpu": rate(x.sum(), n), "cpu": rate(y.sum(), n),
@@ -189,8 +187,8 @@ def analyze(a):
                "cpu_unstable": int((z["cpu_flags"] & UNSTABLE > 0).sum()),
                "agreement": {"flips": only_g + only_c, "only_gpu_succeeds": only_g, "only_cpu_succeeds": only_c,
                              "flip_rate": rate(only_g + only_c, n), "difference": round(d, 6),
-                             "paired_ci": [round(d - half, 6), round(d + half, 6)],
-                             "largest_difference_not_ruled_out": round(max(abs(d - half), abs(d + half)), 6),
+                             "paired_ci": [round(p_lo, 6), round(p_hi, 6)],
+                             "largest_difference_not_ruled_out": round(max(abs(p_lo), abs(p_hi)), 6),
                              "unpaired_ci": [round(lo, 5), round(hi, 5)]},
                "gpu_failures": int((~x).sum()), "gpu_failures_that_fail_in_c": rate((~x & ~y).sum(), max((~x).sum(), 1)),
                "speedup_episodes_only": round(c["episodes_s"] / w["episodes_s"], 2),

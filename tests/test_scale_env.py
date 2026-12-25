@@ -328,6 +328,35 @@ def test_unstable_environment_is_flagged_and_recovers_alone(backend):
     assert np.isfinite(s.obs).all() and s.episode.tolist() == [0, 4, 2]
 
 
+@pytest.mark.parametrize("backend", ["cpu", "warp"])
+def test_an_unstable_episode_is_never_a_success(backend, monkeypatch):
+    """The simulator reports a bad acceleration while the drawer stands open: flagged, no success."""
+    import mujoco
+
+    env = make("drawer", backend, 2, auto_reset=False)
+    env.reset()
+    q = env.get_state()["qpos"].copy()
+    q[:, 9] = -1.2 * C.DRAWER_SUCCESS
+    env.set_state(q, np.zeros((2, env.tm.model.nv)))
+    if backend == "cpu":
+        from types import SimpleNamespace
+
+        from vlam.scale import cpu_env
+
+        def step(m, d, n):      # leaves the state as it is; the first environment gets the warning
+            if d is env._shard.data[0]:
+                d.warning[int(mujoco.mjtWarning.mjWARN_BADQACC)].number += 1
+        monkeypatch.setattr(cpu_env, "mujoco", SimpleNamespace(**{**vars(mujoco), "mj_step": step}))
+    else:
+        from vlam.scale.warp_kernels import BADQACC
+        env.d.overflow.assign(np.array([BADQACC, 0], dtype=np.int32))
+    s = env.step()
+    assert s.success.tolist() == [False, True]
+    assert s.done.tolist() == [True, False] and s.reward[0] == 0.0
+    r = env.drain()
+    assert r["episode"].tolist() == [0] and r["success"].tolist() == [0] and r["flags"][0] & UNSTABLE
+
+
 # ----------------------------------------------------------- buffer overflow
 @pytest.mark.parametrize("kw", [dict(nconmax=6), dict(njmax=30)])
 def test_full_buffers_are_flagged(kw):
