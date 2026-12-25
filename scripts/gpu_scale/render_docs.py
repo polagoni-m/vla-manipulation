@@ -224,6 +224,20 @@ def cause_table():
     return table([f"`{c}`" for c in g["constants"]] + ["success", "unstable"], rows)
 
 
+def acc(task, backend):
+    return R["correctness"]["short_horizon"][task]["backends"][backend]["object_acceleration_error"]
+
+
+def contacts(task, backend):
+    c = R["correctness"]["short_horizon"][task]["backends"][backend]["same_state_contacts"]
+    return f"{c['states_with_equal_count']} of {c['states_in_contact']}"
+
+
+def grid_range(constant, updated):
+    v = R["legacy_check"]["stack_instability_grid"]["unstable_with_it_updated" if updated else "unstable_with_it_stale"][constant]
+    return f"{min(v)}" if min(v) == max(v) else f"{min(v)} to {max(v)}"
+
+
 def published_table():
     q = R["legacy_check"]["published_mass_rows"]
     name = {"full": "full", "mass_lo": "object mass x0.7 only", "mass_hi": "object mass x1.5 only"}
