@@ -12,7 +12,7 @@ Every measured number below is filled in from the files in `results/gpu_scale` b
 **Results**
 
 - **Speed.** MuJoCo Warp runs the complete environments at {{ big(rate(best("peg_in_hole", "warp"))) }} (peg), {{ big(rate(best("stack3", "warp"))) }} (stack) and {{ big(rate(best("drawer", "warp"))) }}
-  (drawer) physics steps per second: {{ f"{speedup('peg_in_hole'):.1f}x, {speedup('stack3'):.1f}x and {speedup('drawer'):.1f}x" }} the fastest C MuJoCo pool found on the same laptop.
+  (drawer) physics steps per second: {{ f"{speedup('peg_in_hole'):.1f}x, {speedup('stack3'):.1f}x and {speedup('drawer'):.1f}x" }} the fastest C MuJoCo pool found on the same laptop.{{ note_line(" ") }}
 - **Agreement.** On {{ num(sum(R["robustness"]["tasks"][t]["episodes"] for t in TASKS)) }} matched episodes, success rates differ from C MuJoCo by {{ points_ci(R["robustness"]["tasks"]["peg_in_hole"]["agreement"]) }} percentage points for the
   peg, {{ points_ci(R["robustness"]["tasks"]["stack3"]["agreement"]) }} for the stack and {{ points_ci(R["robustness"]["tasks"]["drawer"]["agreement"]) }} for the drawer (95 % intervals in brackets).
 - **Where the GPU loses.** MJX on its JAX implementation, measured with 1, 1,024 and 4,096 environments,
@@ -217,13 +217,12 @@ every point.
 
 ![Throughput against number of environments](../results/gpu_scale/figures/scaling.png)
 
-The labels in the figure are the peaks of this scaling run. The table takes the faster CPU value of the
-scaling run and the tuning run.
+The labels in the figure are the peaks of this scaling run. The CPU column of the table can be higher,
+because it takes the best pool of all runs.
 
 {{ headline_table() }}
 
-"CPU pool" is the fastest configuration found, from a separate tuning run over
-{{ ", ".join(str(w) for w in sorted({p["workers"] for p in R["cpu_tuning"]["points"]})) }} workers and {{ min(p["per_worker"] for p in R["cpu_tuning"]["points"]) }} to {{ max(p["per_worker"] for p in R["cpu_tuning"]["points"]) }} environments per worker (`cpu_tuning.json`):
+{{ cpu_source() }}
 
 {{ tuning_table() }}
 
@@ -263,7 +262,7 @@ another program using a full CPU core for more than 25 % of the point. {{ len(R[
 {{ big(rate(at("drawer", "warp", 128))) }} at first and {{ big(rate(R["scaling_repeats"]["points"][0])) }} in the repeat, against {{ big(rate(cpu_best("drawer"))) }} for the CPU pool, so the crossover is the same with either
 value. The tables and figures show the first measurement. The C MuJoCo drawer point with 768 environments
 ran in the same minutes and is about a fifth slower than in the tuning run. The rule does not mark
-it, and the comparison uses the faster value from the tuning run.
+it, and the comparison uses a faster pool.
 
 {{ spot_section() }}
 ### Memory
@@ -344,7 +343,7 @@ falls to {{ pct(step("stack3", "timestep 2 -> 10 ms", "options")["success"]) }},
 **A 4 ms timestep** nearly doubles the simulated time per second with success within {{ f"{100 * max(abs(step(t, 'timestep 2 -> 4 ms', 'options')['success']['rate'] - R['improvements']['tasks'][t]['shipped']['success']['rate']) for t in TASKS):.1f}" }} points on all tasks. It was not
 adopted, to keep the settings of the published suite.
 
-**The two simulators differ when the solver is cut short, and the integrated force is the reason.** With
+**The two simulators differ when the solver is cut short, mostly because of the integrated force.** With
 2 iterations, C MuJoCo stacks in {{ pct(step("stack3", "solver iterations 20 -> 2", "options")["cpu_same_setting"]["success"]) }} of the episodes and MuJoCo Warp in {{ pct(step("stack3", "solver iterations 20 -> 2", "options")["success"]) }}. With `implicitfast`, C MuJoCo
 integrates the sum of smooth and constraint forces, and MuJoCo Warp integrates M·qacc. At the solver's optimum the
 two are equal, and before it they are not. `solver_differences.py` runs C MuJoCo with the force that MuJoCo Warp uses,
@@ -352,7 +351,8 @@ on {{ num(R["solver_differences"]["truncated"][0]["mj_step"]["n"]) }} of the sam
 
 {{ truncated_table() }}
 
-With that one change C MuJoCo comes within two percentage points of MuJoCo Warp in every row. At the shipped settings the solver
+With that one change C MuJoCo reaches the rate of MuJoCo Warp within sampling error in every row except CG. There
+{{ f"{100 * (truncated('stack3', 'CG instead of Newton')['force']['rate'] - step('stack3', 'CG instead of Newton', 'options')['success']['rate']):.1f}" }} points remain, more than sampling noise, so with CG the integrated force does not explain the whole gap. At the shipped settings the solver
 converges and the change makes no difference to the stacking rate. Agreement between the simulators should
 not be assumed for a truncated solver.
 

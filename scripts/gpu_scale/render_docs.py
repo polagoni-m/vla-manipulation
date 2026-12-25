@@ -14,6 +14,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import spot_rules as S  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[2]
 RESULTS = ROOT / "results" / "gpu_scale"
 BEGIN, END = "<!-- gpu-scale:begin -->", "<!-- gpu-scale:end -->"
@@ -81,17 +84,27 @@ def best(task, backend, kind="env"):
     return max((p for p in points(task, backend) if kind in p), key=lambda p: rate(p, kind))
 
 
-def spot_points(task, backend):
-    return [p for p in (R["spot_check"]["points"] if (RESULTS / "spot_check.json").exists() else [])
-            if p["task"] == task and p["backend"] == backend and "error" not in p]
+def spot():
+    """Results of spot_check.py, or None before it has been run."""
+    return R["spot_check"] if "spot_check" in R or (RESULTS / "spot_check.json").exists() else None
+
+
+def published_cpu(task, kind="env"):
+    """Fastest CPU point of the tuning run and of the scaling run."""
+    q = [p for p in R["cpu_tuning"]["points"] if p["task"] == task and "error" not in p] + points(task, "cpu")
+    return max((p for p in q if kind in p), key=lambda p: rate(p, kind))
 
 
 def cpu_best(task, kind="env"):
-    """Fastest CPU point of the tuning run, of the scaling run and, when it exists, of the larger
-    batches in spot_check.json (see the rules in spot_check.py)."""
-    q = [p for p in R["cpu_tuning"]["points"] if p["task"] == task and "error" not in p] + points(task, "cpu")
-    q += [p for p in spot_points(task, "cpu") if p["per_worker"] == 256]
-    return max((p for p in q if kind in p), key=lambda p: rate(p, kind))
+    """The CPU reference: ``published_cpu``, or the larger batch of spot_check.py if that won there
+    and is the higher of the two (rules in spot_rules.py)."""
+    old = published_cpu(task, kind)
+    if kind == "env" and spot() and task in S.PAIRS:
+        state, _, large = S.verdict(spot(), task)
+        if state == S.WINS and large > rate(old):
+            return {"task": task, "backend": "cpu", "workers": S.WORKERS, "per_worker": S.LARGE, "n": S.WORKERS * S.LARGE,
+                    "env": {"steps_per_s": {"median": large}}}
+    return old
 
 
 def speedup(task, backend="warp", kind="env"):
@@ -315,30 +328,78 @@ def headline_table():
     return table(["task", "CPU pool, best", "MuJoCo Warp, best", "MJX, best", "Warp / CPU", "MJX / CPU", "Warp passes the CPU pool's best at"], rows)
 
 
-def first_measurement(p):
-    """The stored point of the timing session with the same task, backend, batch and workers."""
-    q = R["scaling"]["points"] + R["cpu_tuning"]["points"]
-    q = [x for x in q if all(x.get(k) == p[k] for k in ("task", "backend", "n")) and "error" not in x and (p["backend"] != "cpu" or x["workers"] == p["workers"])]
-    return max(q, key=rate) if q else None
+def larger_batch_used():
+    return [t for t in S.PAIRS if cpu_best(t).get("per_worker") == S.LARGE]
+
+
+def cpu_source():
+    """Where the CPU column of the headline table comes from."""
+    w, e = ([p[k] for p in R["cpu_tuning"]["points"]] for k in ("workers", "per_worker"))
+    text = (f'"CPU pool" is the fastest configuration found. The tuning run covers {", ".join(map(str, sorted(set(w))))} workers and '
+            f"{min(e)} to {max(e)} environments per worker (`cpu_tuning.json`), and the scaling run is considered as well.")
+    if used := larger_batch_used():
+        text += (f" For the {' and the '.join(NAME[t] for t in used)} the reference is the pool with {S.LARGE} environments per worker from the second look "
+                 "below, which is faster than any pool of those two runs and is not in the figure.")
+    return text
+
+
+def spot_rows():
+    """[(point, first median or None, [median per attempt])] in table order."""
+    out = []
+    for task, backend, n in sorted((tuple(p) for p in spot()["planned"]), key=lambda p: (TASKS.index(p[0]), p[1], p[2])):
+        q = R["scaling"]["points"] + (R["cpu_tuning"]["points"] if backend == "cpu" else [])
+        q = [rate(p) for p in q if (p["task"], p["backend"], p["n"]) == (task, backend, n) and "error" not in p and (backend != "cpu" or p["workers"] == S.WORKERS)]
+        out.append(((task, backend, n), max(q) if q else None, S.attempts(spot(), task, backend, n)))
+    return out
+
+
+def change(new, old):
+    return f"{100 * (new / old - 1):+.1f} %"
+
+
+def spot_note():
+    """One sentence for the headline when a repeated point differs by more than 5 %, else nothing."""
+    far = [f"{NAME[t]}, {BACKEND[b]}, {num(n)} environments: {big(first)} at first, {big(m)} in the {'repeat' if k == 0 else 'second repeat'} ({change(m, first)})"
+           for (t, b, n), first, meds in (spot_rows() if spot() else []) if first for k, m in enumerate(meds) if m and abs(m / first - 1) > 0.05]
+    return f"A later repeat of the best points differs by more than 5 % for: {'; '.join(far)}." if far else ""
+
+
+def note_line(before="", after=""):
+    return f"{before}{spot_note()}{after}" if spot_note() else ""
 
 
 def spot_section():
-    """Empty until spot_check.py has been run; its rules decide what the numbers may change."""
-    pts = sorted((p for t in TASKS for b in ("cpu", "warp") for p in spot_points(t, b)), key=lambda p: (TASKS.index(p["task"]), p["backend"], p["n"]))
-    if not pts:
+    """Empty until spot_check.py has been run; spot_rules.py decides what the numbers may change."""
+    if not spot():
         return ""
-    rows = []
-    for p in pts:
-        f = first_measurement(p)
-        rows.append([NAME[p["task"]], BACKEND[p["backend"]], num(p["n"]), big(rate(f)) if f else "–", big(rate(p)), f"{100 * (rate(p) / rate(f) - 1):+.1f} %" if f else "new"])
-    far = [r for r in rows if r[-1] != "new" and abs(float(r[-1].split()[0])) > 5]
-    note = ("All repeated medians are within 5 % of the first ones." if not far else
-            "These medians differ by more than 5 %: " + "; ".join(f"{r[0]}, {r[1]}, {r[2]} environments ({r[-1]})" for r in far) + ".")
-    won = [NAME[t] for t in ("stack3", "drawer") if cpu_best(t).get("per_worker") == 256]
-    edge = (f"The larger batch of 256 environments per worker is the faster pool for {' and '.join(won)}, and the tables above use it." if won else
-            "The larger batch of 256 environments per worker does not beat the pools above.")
-    return ("### Second look at the headline points\n\nMeasured later on an idle machine by `spot_check.py`, whose rules were written before the run: repeated values "
-            "never replace the first ones, and a larger CPU batch counts if it is faster.\n\n" + table(["task", "backend", "envs", "first", "repeated", "change"], rows) + f"\n\n{note} {edge}\n")
+    rows, lost = [], []
+    for (t, b, n), first, meds in spot_rows():
+        cells = [(big(m) + (f" ({change(m, first)})" if first else "")) if m else S.MISSING for m in meds]
+        if meds[-1] is None:
+            lost.append(f"{NAME[t]}, {BACKEND[b]}, {num(n)} environments")
+        rows.append([NAME[t], BACKEND[b], num(n), big(first) if first else "–", cells[0], cells[1] if len(cells) > 1 else "–"])
+    text = ["### Second look at the headline points",
+            "Measured later on an idle machine by `spot_check.py`, by rules written before the run (`spot_rules.py`): repeated values never replace the first "
+            "ones, and a larger CPU batch counts if it beats the smaller one in the same session.",
+            table(["task", "backend", "envs", "first", "repeated", "repeated again after a disturbance"], rows)]
+    for t in S.PAIRS:
+        state, small, large = S.verdict(spot(), t)
+        name = NAME[t][0].upper() + NAME[t][1:]
+        if state == S.MISSING:
+            text.append(f"**{name}, {S.LARGE} environments per worker: not measured.** The published CPU reference is kept, and it is open whether the larger batch is faster.")
+        elif state == S.HOLDS:
+            text.append(f"**{name}:** {S.LARGE} environments per worker reach {big(large)}, {S.SMALL} in the same session {big(small)}. The larger batch does not win, and the reference stays.")
+        elif t in larger_batch_used():
+            text.append(f"**{name}:** {S.LARGE} environments per worker reach {big(large)}, {S.SMALL} in the same session {big(small)}. The larger batch wins and is the CPU reference "
+                        f"in the tables above, in place of {big(rate(published_cpu(t)))}.")
+        else:
+            text.append(f"**{name}:** {S.LARGE} environments per worker reach {big(large)}, {S.SMALL} in the same session {big(small)}. The larger batch wins there, but stays below the "
+                        f"published {big(rate(published_cpu(t)))}, so the higher published value remains the reference.")
+    if lost:
+        text.append("Not measured: " + "; ".join(lost) + ".")
+    if spot_note() or not lost:
+        text.append(spot_note() or "All repeated medians are within 5 % of the first ones.")
+    return "\n\n".join(text) + "\n"
 
 
 def tuning_table():

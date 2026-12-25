@@ -282,8 +282,8 @@ every point.
 
 ![Throughput against number of environments](../results/gpu_scale/figures/scaling.png)
 
-The labels in the figure are the peaks of this scaling run. The table takes the faster CPU value of the
-scaling run and the tuning run.
+The labels in the figure are the peaks of this scaling run. The CPU column of the table can be higher,
+because it takes the best pool of all runs.
 
 | task | CPU pool, best | MuJoCo Warp, best | MJX, best | Warp / CPU | MJX / CPU | Warp passes the CPU pool's best at |
 |---|---|---|---|---|---|---|
@@ -291,8 +291,7 @@ scaling run and the tuning run.
 | 3-block stack | 413k (12 workers, 1,536 envs) | 1.56M (2,048 envs) | 107k (4,096 envs) | **3.8x** | 0.26x | 128 |
 | drawer | 765k (12 workers, 1,536 envs) | 4.04M (8,192 envs) | 303k (4,096 envs) | **5.3x** | 0.40x | 256 |
 
-"CPU pool" is the fastest configuration found, from a separate tuning run over
-1, 4, 8, 12 workers and 32 to 128 environments per worker (`cpu_tuning.json`):
+"CPU pool" is the fastest configuration found. The tuning run covers 1, 4, 8, 12 workers and 32 to 128 environments per worker (`cpu_tuning.json`), and the scaling run is considered as well.
 
 | physics steps/s, 64 envs per worker | 1 worker | 4 workers | 8 workers | 12 workers |
 |---|---|---|---|---|
@@ -376,7 +375,7 @@ stack3 mjx N=1, drawer warp N=128, peg_in_hole warp N=1. The second is next to a
 529k at first and 544k in the repeat, against 765k for the CPU pool, so the crossover is the same with either
 value. The tables and figures show the first measurement. The C MuJoCo drawer point with 768 environments
 ran in the same minutes and is about a fifth slower than in the tuning run. The rule does not mark
-it, and the comparison uses the faster value from the tuning run.
+it, and the comparison uses a faster pool.
 
 
 ### Memory
@@ -537,7 +536,7 @@ falls to 86.5 %, in C MuJoCo as well (86.5 %).
 **A 4 ms timestep** nearly doubles the simulated time per second with success within 0.3 points on all tasks. It was not
 adopted, to keep the settings of the published suite.
 
-**The two simulators differ when the solver is cut short, and the integrated force is the reason.** With
+**The two simulators differ when the solver is cut short, mostly because of the integrated force.** With
 2 iterations, C MuJoCo stacks in 10.6 % of the episodes and MuJoCo Warp in 98.8 %. With `implicitfast`, C MuJoCo
 integrates the sum of smooth and constraint forces, and MuJoCo Warp integrates M·qacc. At the solver's optimum the
 two are equal, and before it they are not. `solver_differences.py` runs C MuJoCo with the force that MuJoCo Warp uses,
@@ -554,7 +553,8 @@ on 2,048 of the same episodes (MuJoCo Warp: 4,096):
 | peg-in-hole | line search 10 -> 4 | 29.7 % | 37.7 % | 37.5 % |
 | 3-block stack | shipped | 98.6 % | 98.6 % | 98.6 % |
 
-With that one change C MuJoCo comes within two percentage points of MuJoCo Warp in every row. At the shipped settings the solver
+With that one change C MuJoCo reaches the rate of MuJoCo Warp within sampling error in every row except CG. There
+1.9 points remain, more than sampling noise, so with CG the integrated force does not explain the whole gap. At the shipped settings the solver
 converges and the change makes no difference to the stacking rate. Agreement between the simulators should
 not be assumed for a truncated solver.
 

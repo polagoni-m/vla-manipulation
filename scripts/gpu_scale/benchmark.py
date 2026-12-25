@@ -244,7 +244,8 @@ class Store:
         self.res["system"] = self.res["sessions"][0]
 
     def get(self, **key):
-        return next((p for p in self.res["points"] if all(p.get(k) == v for k, v in key.items())), None)
+        """A finished point. A failed one does not count, so a continued run tries it again."""
+        return next((p for p in self.res["points"] if "error" not in p and all(p.get(k) == v for k, v in key.items())), None)
 
     def add(self, r):
         self.res["points"].append(r)
