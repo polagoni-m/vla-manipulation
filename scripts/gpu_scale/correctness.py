@@ -2,7 +2,7 @@
 
 For every task and backend this compares, against C MuJoCo in float64 with the same model options:
 
-* same state:     contacts and penetration computed from identical states, taken along C episodes
+* same state:     contacts, penetration and object accelerations computed from identical states, taken along C episodes
 * short horizon:  state error after 1, 5 and 25 control ticks (10, 50, 250 physics steps) from
                   those states with identical actuator commands
 * episodes:       success of the scripted controller on the same seeded episodes, with Wilson
@@ -16,6 +16,8 @@ reference for how much episodes differ from rounding alone.
 """
 
 import argparse
+import json
+from pathlib import Path
 
 import mujoco
 import numpy as np
@@ -82,19 +84,22 @@ def short_horizon(task, names, ranges, seed, n, every, workers):
     ref, states, ctrls, starts = record_reference(task, ranges, seed, n, every, workers)
     out = {"envs": n, "start_ticks": starts, "samples": n * len(starts), "ranges": ranges, "backends": {}}
     ref.set_state(states[0]["qpos"], states[0]["qvel"])
-    ref_contacts = {}
+    ref_contacts, ref_acc = {}, {}
     for s in starts:
-        ref.set_state(states[s]["qpos"], states[s]["qvel"])
+        ref.set_state(states[s]["qpos"], states[s]["qvel"], ctrl=ctrls[s])
         ref_contacts[s] = ref.contacts()
+        ref_acc[s] = ref.get_state()["qacc"][:, ref.tm.obj_dofs]
     for name in names:
         # C MuJoCo itself is included: restarted from the recorded state it shows the floor of the test.
         env = make(task, name, n, ranges=ranges, seed=seed, auto_reset=False, track="off", workers=0)
         env.reset()
         err = {h: ([], []) for h in HORIZONS}
         dn, dd, n_c, touching = [], [], [], 0
+        acc = []
         for s in starts:
             st = states[s]
-            env.set_state(st["qpos"], st["qvel"], st["warmstart"])
+            env.set_state(st["qpos"], st["qvel"], st["warmstart"], ctrl=ctrls[s])
+            acc.extend(np.abs(env.get_state()["qacc"][:, env.tm.obj_dofs] - ref_acc[s]).max(axis=1) if len(env.tm.obj_dofs) else [])
             for (ga, da), (_, db) in zip(ref_contacts[s], env.contacts()):
                 pa, pb = da[da < 0], db[db < 0]
                 if len(pa) or len(pb):
@@ -112,6 +117,7 @@ def short_horizon(task, names, ranges, seed, n, every, workers):
         out["backends"][name] = {
             "arm_error_rad": {str(h): pct(err[h][0]) for h in HORIZONS},
             "object_error_mm": {str(h): pct(1e3 * np.asarray(err[h][1])) for h in HORIZONS},
+            "object_acceleration_error": {**pct(acc), "share_above_1": float(np.mean(np.asarray(acc) > 1.0))} if acc else None,
             "same_state_contacts": {
                 "states_in_contact": touching, "mean_contacts_cpu": float(np.mean(n_c)) if n_c else 0.0,
                 "mean_count_difference": float(dn.mean()) if len(dn) else 0.0,
@@ -216,15 +222,27 @@ def main():
     ap.add_argument("--out", default=str(RESULTS / "correctness.json"))
     a = ap.parse_args()
     names = a.backends.split(",")
-    res = {"system": system_info(), "args": {k: v for k, v in vars(a).items() if k != "out"},
-           "option": S.NOMINAL_OPTION, "mujoco": mujoco.__version__, "short_horizon": {}, "episodes": {}}
-    print("energy", flush=True)
-    res["energy"] = energy(names, a.workers)
-    for task in a.tasks.split(","):
-        print(task, "short horizon", flush=True)
-        res["short_horizon"][task] = short_horizon(task, names, "full", a.seed, a.horizon_envs, a.every, a.workers)
-        res["episodes"][task] = {r: episodes(task, names, r, a.seed, a.episodes, a.workers) for r in ("nominal", "full", "wide")}
+    # Written after every part; a file made with the same arguments is continued.
+    args = {k: v for k, v in vars(a).items() if k != "out"}
+    res = json.loads(Path(a.out).read_text()) if Path(a.out).exists() else {
+        "system": system_info(), "args": args, "option": S.NOMINAL_OPTION, "mujoco": mujoco.__version__,
+        "short_horizon": {}, "episodes": {}}
+    if res["args"] != args:
+        raise SystemExit(f"{a.out} was made with {res['args']}")
+    if "energy" not in res:
+        print("energy", flush=True)
+        res["energy"] = energy(names, a.workers)
         save_json(a.out, res)
+    for task in a.tasks.split(","):
+        if task not in res["short_horizon"]:
+            print(task, "short horizon", flush=True)
+            res["short_horizon"][task] = short_horizon(task, names, "full", a.seed, a.horizon_envs, a.every, a.workers)
+            save_json(a.out, res)
+        done = res["episodes"].setdefault(task, {})
+        for r in ("nominal", "full", "wide"):
+            if r not in done:
+                done[r] = episodes(task, names, r, a.seed, a.episodes, a.workers)
+                save_json(a.out, res)
     print("wrote", a.out)
 
 
