@@ -1196,5 +1196,219 @@
     0
    ]
   }
+ },
+ "cpu_ladder": {
+  "system": {
+   "time": "2026-12-25T11:14:10",
+   "python": "3.12.3",
+   "packages": {
+    "mujoco": "4.1.0",
+    "mujoco-mjx": "4.1.0",
+    "mujoco-warp": "4.1.0",
+    "warp-lang": "1.20.1",
+    "jax": "0.12.1",
+    "numpy": "2.5.5"
+   },
+   "cpu": "AMD Ryzen 5 8645HS w/ Radeon 760M Graphics",
+   "logical_cpus": 12,
+   "load_avg": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "gpu": {
+    "name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "driver": "610.91",
+    "memory_total_mb": "6141",
+    "memory_used_mb": "563",
+    "utilization_pct": "0",
+    "sm_clock_mhz": "2670",
+    "temp_c": "71",
+    "power_w": "23.35"
+   }
+  },
+  "note": "idle machine, 12 workers",
+  "repeats": 5,
+  "peg_in_hole": {
+   "timestep": 0.002,
+   "rungs": [
+    {
+     "rung": "ContactEnv, full model, per-step contact statistics",
+     "steps_per_s": {
+      "median": 53611.36782199677,
+      "min": 52360.747630751815,
+      "max": 53837.793537179445,
+      "std": 628.8312117060614,
+      "n": 5
+     },
+     "final_state_difference": 0.0
+    },
+    {
+     "rung": "+ no contact statistics",
+     "steps_per_s": {
+      "median": 53174.32770112745,
+      "min": 51765.95635610158,
+      "max": 53878.74499098813,
+      "std": 812.7478199188383,
+      "n": 5
+     },
+     "final_state_difference": 0.0
+    },
+    {
+     "rung": "+ lean model (no visual geometry)",
+     "steps_per_s": {
+      "median": 55106.2031153887,
+      "min": 54762.48906113167,
+      "max": 55575.91591932817,
+      "std": 319.97689551272924,
+      "n": 5
+     },
+     "final_state_difference": 0.0
+    },
+    {
+     "rung": "+ one mj_step call per control tick",
+     "steps_per_s": {
+      "median": 65437.30924363145,
+      "min": 65170.146008574084,
+      "max": 66072.88794711641,
+      "std": 345.2997985170413,
+      "n": 5
+     },
+     "final_state_difference": 0.0
+    },
+    {
+     "rung": "+ controller and rewards batched over 64 environments",
+     "steps_per_s": {
+      "median": 166157.47828608143,
+      "min": 160478.30977561424,
+      "max": 167648.7015926529,
+      "std": 2835.6572011671706,
+      "n": 5
+     },
+     "final_state_difference": 8.881784197001252e-16
+    }
+   ]
+  },
+  "stack3": {
+   "timestep": 0.002,
+   "rungs": [
+    {
+     "rung": "ContactEnv, full model, per-step contact statistics",
+     "steps_per_s": {
+      "median": 29258.028251682143,
+      "min": 28553.517902615826,
+      "max": 29525.711117777337,
+      "std": 395.03377646601604,
+      "n": 5
+     },
+     "final_state_difference": 0.0
+    },
+    {
+     "rung": "+ no contact statistics",
+     "steps_per_s": {
+      "median": 35405.589762155774,
+      "min": 34699.95637066144,
+      "max": 35975.13947919485,
+      "std": 495.56002907818845,
+      "n": 5
+     },
+     "final_state_difference": 0.0
+    },
+    {
+     "rung": "+ lean model (no visual geometry)",
+     "steps_per_s": {
+      "median": 36607.820117594696,
+      "min": 36130.28453782263,
+      "max": 36803.6737782029,
+      "std": 260.958346923161,
+      "n": 5
+     },
+     "final_state_difference": 0.0
+    },
+    {
+     "rung": "+ one mj_step call per control tick",
+     "steps_per_s": {
+      "median": 40318.262735082084,
+      "min": 39901.494243071385,
+      "max": 41022.90297351718,
+      "std": 431.5226057782511,
+      "n": 5
+     },
+     "final_state_difference": 0.0
+    },
+    {
+     "rung": "+ controller and rewards batched over 64 environments",
+     "steps_per_s": {
+      "median": 75263.72687177571,
+      "min": 73824.7343191878,
+      "max": 75735.30540391913,
+      "std": 771.7718906759852,
+      "n": 5
+     },
+     "final_state_difference": 1.835996632504333e-13
+    }
+   ]
+  },
+  "drawer": {
+   "timestep": 0.002,
+   "rungs": [
+    {
+     "rung": "ContactEnv, full model, per-step contact statistics",
+     "steps_per_s": {
+      "median": 42879.15134718854,
+      "min": 42639.445332216565,
+      "max": 43477.11492566345,
+      "std": 361.0232782088505,
+      "n": 5
+     },
+     "final_state_difference": 0.0
+    },
+    {
+     "rung": "+ no contact statistics",
+     "steps_per_s": {
+      "median": 50882.93398772233,
+      "min": 49494.5180615943,
+      "max": 51308.12413033461,
+      "std": 723.3709204966963,
+      "n": 5
+     },
+     "final_state_difference": 0.0
+    },
+    {
+     "rung": "+ lean model (no visual geometry)",
+     "steps_per_s": {
+      "median": 54081.181184212524,
+      "min": 52617.7411392058,
+      "max": 54214.16632383603,
+      "std": 676.9286483523223,
+      "n": 5
+     },
+     "final_state_difference": 0.0
+    },
+    {
+     "rung": "+ one mj_step call per control tick",
+     "steps_per_s": {
+      "median": 62371.19183491367,
+      "min": 62126.8660023498,
+      "max": 62845.583485750874,
+      "std": 288.64613362873104,
+      "n": 5
+     },
+     "final_state_difference": 0.0
+    },
+    {
+     "rung": "+ controller and rewards batched over 64 environments",
+     "steps_per_s": {
+      "median": 137448.28062977403,
+      "min": 134396.01460812244,
+      "max": 138450.66945969212,
+      "std": 1927.4636623851272,
+      "n": 5
+     },
+     "final_state_difference": 1.3322676295501878e-15
+    }
+   ]
+  },
+  "load_after": 1.04296875
  }
 }

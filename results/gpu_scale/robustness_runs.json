@@ -1,0 +1,180 @@
+{
+ "tasks": {
+  "peg_in_hole": {
+   "warp": {
+    "envs": 4096,
+    "episodes": 24576,
+    "physics_steps": 61440000,
+    "start_and_compile_s": 0.48,
+    "episodes_s": 14.75,
+    "total_s": 15.23,
+    "steps_per_s": 4165107
+   },
+   "cpu": {
+    "envs": 768,
+    "episodes": 24576,
+    "physics_steps": 61440000,
+    "start_and_compile_s": 5.25,
+    "episodes_s": 78.27,
+    "total_s": 83.52,
+    "steps_per_s": 784992,
+    "workers": 12
+   },
+   "flips_examined": 92,
+   "replicas": {
+    "per_episode": 16,
+    "moved_by_m": [
+     1e-07,
+     1e-05
+    ],
+    "flipped_episodes_that_also_change_in_c": 24,
+    "agreeing_episodes_that_change_in_c": 0,
+    "episodes_each": 92
+   },
+   "failure_replay": {
+    "sampled": 512,
+    "fail_in_c_too": {
+     "k": 511,
+     "n": 512,
+     "rate": 0.998,
+     "lo": 0.989,
+     "hi": 0.9997
+    },
+    "final_measure_difference_mm": {
+     "median": 0.0042454155209648015,
+     "p90": 0.056713678511906285
+    },
+    "c_unstable": 0
+   }
+  },
+  "stack3": {
+   "warp": {
+    "envs": 4096,
+    "episodes": 24576,
+    "physics_steps": 142540800,
+    "start_and_compile_s": 0.45,
+    "episodes_s": 105.52,
+    "total_s": 105.97,
+    "steps_per_s": 1350902
+   },
+   "cpu": {
+    "envs": 1536,
+    "episodes": 24576,
+    "physics_steps": 142540800,
+    "start_and_compile_s": 5.43,
+    "episodes_s": 358.52,
+    "total_s": 363.95,
+    "steps_per_s": 397581,
+    "workers": 12
+   },
+   "flips_examined": 39,
+   "replicas": {
+    "per_episode": 16,
+    "moved_by_m": [
+     1e-07,
+     1e-05
+    ],
+    "flipped_episodes_that_also_change_in_c": 7,
+    "agreeing_episodes_that_change_in_c": 0,
+    "episodes_each": 39
+   },
+   "failure_replay": {
+    "sampled": 291,
+    "fail_in_c_too": {
+     "k": 273,
+     "n": 291,
+     "rate": 0.9381,
+     "lo": 0.9044,
+     "hi": 0.9605
+    },
+    "final_measure_difference_mm": {
+     "median": 0.08907687110784601,
+     "p90": 7.547524453901746
+    },
+    "c_unstable": 0
+   }
+  },
+  "drawer": {
+   "warp": {
+    "envs": 4096,
+    "episodes": 24576,
+    "physics_steps": 78643200,
+    "start_and_compile_s": 0.41,
+    "episodes_s": 20.65,
+    "total_s": 21.06,
+    "steps_per_s": 3809009
+   },
+   "cpu": {
+    "envs": 1536,
+    "episodes": 24576,
+    "physics_steps": 78643200,
+    "start_and_compile_s": 5.59,
+    "episodes_s": 105.21,
+    "total_s": 110.8,
+    "steps_per_s": 747500,
+    "workers": 12
+   },
+   "flips_examined": 0
+  }
+ },
+ "system": {
+  "time": "2026-12-25T11:16:24",
+  "python": "3.12.3",
+  "packages": {
+   "mujoco": "4.1.0",
+   "mujoco-mjx": "4.1.0",
+   "mujoco-warp": "4.1.0",
+   "warp-lang": "1.20.1",
+   "jax": "0.12.1",
+   "numpy": "2.5.5"
+  },
+  "cpu": "AMD Ryzen 5 8645HS w/ Radeon 760M Graphics",
+  "logical_cpus": 12,
+  "load_avg": [
+   1.04,
+   1.02,
+   1.0
+  ],
+  "gpu": {
+   "name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+   "driver": "610.91",
+   "memory_total_mb": "6141",
+   "memory_used_mb": "563",
+   "utilization_pct": "1",
+   "sm_clock_mhz": "210",
+   "temp_c": "53",
+   "power_w": "4.01"
+  }
+ },
+ "seed": 2026,
+ "note": "idle machine, 12 workers",
+ "system_after": {
+  "time": "2026-12-25T11:37:10",
+  "python": "3.12.3",
+  "packages": {
+   "mujoco": "4.1.0",
+   "mujoco-mjx": "4.1.0",
+   "mujoco-warp": "4.1.0",
+   "warp-lang": "1.20.1",
+   "jax": "0.12.1",
+   "numpy": "2.5.5"
+  },
+  "cpu": "AMD Ryzen 5 8645HS w/ Radeon 760M Graphics",
+  "logical_cpus": 12,
+  "load_avg": [
+   10.26,
+   7.77,
+   5.68
+  ],
+  "gpu": {
+   "name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+   "driver": "610.91",
+   "memory_total_mb": "6141",
+   "memory_used_mb": "833",
+   "utilization_pct": "2",
+   "sm_clock_mhz": "210",
+   "temp_c": "59",
+   "power_w": "4.30"
+  }
+ }
+}

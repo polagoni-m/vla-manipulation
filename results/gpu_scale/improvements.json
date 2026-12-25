@@ -1,0 +1,2954 @@
+{
+ "system": {
+  "time": "2026-12-25T10:46:21",
+  "python": "3.12.3",
+  "packages": {
+   "mujoco": "4.1.0",
+   "mujoco-mjx": "4.1.0",
+   "mujoco-warp": "4.1.0",
+   "warp-lang": "1.20.1",
+   "jax": "0.12.1",
+   "numpy": "2.5.5"
+  },
+  "cpu": "AMD Ryzen 5 8645HS w/ Radeon 760M Graphics",
+  "logical_cpus": 12,
+  "load_avg": [
+   1.0,
+   1.09,
+   1.2
+  ],
+  "gpu": {
+   "name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+   "driver": "610.91",
+   "memory_total_mb": "6141",
+   "memory_used_mb": "931",
+   "utilization_pct": "100",
+   "sm_clock_mhz": "2565",
+   "temp_c": "84",
+   "power_w": "68.82"
+  }
+ },
+ "note": "idle machine, 12 workers",
+ "args": {
+  "n": 2048,
+  "episodes": 4096,
+  "repeats": 5
+ },
+ "tasks": {
+  "peg_in_hole": {
+   "steps": [
+    {
+     "name": "direct port",
+     "config": {
+      "lean": false,
+      "disable": [],
+      "reset_forward": true,
+      "fetch": true,
+      "nconmax": 64,
+      "njmax": 256
+     },
+     "gpu_temp_c": "79",
+     "steps_per_s": {
+      "median": 2842988.9036188447,
+      "min": 2832031.300397689,
+      "max": 2853480.7028796994,
+      "std": 9849.2180412703,
+      "n": 5
+     },
+     "sim_seconds_per_s": {
+      "median": 5685.977807237689,
+      "min": 5664.062600795378,
+      "max": 5706.961405759399,
+      "std": 19.698436082540674,
+      "n": 5
+     },
+     "timestep": 0.002,
+     "success": {
+      "k": 1534,
+      "n": 4096,
+      "rate": 0.3745,
+      "lo": 0.3598,
+      "hi": 0.3894
+     },
+     "overflow": 0,
+     "unstable": 0,
+     "solver_limit": 0,
+     "vs_shipped": {
+      "flips": 14,
+      "lost": 7,
+      "gained": 7,
+      "difference_ci": [
+       -0.021,
+       0.021
+      ]
+     }
+    },
+    {
+     "name": "observations and rewards stay on the device",
+     "config": {
+      "lean": false,
+      "disable": [],
+      "reset_forward": true,
+      "fetch": false,
+      "nconmax": 64,
+      "njmax": 256
+     },
+     "gpu_temp_c": "77",
+     "steps_per_s": {
+      "median": 2974926.455817731,
+      "min": 2969965.8554167,
+      "max": 2983574.4205231187,
+      "std": 6125.07221705487,
+      "n": 5
+     },
+     "sim_seconds_per_s": {
+      "median": 5949.852911635462,
+      "min": 5939.9317108334,
+      "max": 5967.148841046237,
+      "std": 12.250144434109679,
+      "n": 5
+     },
+     "timestep": 0.002,
+     "success": {
+      "k": 1531,
+      "n": 4096,
+      "rate": 0.3738,
+      "lo": 0.3591,
+      "hi": 0.3887
+     },
+     "overflow": 0,
+     "unstable": 0,
+     "solver_limit": 0,
+     "vs_shipped": {
+      "flips": 15,
+      "lost": 9,
+      "gained": 6,
+      "difference_ci": [
+       -0.0217,
+       0.0202
+      ]
+     }
+    },
+    {
+     "name": "no visual geometry in the model",
+     "config": {
+      "lean": true,
+      "disable": [],
+      "reset_forward": true,
+      "fetch": false,
+      "nconmax": 64,
+      "njmax": 256
+     },
+     "gpu_temp_c": "77",
+     "steps_per_s": {
+      "median": 3152457.335773089,
+      "min": 3141475.9079463575,
+      "max": 3157395.9968030327,
+      "std": 6403.710239152942,
+      "n": 5
+     },
+     "sim_seconds_per_s": {
+      "median": 6304.914671546178,
+      "min": 6282.951815892715,
+      "max": 6314.791993606065,
+      "std": 12.807420478305893,
+      "n": 5
+     },
+     "timestep": 0.002,
+     "success": {
+      "k": 1530,
+      "n": 4096,
+      "rate": 0.3735,
+      "lo": 0.3588,
+      "hi": 0.3885
+     },
+     "overflow": 0,
+     "unstable": 0,
+     "solver_limit": 0,
+     "vs_shipped": {
+      "flips": 14,
+      "lost": 9,
+      "gained": 5,
+      "difference_ci": [
+       -0.0219,
+       0.02
+      ]
+     }
+    },
+    {
+     "name": "analytic box-box contacts",
+     "config": {
+      "lean": true,
+      "disable": [
+       "NATIVECCD"
+      ],
+      "reset_forward": true,
+      "fetch": false,
+      "nconmax": 64,
+      "njmax": 256
+     },
+     "gpu_temp_c": "78",
+     "steps_per_s": {
+      "median": 3515429.5008950816,
+      "min": 3513258.759960113,
+      "max": 3525761.8930817144,
+      "std": 5011.459229346655,
+      "n": 5
+     },
+     "sim_seconds_per_s": {
+      "median": 7030.859001790163,
+      "min": 7026.517519920227,
+      "max": 7051.523786163429,
+      "std": 10.022918458693074,
+      "n": 5
+     },
+     "timestep": 0.002,
+     "success": {
+      "k": 1535,
+      "n": 4096,
+      "rate": 0.3748,
+      "lo": 0.3601,
+      "hi": 0.3897
+     },
+     "overflow": 0,
+     "unstable": 0,
+     "solver_limit": 0,
+     "vs_shipped": {
+      "flips": 11,
+      "lost": 5,
+      "gained": 6,
+      "difference_ci": [
+       -0.0207,
+       0.0212
+      ]
+     }
+    },
+    {
+     "name": "reset inside the graph, no forward pass",
+     "config": {
+      "lean": true,
+      "disable": [
+       "NATIVECCD"
+      ],
+      "reset_forward": false,
+      "fetch": false,
+      "nconmax": 64,
+      "njmax": 256
+     },
+     "gpu_temp_c": "78",
+     "steps_per_s": {
+      "median": 3606019.8577200747,
+      "min": 3603060.5198317533,
+      "max": 3614234.2805345515,
+      "std": 4539.164187582756,
+      "n": 5
+     },
+     "sim_seconds_per_s": {
+      "median": 7212.03971544015,
+      "min": 7206.121039663507,
+      "max": 7228.468561069103,
+      "std": 9.078328375165437,
+      "n": 5
+     },
+     "timestep": 0.002,
+     "success": {
+      "k": 1536,
+      "n": 4096,
+      "rate": 0.375,
+      "lo": 0.3603,
+      "hi": 0.3899
+     },
+     "overflow": 0,
+     "unstable": 0,
+     "solver_limit": 0,
+     "vs_shipped": {
+      "flips": 6,
+      "lost": 2,
+      "gained": 4,
+      "difference_ci": [
+       -0.0205,
+       0.0214
+      ]
+     }
+    },
+    {
+     "name": "buffers sized from measurements",
+     "config": {
+      "lean": true,
+      "disable": [
+       "NATIVECCD"
+      ],
+      "reset_forward": false,
+      "fetch": false,
+      "nconmax": null,
+      "njmax": null
+     },
+     "gpu_temp_c": "81",
+     "steps_per_s": {
+      "median": 4083561.022299044,
+      "min": 4075388.56583457,
+      "max": 4089405.4476849814,
+      "std": 5709.897106641898,
+      "n": 5
+     },
+     "sim_seconds_per_s": {
+      "median": 8167.122044598088,
+      "min": 8150.7771316691405,
+      "max": 8178.810895369963,
+      "std": 11.419794213283891,
+      "n": 5
+     },
+     "timestep": 0.002,
+     "success": {
+      "k": 1535,
+      "n": 4096,
+      "rate": 0.3748,
+      "lo": 0.3601,
+      "hi": 0.3897
+     },
+     "overflow": 0,
+     "unstable": 0,
+     "solver_limit": 0,
+     "vs_shipped": {
+      "flips": 7,
+      "lost": 3,
+      "gained": 4,
+      "difference_ci": [
+       -0.0207,
+       0.0212
+      ]
+     }
+    }
+   ],
+   "options": [
+    {
+     "name": "library default buffers",
+     "config": {
+      "nconmax": 48,
+      "njmax": 64
+     },
+     "gpu_temp_c": "78",
+     "steps_per_s": {
+      "median": 4195138.946326944,
+      "min": 4194684.664870086,
+      "max": 4199595.456091605,
+      "std": 2713.6298367657723,
+      "n": 3
+     },
+     "sim_seconds_per_s": {
+      "median": 8390.277892653889,
+      "min": 8389.369329740173,
+      "max": 8399.19091218321,
+      "std": 5.427259673531212,
+      "n": 3
+     },
+     "timestep": 0.002,
+     "success": {
+      "k": 1533,
+      "n": 4096,
+      "rate": 0.3743,
+      "lo": 0.3596,
+      "hi": 0.3892
+     },
+     "overflow": 0,
+     "unstable": 0,
+     "solver_limit": 0,
+     "vs_shipped": {
+      "flips": 9,
+      "lost": 5,
+      "gained": 4,
+      "difference_ci": [
+       -0.0212,
+       0.0207
+      ]
+     }
+    },
+    {
+     "name": "10 control ticks per graph",
+     "config": {
+      "graph_ticks": 10
+     },
+     "gpu_temp_c": "76",
+     "steps_per_s": {
+      "median": 4101575.1497044717,
+      "min": 4099286.9230234446,
+      "max": 4108050.812598874,
+      "std": 4545.619718586583,
+      "n": 3
+     },
+     "sim_seconds_per_s": {
+      "median": 8203.150299408944,
+      "min": 8198.57384604689,
+      "max": 8216.101625197747,
+      "std": 9.091239437172696,
+      "n": 3
+     },
+     "timestep": 0.002,
+     "success": {
+      "k": 1537,
+      "n": 4096,
+      "rate": 0.3752,
+      "lo": 0.3605,
+      "hi": 0.3902
+     },
+     "overflow": 0,
+     "unstable": 0,
+     "solver_limit": 0,
+     "vs_shipped": {
+      "flips": 9,
+      "lost": 3,
+      "gained": 6,
+      "difference_ci": [
+       -0.0202,
+       0.0217
+      ]
+     }
+    },
+    {
+     "name": "sweep-and-prune broadphase",
+     "config": {
+      "mjw_options": {
+       "broadphase": 1
+      }
+     },
+     "gpu_temp_c": "79",
+     "steps_per_s": {
+      "median": 3731859.5528081167,
+      "min": 3730348.6444650507,
+      "max": 3732331.877142019,
+      "std": 1035.9493350335113,
+      "n": 3
+     },
+     "sim_seconds_per_s": {
+      "median": 7463.719105616234,
+      "min": 7460.697288930101,
+      "max": 7464.663754284038,
+      "std": 2.071898670066982,
+      "n": 3
+     },
+     "timestep": 0.002,
+     "success": {
+      "k": 1536,
+      "n": 4096,
+      "rate": 0.375,
+      "lo": 0.3603,
+      "hi": 0.3899
+     },
+     "overflow": 0,
+     "unstable": 0,
+     "solver_limit": 0,
+     "vs_shipped": {
+      "flips": 8,
+      "lost": 3,
+      "gained": 5,
+      "difference_ci": [
+       -0.0205,
+       0.0214
+      ]
+     }
+    },
+    {
+     "name": "solver iterations 20 -> 5",
+     "config": {
+      "option": {
+       "iterations": 5
+      }
+     },
+     "gpu_temp_c": "80",
+     "steps_per_s": {
+      "median": 4120890.8466405016,
+      "min": 4118833.137028144,
+      "max": 4122586.464466623,
+      "std": 1879.5724479025725,
+      "n": 3
+     },
+     "sim_seconds_per_s": {
+      "median": 8241.781693281004,
+      "min": 8237.666274056288,
+      "max": 8245.172928933247,
+      "std": 3.7591448958059024,
+      "n": 3
+     },
+     "timestep": 0.002,
+     "success": {
+      "k": 1534,
+      "n": 4096,
+      "rate": 0.3745,
+      "lo": 0.3598,
+      "hi": 0.3894
+     },
+     "overflow": 0,
+     "unstable": 0,
+     "solver_limit": 1789,
+     "vs_shipped": {
+      "flips": 16,
+      "lost": 8,
+      "gained": 8,
+      "difference_ci": [
+       -0.021,
+       0.021
+      ]
+     },
+     "cpu_same_setting": {
+      "success": {
+       "k": 1453,
+       "n": 4096,
+       "rate": 0.3547,
+       "lo": 0.3402,
+       "hi": 0.3695
+      },
+      "overflow": 0,
+      "unstable": 1,
+      "solver_limit": 0,
+      "vs_shipped": {
+       "flips": 94,
+       "lost": 84,
+       "gained": 10,
+       "difference_ci": [
+        -0.0389,
+        0.0028
+       ]
+      }
+     }
+    },
+    {
+     "name": "solver iterations 20 -> 2",
+     "config": {
+      "option": {
+       "iterations": 2
+      }
+     },
+     "gpu_temp_c": "82",
+     "steps_per_s": {
+      "median": 4547692.083433064,
+      "min": 4547315.51332766,
+      "max": 4548229.530758522,
+      "std": 459.3623362602432,
+      "n": 3
+     },
+     "sim_seconds_per_s": {
+      "median": 9095.384166866128,
+      "min": 9094.631026655321,
+      "max": 9096.459061517045,
+      "std": 0.9187246725203425,
+      "n": 3
+     },
+     "timestep": 0.002,
+     "success": {
+      "k": 1464,
+      "n": 4096,
+      "rate": 0.3574,
+      "lo": 0.3429,
+      "hi": 0.3722
+     },
+     "overflow": 0,
+     "unstable": 0,
+     "solver_limit": 4053,
+     "vs_shipped": {
+      "flips": 188,
+      "lost": 129,
+      "gained": 59,
+      "difference_ci": [
+       -0.0379,
+       0.0038
+      ]
+     },
+     "cpu_same_setting": {
+      "success": {
+       "k": 877,
+       "n": 4096,
+       "rate": 0.2141,
+       "lo": 0.2018,
+       "hi": 0.2269
+      },
+      "overflow": 0,
+      "unstable": 124,
+      "solver_limit": 0,
+      "vs_shipped": {
+       "flips": 994,
+       "lost": 822,
+       "gained": 172,
+       "difference_ci": [
+        -0.178,
+        -0.1392
+       ]
+      }
+     }
+    },
+    {
+     "name": "solver iterations 20 -> 1",
+     "config": {
+      "option": {
+       "iterations": 1
+      }
+     },
+     "gpu_temp_c": "79",
+     "steps_per_s": {
+      "median": 4857436.911522927,
+      "min": 4854796.368796014,
+      "max": 4857887.745651621,
+      "std": 1669.946514494303,
+      "n": 3
+     },
+     "sim_seconds_per_s": {
+      "median": 9714.873823045853,
+      "min": 9709.59273759203,
+      "max": 9715.775491303242,
+      "std": 3.339893028987909,
+      "n": 3
+     },
+     "timestep": 0.002,
+     "success": {
+      "k": 480,
+      "n": 4096,
+      "rate": 0.1172,
+      "lo": 0.1077,
+      "hi": 0.1274
+     },
+     "overflow": 0,
+     "unstable": 0,
+     "solver_limit": 4096,
+     "vs_shipped": {
+      "flips": 1054,
+      "lost": 1054,
+      "gained": 0,
+      "difference_ci": [
+       -0.275,
+       -0.2394
+      ]
+     },
+     "cpu_same_setting": {
+      "success": {
+       "k": 585,
+       "n": 4096,
+       "rate": 0.1428,
+       "lo": 0.1324,
+       "hi": 0.1539
+      },
+      "overflow": 0,
+      "unstable": 638,
+      "solver_limit": 0,
+      "vs_shipped": {
+       "flips": 1156,
+       "lost": 1049,
+       "gained": 107,
+       "difference_ci": [
+        -0.2482,
+        -0.2116
+       ]
+      }
+     }
+    },
+    {
+     "name": "line search 10 -> 4",
+     "config": {
+      "option": {
+       "ls_iterations": 4
+      }
+     },
+     "gpu_temp_c": "77",
+     "steps_per_s": {
+      "median": 4131360.9262990877,
+      "min": 4130529.7149975016,
+      "max": 4132214.159626719,
+      "std": 842.2463068252937,
+      "n": 3
+     },
+     "sim_seconds_per_s": {
+      "median": 8262.721852598175,
+      "min": 8261.059429995003,
+      "max": 8264.428319253439,
+      "std": 1.6844926136510678,
+      "n": 3
+     },
+     "timestep": 0.002,
+     "success": {
+      "k": 1537,
+      "n": 4096,
+      "rate": 0.3752,
+      "lo": 0.3605,
+      "hi": 0.3902
+     },
+     "overflow": 0,
+     "unstable": 0,
+     "solver_limit": 0,
+     "vs_shipped": {
+      "flips": 7,
+      "lost": 2,
+      "gained": 5,
+      "difference_ci": [
+       -0.0202,
+       0.0217
+      ]
+     },
+     "cpu_same_setting": {
+      "success": {
+       "k": 1207,
+       "n": 4096,
+       "rate": 0.2947,
+       "lo": 0.2809,
+       "hi": 0.3088
+      },
+      "overflow": 0,
+      "unstable": 34,
+      "solver_limit": 0,
+      "vs_shipped": {
+       "flips": 340,
+       "lost": 330,
+       "gained": 10,
+       "difference_ci": [
+        -0.0984,
+        -0.0577
+       ]
+      }
+     }
+    },
+    {
+     "name": "CG instead of Newton",
+     "config": {
+      "option": {
+       "solver": "cg"
+      }
+     },
+     "gpu_temp_c": "80",
+     "steps_per_s": {
+      "median": 2465077.7894101175,
+      "min": 2453737.4980006865,
+      "max": 2471624.6901535993,
+      "std": 9050.007013911085,
+      "n": 3
+     },
+     "sim_seconds_per_s": {
+      "median": 4930.155578820235,
+      "min": 4907.474996001373,
+      "max": 4943.249380307198,
+      "std": 18.100014027822002,
+      "n": 3
+     },
+     "timestep": 0.002,
+     "success": {
+      "k": 1536,
+      "n": 4096,
+      "rate": 0.375,
+      "lo": 0.3603,
+      "hi": 0.3899
+     },
+     "overflow": 0,
+     "unstable": 0,
+     "solver_limit": 3475,
+     "vs_shipped": {
+      "flips": 12,
+      "lost": 5,
+      "gained": 7,
+      "difference_ci": [
+       -0.0205,
+       0.0214
+      ]
+     },
+     "cpu_same_setting": {
+      "success": {
+       "k": 1535,
+       "n": 4096,
+       "rate": 0.3748,
+       "lo": 0.3601,
+       "hi": 0.3897
+      },
+      "overflow": 0,
+      "unstable": 0,
+      "solver_limit": 0,
+      "vs_shipped": {
+       "flips": 18,
+       "lost": 5,
+       "gained": 13,
+       "difference_ci": [
+        -0.019,
+        0.0229
+       ]
+      }
+     }
+    },
+    {
+     "name": "timestep 2 -> 4 ms",
+     "config": {
+      "option": {
+       "timestep": 0.004
+      }
+     },
+     "gpu_temp_c": "76",
+     "steps_per_s": {
+      "median": 4005386.7883647773,
+      "min": 3990424.6705159955,
+      "max": 4009890.256493355,
+      "std": 10190.315935141025,
+      "n": 3
+     },
+     "sim_seconds_per_s": {
+      "median": 16021.547153459109,
+      "min": 15961.698682063981,
+      "max": 16039.56102597342,
+      "std": 40.761263740564225,
+      "n": 3
+     },
+     "timestep": 0.004,
+     "success": {
+      "k": 1539,
+      "n": 4096,
+      "rate": 0.3757,
+      "lo": 0.361,
+      "hi": 0.3907
+     },
+     "overflow": 0,
+     "unstable": 0,
+     "solver_limit": 0,
+     "vs_shipped": {
+      "flips": 33,
+      "lost": 14,
+      "gained": 19,
+      "difference_ci": [
+       -0.0197,
+       0.0222
+      ]
+     },
+     "cpu_same_setting": {
+      "success": {
+       "k": 1525,
+       "n": 4096,
+       "rate": 0.3723,
+       "lo": 0.3576,
+       "hi": 0.3872
+      },
+      "overflow": 0,
+      "unstable": 0,
+      "solver_limit": 0,
+      "vs_shipped": {
+       "flips": 32,
+       "lost": 17,
+       "gained": 15,
+       "difference_ci": [
+        -0.0214,
+        0.0204
+       ]
+      }
+     }
+    },
+    {
+     "name": "timestep 2 -> 10 ms",
+     "config": {
+      "option": {
+       "timestep": 0.01
+      }
+     },
+     "gpu_temp_c": "80",
+     "steps_per_s": {
+      "median": 3686052.527632684,
+      "min": 3657808.800485567,
+      "max": 3692111.677621676,
+      "std": 18308.05288010748,
+      "n": 3
+     },
+     "sim_seconds_per_s": {
+      "median": 36860.52527632684,
+      "min": 36578.08800485567,
+      "max": 36921.11677621676,
+      "std": 183.08052880107533,
+      "n": 3
+     },
+     "timestep": 0.01,
+     "success": {
+      "k": 1573,
+      "n": 4096,
+      "rate": 0.384,
+      "lo": 0.3693,
+      "hi": 0.399
+     },
+     "overflow": 0,
+     "unstable": 0,
+     "solver_limit": 0,
+     "vs_shipped": {
+      "flips": 97,
+      "lost": 29,
+      "gained": 68,
+      "difference_ci": [
+       -0.0115,
+       0.0305
+      ]
+     },
+     "cpu_same_setting": {
+      "success": {
+       "k": 1571,
+       "n": 4096,
+       "rate": 0.3835,
+       "lo": 0.3688,
+       "hi": 0.3985
+      },
+      "overflow": 0,
+      "unstable": 0,
+      "solver_limit": 0,
+      "vs_shipped": {
+       "flips": 96,
+       "lost": 26,
+       "gained": 70,
+       "difference_ci": [
+        -0.0103,
+        0.0317
+       ]
+      }
+     }
+    },
+    {
+     "name": "contact tracking every step",
+     "config": {
+      "track": "step"
+     },
+     "gpu_temp_c": "77",
+     "steps_per_s": {
+      "median": 4081796.8360367827,
+      "min": 4075671.6226507057,
+      "max": 4087838.241799801,
+      "std": 6083.357682200717,
+      "n": 3
+     },
+     "sim_seconds_per_s": {
+      "median": 8163.593672073565,
+      "min": 8151.343245301412,
+      "max": 8175.676483599603,
+      "std": 12.166715364401423,
+      "n": 3
+     },
+     "timestep": 0.002,
+     "success": {
+      "k": 1535,
+      "n": 4096,
+      "rate": 0.3748,
+      "lo": 0.3601,
+      "hi": 0.3897
+     },
+     "overflow": 0,
+     "unstable": 0,
+     "solver_limit": 0,
+     "vs_shipped": {
+      "flips": 7,
+      "lost": 3,
+      "gained": 4,
+      "difference_ci": [
+       -0.0207,
+       0.0212
+      ]
+     }
+    }
+   ],
+   "shipped": {
+    "runs": [
+     4092170.7953847013,
+     4106731.332497925,
+     4098424.667369505,
+     4101135.5403487138,
+     4110207.1480425135,
+     4098737.018522828,
+     4088666.097470708,
+     4098520.134139771,
+     4080373.033054942,
+     4121871.407336621,
+     4129871.071530929,
+     4118884.8570911386,
+     4094870.0811906955,
+     4106184.842897298,
+     4098873.5136564067,
+     4107630.166595173,
+     4130712.801917663,
+     4116844.529083873
+    ],
+    "success": {
+     "k": 1534,
+     "n": 4096,
+     "rate": 0.3745,
+     "lo": 0.3598,
+     "hi": 0.3894
+    },
+    "overflow": 0,
+    "unstable": 0,
+    "solver_limit": 0,
+    "steps_per_s": {
+     "median": 4103660.191623006,
+     "min": 4080373.033054942,
+     "max": 4130712.801917663,
+     "std": 13820.086020053765,
+     "n": 18
+    },
+    "sim_seconds_per_s": {
+     "median": 8207.320383246013,
+     "min": 8160.746066109884,
+     "max": 8261.425603835325,
+     "std": 27.640172040107405,
+     "n": 18
+    },
+    "timestep": 0.002
+   },
+   "cpu_shipped": {
+    "success": {
+     "k": 1527,
+     "n": 4096,
+     "rate": 0.3728,
+     "lo": 0.3581,
+     "hi": 0.3877
+    },
+    "overflow": 0,
+    "unstable": 0,
+    "solver_limit": 0
+   }
+  },
+  "stack3": {
+   "steps": [
+    {
+     "name": "direct port",
+     "config": {
+      "lean": false,
+      "disable": [],
+      "reset_forward": true,
+      "fetch": true,
+      "nconmax": 64,
+      "njmax": 256
+     },
+     "gpu_temp_c": "85",
+     "steps_per_s": {
+      "median": 1288051.0825192695,
+      "min": 1284164.6923646915,
+      "max": 1291788.1836988938,
+      "std": 3033.6651880982986,
+      "n": 5
+     },
+     "sim_seconds_per_s": {
+      "median": 2576.102165038539,
+      "min": 2568.329384729383,
+      "max": 2583.5763673977876,
+      "std": 6.067330376196584,
+      "n": 5
+     },
+     "timestep": 0.002,
+     "success": {
+      "k": 4046,
+      "n": 4096,
+      "rate": 0.9878,
+      "lo": 0.9839,
+      "hi": 0.9907
+     },
+     "overflow": 0,
+     "unstable": 0,
+     "solver_limit": 0,
+     "vs_shipped": {
+      "flips": 19,
+      "lost": 6,
+      "gained": 13,
+      "difference_ci": [
+       -0.0033,
+       0.0067
+      ]
+     }
+    },
+    {
+     "name": "observations and rewards stay on the device",
+     "config": {
+      "lean": false,
+      "disable": [],
+      "reset_forward": true,
+      "fetch": false,
+      "nconmax": 64,
+      "njmax": 256
+     },
+     "gpu_temp_c": "86",
+     "steps_per_s": {
+      "median": 1312121.1284757298,
+      "min": 1299617.036160919,
+      "max": 1313883.8385172833,
+      "std": 5891.342402858639,
+      "n": 5
+     },
+     "sim_seconds_per_s": {
+      "median": 2624.2422569514597,
+      "min": 2599.2340723218376,
+      "max": 2627.7676770345665,
+      "std": 11.782684805717324,
+      "n": 5
+     },
+     "timestep": 0.002,
+     "success": {
+      "k": 4045,
+      "n": 4096,
+      "rate": 0.9875,
+      "lo": 0.9837,
+      "hi": 0.9905
+     },
+     "overflow": 0,
+     "unstable": 0,
+     "solver_limit": 0,
+     "vs_shipped": {
+      "flips": 18,
+      "lost": 6,
+      "gained": 12,
+      "difference_ci": [
+       -0.0035,
+       0.0065
+      ]
+     }
+    },
+    {
+     "name": "no visual geometry in the model",
+     "config": {
+      "lean": true,
+      "disable": [],
+      "reset_forward": true,
+      "fetch": false,
+      "nconmax": 64,
+      "njmax": 256
+     },
+     "gpu_temp_c": "85",
+     "steps_per_s": {
+      "median": 1343956.9511254667,
+      "min": 1338549.028658875,
+      "max": 1347302.1390139721,
+      "std": 3529.268734563916,
+      "n": 5
+     },
+     "sim_seconds_per_s": {
+      "median": 2687.9139022509335,
+      "min": 2677.0980573177503,
+      "max": 2694.6042780279445,
+      "std": 7.058537469127808,
+      "n": 5
+     },
+     "timestep": 0.002,
+     "success": {
+      "k": 4047,
+      "n": 4096,
+      "rate": 0.988,
+      "lo": 0.9842,
+      "hi": 0.9909
+     },
+     "overflow": 0,
+     "unstable": 0,
+     "solver_limit": 1,
+     "vs_shipped": {
+      "flips": 20,
+      "lost": 6,
+      "gained": 14,
+      "difference_ci": [
+       -0.003,
+       0.007
+      ]
+     }
+    },
+    {
+     "name": "analytic box-box contacts",
+     "config": {
+      "lean": true,
+      "disable": [
+       "NATIVECCD"
+      ],
+      "reset_forward": true,
+      "fetch": false,
+      "nconmax": 64,
+      "njmax": 256
+     },
+     "gpu_temp_c": "86",
+     "steps_per_s": {
+      "median": 1486076.3982627983,
+      "min": 1484722.483938264,
+      "max": 1491319.8166609802,
+      "std": 2676.830281366441,
+      "n": 5
+     },
+     "sim_seconds_per_s": {
+      "median": 2972.152796525597,
+      "min": 2969.444967876528,
+      "max": 2982.6396333219604,
+      "std": 5.353660562732826,
+      "n": 5
+     },
+     "timestep": 0.002,
+     "success": {
+      "k": 4040,
+      "n": 4096,
+      "rate": 0.9863,
+      "lo": 0.9823,
+      "hi": 0.9895
+     },
+     "overflow": 0,
+     "unstable": 0,
+     "solver_limit": 0,
+     "vs_shipped": {
+      "flips": 3,
+      "lost": 1,
+      "gained": 2,
+      "difference_ci": [
+       -0.0049,
+       0.0054
+      ]
+     }
+    },
+    {
+     "name": "reset inside the graph, no forward pass",
+     "config": {
+      "lean": true,
+      "disable": [
+       "NATIVECCD"
+      ],
+      "reset_forward": false,
+      "fetch": false,
+      "nconmax": 64,
+      "njmax": 256
+     },
+     "gpu_temp_c": "86",
+     "steps_per_s": {
+      "median": 1499699.5987457072,
+      "min": 1496927.0172346055,
+      "max": 1504739.1514064905,
+      "std": 3588.2936789329765,
+      "n": 5
+     },
+     "sim_seconds_per_s": {
+      "median": 2999.3991974914143,
+      "min": 2993.854034469211,
+      "max": 3009.478302812981,
+      "std": 7.176587357865903,
+      "n": 5
+     },
+     "timestep": 0.002,
+     "success": {
+      "k": 4043,
+      "n": 4096,
+      "rate": 0.9871,
+      "lo": 0.9831,
+      "hi": 0.9901
+     },
+     "overflow": 0,
+     "unstable": 0,
+     "solver_limit": 0,
+     "vs_shipped": {
+      "flips": 4,
+      "lost": 0,
+      "gained": 4,
+      "difference_ci": [
+       -0.0041,
+       0.0061
+      ]
+     }
+    },
+    {
+     "name": "buffers sized from measurements",
+     "config": {
+      "lean": true,
+      "disable": [
+       "NATIVECCD"
+      ],
+      "reset_forward": false,
+      "fetch": false,
+      "nconmax": null,
+      "njmax": null
+     },
+     "gpu_temp_c": "85",
+     "steps_per_s": {
+      "median": 1542928.835377134,
+      "min": 1528655.6622951864,
+      "max": 1548790.0428913953,
+      "std": 7462.22972114948,
+      "n": 5
+     },
+     "sim_seconds_per_s": {
+      "median": 3085.857670754268,
+      "min": 3057.311324590373,
+      "max": 3097.580085782791,
+      "std": 14.924459442299057,
+      "n": 5
+     },
+     "timestep": 0.002,
+     "success": {
+      "k": 4042,
+      "n": 4096,
+      "rate": 0.9868,
+      "lo": 0.9828,
+      "hi": 0.9899
+     },
+     "overflow": 0,
+     "unstable": 0,
+     "solver_limit": 0,
+     "vs_shipped": {
+      "flips": 3,
+      "lost": 0,
+      "gained": 3,
+      "difference_ci": [
+       -0.0043,
+       0.0058
+      ]
+     }
+    }
+   ],
+   "options": [
+    {
+     "name": "library default buffers",
+     "config": {
+      "nconmax": 48,
+      "njmax": 64
+     },
+     "gpu_temp_c": "86",
+     "steps_per_s": {
+      "median": 1553666.8792849563,
+      "min": 1551998.9093311618,
+      "max": 1556370.6239293807,
+      "std": 2206.212720073899,
+      "n": 3
+     },
+     "sim_seconds_per_s": {
+      "median": 3107.333758569913,
+      "min": 3103.9978186623234,
+      "max": 3112.741247858761,
+      "std": 4.412425440147745,
+      "n": 3
+     },
+     "timestep": 0.002,
+     "success": {
+      "k": 4042,
+      "n": 4096,
+      "rate": 0.9868,
+      "lo": 0.9828,
+      "hi": 0.9899
+     },
+     "overflow": 4096,
+     "unstable": 0,
+     "solver_limit": 1,
+     "vs_shipped": {
+      "flips": 11,
+      "lost": 4,
+      "gained": 7,
+      "difference_ci": [
+       -0.0043,
+       0.0058
+      ]
+     }
+    },
+    {
+     "name": "10 control ticks per graph",
+     "config": {
+      "graph_ticks": 10
+     },
+     "gpu_temp_c": "86",
+     "steps_per_s": {
+      "median": 1538888.9210827188,
+      "min": 1536539.4650989708,
+      "max": 1543322.741647257,
+      "std": 3444.598403022256,
+      "n": 3
+     },
+     "sim_seconds_per_s": {
+      "median": 3077.7778421654375,
+      "min": 3073.0789301979416,
+      "max": 3086.645483294514,
+      "std": 6.889196806044589,
+      "n": 3
+     },
+     "timestep": 0.002,
+     "success": {
+      "k": 4040,
+      "n": 4096,
+      "rate": 0.9863,
+      "lo": 0.9823,
+      "hi": 0.9895
+     },
+     "overflow": 0,
+     "unstable": 0,
+     "solver_limit": 0,
+     "vs_shipped": {
+      "flips": 3,
+      "lost": 1,
+      "gained": 2,
+      "difference_ci": [
+       -0.0049,
+       0.0054
+      ]
+     }
+    },
+    {
+     "name": "sweep-and-prune broadphase",
+     "config": {
+      "mjw_options": {
+       "broadphase": 1
+      }
+     },
+     "gpu_temp_c": "85",
+     "steps_per_s": {
+      "median": 1512098.884751397,
+      "min": 1510089.8282809723,
+      "max": 1517034.703360983,
+      "std": 3573.7446076686133,
+      "n": 3
+     },
+     "sim_seconds_per_s": {
+      "median": 3024.197769502794,
+      "min": 3020.1796565619447,
+      "max": 3034.069406721966,
+      "std": 7.14748921533727,
+      "n": 3
+     },
+     "timestep": 0.002,
+     "success": {
+      "k": 4041,
+      "n": 4096,
+      "rate": 0.9866,
+      "lo": 0.9826,
+      "hi": 0.9897
+     },
+     "overflow": 0,
+     "unstable": 0,
+     "solver_limit": 0,
+     "vs_shipped": {
+      "flips": 4,
+      "lost": 1,
+      "gained": 3,
+      "difference_ci": [
+       -0.0046,
+       0.0056
+      ]
+     }
+    },
+    {
+     "name": "solver iterations 20 -> 5",
+     "config": {
+      "option": {
+       "iterations": 5
+      }
+     },
+     "gpu_temp_c": "85",
+     "steps_per_s": {
+      "median": 1542056.0690085457,
+      "min": 1540538.608883712,
+      "max": 1546630.5776123735,
+      "std": 3171.2483658633296,
+      "n": 3
+     },
+     "sim_seconds_per_s": {
+      "median": 3084.1121380170916,
+      "min": 3081.077217767424,
+      "max": 3093.261155224747,
+      "std": 6.342496731726738,
+      "n": 3
+     },
+     "timestep": 0.002,
+     "success": {
+      "k": 4042,
+      "n": 4096,
+      "rate": 0.9868,
+      "lo": 0.9828,
+      "hi": 0.9899
+     },
+     "overflow": 0,
+     "unstable": 0,
+     "solver_limit": 2790,
+     "vs_shipped": {
+      "flips": 11,
+      "lost": 4,
+      "gained": 7,
+      "difference_ci": [
+       -0.0043,
+       0.0058
+      ]
+     },
+     "cpu_same_setting": {
+      "success": {
+       "k": 3541,
+       "n": 4096,
+       "rate": 0.8645,
+       "lo": 0.8537,
+       "hi": 0.8746
+      },
+      "overflow": 0,
+      "unstable": 0,
+      "solver_limit": 0,
+      "vs_shipped": {
+       "flips": 511,
+       "lost": 505,
+       "gained": 6,
+       "difference_ci": [
+        -0.1331,
+        -0.1109
+       ]
+      }
+     }
+    },
+    {
+     "name": "solver iterations 20 -> 2",
+     "config": {
+      "option": {
+       "iterations": 2
+      }
+     },
+     "gpu_temp_c": "84",
+     "steps_per_s": {
+      "median": 1583514.9981997844,
+      "min": 1581953.6742394557,
+      "max": 1590641.2219745556,
+      "std": 4631.3116113193855,
+      "n": 3
+     },
+     "sim_seconds_per_s": {
+      "median": 3167.029996399569,
+      "min": 3163.9073484789114,
+      "max": 3181.2824439491114,
+      "std": 9.262623222638842,
+      "n": 3
+     },
+     "timestep": 0.002,
+     "success": {
+      "k": 4047,
+      "n": 4096,
+      "rate": 0.988,
+      "lo": 0.9842,
+      "hi": 0.9909
+     },
+     "overflow": 0,
+     "unstable": 0,
+     "solver_limit": 4096,
+     "vs_shipped": {
+      "flips": 36,
+      "lost": 14,
+      "gained": 22,
+      "difference_ci": [
+       -0.003,
+       0.007
+      ]
+     },
+     "cpu_same_setting": {
+      "success": {
+       "k": 433,
+       "n": 4096,
+       "rate": 0.1057,
+       "lo": 0.0967,
+       "hi": 0.1155
+      },
+      "overflow": 0,
+      "unstable": 4,
+      "solver_limit": 0,
+      "vs_shipped": {
+       "flips": 3609,
+       "lost": 3608,
+       "gained": 1,
+       "difference_ci": [
+        -0.8902,
+        -0.87
+       ]
+      }
+     }
+    },
+    {
+     "name": "solver iterations 20 -> 1",
+     "config": {
+      "option": {
+       "iterations": 1
+      }
+     },
+     "gpu_temp_c": "85",
+     "steps_per_s": {
+      "median": 1598993.9982235006,
+      "min": 1596464.247795244,
+      "max": 1601765.2769459952,
+      "std": 2651.4314701097323,
+      "n": 3
+     },
+     "sim_seconds_per_s": {
+      "median": 3197.987996447001,
+      "min": 3192.928495590488,
+      "max": 3203.5305538919906,
+      "std": 5.302862940219502,
+      "n": 3
+     },
+     "timestep": 0.002,
+     "success": {
+      "k": 4054,
+      "n": 4096,
+      "rate": 0.9897,
+      "lo": 0.9862,
+      "hi": 0.9924
+     },
+     "overflow": 0,
+     "unstable": 0,
+     "solver_limit": 4096,
+     "vs_shipped": {
+      "flips": 47,
+      "lost": 16,
+      "gained": 31,
+      "difference_ci": [
+       -0.0011,
+       0.0085
+      ]
+     },
+     "cpu_same_setting": {
+      "success": {
+       "k": 0,
+       "n": 4096,
+       "rate": 0.0,
+       "lo": 0.0,
+       "hi": 0.0009
+      },
+      "overflow": 0,
+      "unstable": 534,
+      "solver_limit": 0,
+      "vs_shipped": {
+       "flips": 4040,
+       "lost": 4040,
+       "gained": 0,
+       "difference_ci": [
+        -0.9895,
+        -0.9822
+       ]
+      }
+     }
+    },
+    {
+     "name": "line search 10 -> 4",
+     "config": {
+      "option": {
+       "ls_iterations": 4
+      }
+     },
+     "gpu_temp_c": "86",
+     "steps_per_s": {
+      "median": 1541005.4128797927,
+      "min": 1538160.6277797867,
+      "max": 1545611.2090225415,
+      "std": 3759.816512115672,
+      "n": 3
+     },
+     "sim_seconds_per_s": {
+      "median": 3082.0108257595857,
+      "min": 3076.3212555595733,
+      "max": 3091.222418045083,
+      "std": 7.519633024231375,
+      "n": 3
+     },
+     "timestep": 0.002,
+     "success": {
+      "k": 4041,
+      "n": 4096,
+      "rate": 0.9866,
+      "lo": 0.9826,
+      "hi": 0.9897
+     },
+     "overflow": 0,
+     "unstable": 0,
+     "solver_limit": 0,
+     "vs_shipped": {
+      "flips": 2,
+      "lost": 0,
+      "gained": 2,
+      "difference_ci": [
+       -0.0046,
+       0.0056
+      ]
+     },
+     "cpu_same_setting": {
+      "success": {
+       "k": 2930,
+       "n": 4096,
+       "rate": 0.7153,
+       "lo": 0.7013,
+       "hi": 0.7289
+      },
+      "overflow": 0,
+      "unstable": 0,
+      "solver_limit": 0,
+      "vs_shipped": {
+       "flips": 1110,
+       "lost": 1110,
+       "gained": 0,
+       "difference_ci": [
+        -0.2854,
+        -0.2568
+       ]
+      }
+     }
+    },
+    {
+     "name": "CG instead of Newton",
+     "config": {
+      "option": {
+       "solver": "cg"
+      }
+     },
+     "gpu_temp_c": "86",
+     "steps_per_s": {
+      "median": 840352.7394998536,
+      "min": 840059.2134109456,
+      "max": 845118.1543734057,
+      "std": 2839.8421359763033,
+      "n": 3
+     },
+     "sim_seconds_per_s": {
+      "median": 1680.705478999707,
+      "min": 1680.1184268218913,
+      "max": 1690.2363087468116,
+      "std": 5.679684271952664,
+      "n": 3
+     },
+     "timestep": 0.002,
+     "success": {
+      "k": 3928,
+      "n": 4096,
+      "rate": 0.959,
+      "lo": 0.9525,
+      "hi": 0.9646
+     },
+     "overflow": 0,
+     "unstable": 0,
+     "solver_limit": 4096,
+     "vs_shipped": {
+      "flips": 129,
+      "lost": 120,
+      "gained": 9,
+      "difference_ci": [
+       -0.0343,
+       -0.0201
+      ]
+     },
+     "cpu_same_setting": {
+      "success": {
+       "k": 2999,
+       "n": 4096,
+       "rate": 0.7322,
+       "lo": 0.7184,
+       "hi": 0.7455
+      },
+      "overflow": 0,
+      "unstable": 0,
+      "solver_limit": 0,
+      "vs_shipped": {
+       "flips": 1063,
+       "lost": 1052,
+       "gained": 11,
+       "difference_ci": [
+        -0.2683,
+        -0.2402
+       ]
+      }
+     }
+    },
+    {
+     "name": "timestep 2 -> 4 ms",
+     "config": {
+      "option": {
+       "timestep": 0.004
+      }
+     },
+     "gpu_temp_c": "85",
+     "steps_per_s": {
+      "median": 1481127.3950298133,
+      "min": 1480922.2402856215,
+      "max": 1486427.545632602,
+      "std": 3120.95262819963,
+      "n": 3
+     },
+     "sim_seconds_per_s": {
+      "median": 5924.509580119253,
+      "min": 5923.688961142486,
+      "max": 5945.710182530408,
+      "std": 12.483810512798767,
+      "n": 3
+     },
+     "timestep": 0.004,
+     "success": {
+      "k": 4026,
+      "n": 4096,
+      "rate": 0.9829,
+      "lo": 0.9785,
+      "hi": 0.9865
+     },
+     "overflow": 0,
+     "unstable": 0,
+     "solver_limit": 0,
+     "vs_shipped": {
+      "flips": 39,
+      "lost": 26,
+      "gained": 13,
+      "difference_ci": [
+       -0.0086,
+       0.0022
+      ]
+     },
+     "cpu_same_setting": {
+      "success": {
+       "k": 4032,
+       "n": 4096,
+       "rate": 0.9844,
+       "lo": 0.9801,
+       "hi": 0.9877
+      },
+      "overflow": 0,
+      "unstable": 0,
+      "solver_limit": 0,
+      "vs_shipped": {
+       "flips": 32,
+       "lost": 20,
+       "gained": 12,
+       "difference_ci": [
+        -0.0073,
+        0.0033
+       ]
+      }
+     }
+    },
+    {
+     "name": "timestep 2 -> 10 ms",
+     "config": {
+      "option": {
+       "timestep": 0.01
+      }
+     },
+     "gpu_temp_c": "85",
+     "steps_per_s": {
+      "median": 1356093.0400534144,
+      "min": 1355831.2262894285,
+      "max": 1365741.5024450892,
+      "std": 5647.638834829268,
+      "n": 3
+     },
+     "sim_seconds_per_s": {
+      "median": 13560.930400534144,
+      "min": 13558.312262894286,
+      "max": 13657.415024450893,
+      "std": 56.4763883482934,
+      "n": 3
+     },
+     "timestep": 0.01,
+     "success": {
+      "k": 3544,
+      "n": 4096,
+      "rate": 0.8652,
+      "lo": 0.8544,
+      "hi": 0.8754
+     },
+     "overflow": 0,
+     "unstable": 0,
+     "solver_limit": 0,
+     "vs_shipped": {
+      "flips": 527,
+      "lost": 511,
+      "gained": 16,
+      "difference_ci": [
+       -0.1321,
+       -0.1099
+      ]
+     },
+     "cpu_same_setting": {
+      "success": {
+       "k": 3544,
+       "n": 4096,
+       "rate": 0.8652,
+       "lo": 0.8544,
+       "hi": 0.8754
+      },
+      "overflow": 0,
+      "unstable": 0,
+      "solver_limit": 0,
+      "vs_shipped": {
+       "flips": 524,
+       "lost": 510,
+       "gained": 14,
+       "difference_ci": [
+        -0.1323,
+        -0.1102
+       ]
+      }
+     }
+    },
+    {
+     "name": "contact tracking every step",
+     "config": {
+      "track": "step"
+     },
+     "gpu_temp_c": "86",
+     "steps_per_s": {
+      "median": 1530223.568613518,
+      "min": 1528350.0641786652,
+      "max": 1534332.9373431383,
+      "std": 3060.275083647612,
+      "n": 3
+     },
+     "sim_seconds_per_s": {
+      "median": 3060.447137227036,
+      "min": 3056.7001283573304,
+      "max": 3068.6658746862768,
+      "std": 6.120550167295333,
+      "n": 3
+     },
+     "timestep": 0.002,
+     "success": {
+      "k": 4038,
+      "n": 4096,
+      "rate": 0.9858,
+      "lo": 0.9817,
+      "hi": 0.989
+     },
+     "overflow": 0,
+     "unstable": 0,
+     "solver_limit": 0,
+     "vs_shipped": {
+      "flips": 5,
+      "lost": 3,
+      "gained": 2,
+      "difference_ci": [
+       -0.0054,
+       0.0049
+      ]
+     }
+    }
+   ],
+   "shipped": {
+    "runs": [
+     1547994.505110581,
+     1552860.1655270383,
+     1548407.0947894566,
+     1540122.2907931784,
+     1547939.794945876,
+     1542310.310382902,
+     1539691.2835581682,
+     1547489.3603690048,
+     1541861.7778659142,
+     1538104.530218419,
+     1544047.6602634462,
+     1540519.3090114144,
+     1541546.5832789147,
+     1548898.162838084,
+     1542854.8673343086,
+     1533026.2537776497,
+     1540879.840061354,
+     1536057.2170723872
+    ],
+    "success": {
+     "k": 4039,
+     "n": 4096,
+     "rate": 0.9861,
+     "lo": 0.982,
+     "hi": 0.9892
+    },
+    "overflow": 0,
+    "unstable": 0,
+    "solver_limit": 0,
+    "steps_per_s": {
+     "median": 1542086.0441244082,
+     "min": 1533026.2537776497,
+     "max": 1552860.1655270383,
+     "std": 5071.5563523646615,
+     "n": 18
+    },
+    "sim_seconds_per_s": {
+     "median": 3084.172088248816,
+     "min": 3066.0525075552996,
+     "max": 3105.7203310540767,
+     "std": 10.143112704729345,
+     "n": 18
+    },
+    "timestep": 0.002
+   },
+   "cpu_shipped": {
+    "success": {
+     "k": 4040,
+     "n": 4096,
+     "rate": 0.9863,
+     "lo": 0.9823,
+     "hi": 0.9895
+    },
+    "overflow": 0,
+    "unstable": 0,
+    "solver_limit": 0
+   }
+  },
+  "drawer": {
+   "steps": [
+    {
+     "name": "direct port",
+     "config": {
+      "lean": false,
+      "disable": [],
+      "reset_forward": true,
+      "fetch": true,
+      "nconmax": 64,
+      "njmax": 256
+     },
+     "gpu_temp_c": "81",
+     "steps_per_s": {
+      "median": 2386188.467054507,
+      "min": 2381060.3149624593,
+      "max": 2393182.1640599356,
+      "std": 5109.666719600013,
+      "n": 5
+     },
+     "sim_seconds_per_s": {
+      "median": 4772.376934109015,
+      "min": 4762.120629924919,
+      "max": 4786.364328119871,
+      "std": 10.21933343919989,
+      "n": 5
+     },
+     "timestep": 0.002,
+     "success": {
+      "k": 4096,
+      "n": 4096,
+      "rate": 1.0,
+      "lo": 0.9991,
+      "hi": 1.0
+     },
+     "overflow": 0,
+     "unstable": 0,
+     "solver_limit": 0,
+     "vs_shipped": {
+      "flips": 0,
+      "lost": 0,
+      "gained": 0,
+      "difference_ci": [
+       -0.0009,
+       0.0009
+      ]
+     }
+    },
+    {
+     "name": "observations and rewards stay on the device",
+     "config": {
+      "lean": false,
+      "disable": [],
+      "reset_forward": true,
+      "fetch": false,
+      "nconmax": 64,
+      "njmax": 256
+     },
+     "gpu_temp_c": "80",
+     "steps_per_s": {
+      "median": 2484333.44985759,
+      "min": 2481698.373856359,
+      "max": 2492804.9270546436,
+      "std": 4334.090408239731,
+      "n": 5
+     },
+     "sim_seconds_per_s": {
+      "median": 4968.66689971518,
+      "min": 4963.396747712718,
+      "max": 4985.609854109287,
+      "std": 8.668180816479406,
+      "n": 5
+     },
+     "timestep": 0.002,
+     "success": {
+      "k": 4096,
+      "n": 4096,
+      "rate": 1.0,
+      "lo": 0.9991,
+      "hi": 1.0
+     },
+     "overflow": 0,
+     "unstable": 0,
+     "solver_limit": 0,
+     "vs_shipped": {
+      "flips": 0,
+      "lost": 0,
+      "gained": 0,
+      "difference_ci": [
+       -0.0009,
+       0.0009
+      ]
+     }
+    },
+    {
+     "name": "no visual geometry in the model",
+     "config": {
+      "lean": true,
+      "disable": [],
+      "reset_forward": true,
+      "fetch": false,
+      "nconmax": 64,
+      "njmax": 256
+     },
+     "gpu_temp_c": "79",
+     "steps_per_s": {
+      "median": 2624112.132339586,
+      "min": 2621542.252729497,
+      "max": 2625144.9226759346,
+      "std": 1454.584902760596,
+      "n": 5
+     },
+     "sim_seconds_per_s": {
+      "median": 5248.224264679172,
+      "min": 5243.084505458994,
+      "max": 5250.289845351869,
+      "std": 2.909169805521219,
+      "n": 5
+     },
+     "timestep": 0.002,
+     "success": {
+      "k": 4096,
+      "n": 4096,
+      "rate": 1.0,
+      "lo": 0.9991,
+      "hi": 1.0
+     },
+     "overflow": 0,
+     "unstable": 0,
+     "solver_limit": 0,
+     "vs_shipped": {
+      "flips": 0,
+      "lost": 0,
+      "gained": 0,
+      "difference_ci": [
+       -0.0009,
+       0.0009
+      ]
+     }
+    },
+    {
+     "name": "analytic box-box contacts",
+     "config": {
+      "lean": true,
+      "disable": [
+       "NATIVECCD"
+      ],
+      "reset_forward": true,
+      "fetch": false,
+      "nconmax": 64,
+      "njmax": 256
+     },
+     "gpu_temp_c": "81",
+     "steps_per_s": {
+      "median": 2956694.7804566766,
+      "min": 2944403.7729890044,
+      "max": 2961919.347860235,
+      "std": 6804.762584565581,
+      "n": 5
+     },
+     "sim_seconds_per_s": {
+      "median": 5913.389560913353,
+      "min": 5888.807545978009,
+      "max": 5923.838695720469,
+      "std": 13.609525169130858,
+      "n": 5
+     },
+     "timestep": 0.002,
+     "success": {
+      "k": 4096,
+      "n": 4096,
+      "rate": 1.0,
+      "lo": 0.9991,
+      "hi": 1.0
+     },
+     "overflow": 0,
+     "unstable": 0,
+     "solver_limit": 0,
+     "vs_shipped": {
+      "flips": 0,
+      "lost": 0,
+      "gained": 0,
+      "difference_ci": [
+       -0.0009,
+       0.0009
+      ]
+     }
+    },
+    {
+     "name": "reset inside the graph, no forward pass",
+     "config": {
+      "lean": true,
+      "disable": [
+       "NATIVECCD"
+      ],
+      "reset_forward": false,
+      "fetch": false,
+      "nconmax": 64,
+      "njmax": 256
+     },
+     "gpu_temp_c": "80",
+     "steps_per_s": {
+      "median": 3019252.730154436,
+      "min": 3013142.149414746,
+      "max": 3023135.3640233707,
+      "std": 3584.0044447188748,
+      "n": 5
+     },
+     "sim_seconds_per_s": {
+      "median": 6038.505460308872,
+      "min": 6026.284298829492,
+      "max": 6046.270728046741,
+      "std": 7.1680088894376155,
+      "n": 5
+     },
+     "timestep": 0.002,
+     "success": {
+      "k": 4096,
+      "n": 4096,
+      "rate": 1.0,
+      "lo": 0.9991,
+      "hi": 1.0
+     },
+     "overflow": 0,
+     "unstable": 0,
+     "solver_limit": 0,
+     "vs_shipped": {
+      "flips": 0,
+      "lost": 0,
+      "gained": 0,
+      "difference_ci": [
+       -0.0009,
+       0.0009
+      ]
+     }
+    },
+    {
+     "name": "buffers sized from measurements",
+     "config": {
+      "lean": true,
+      "disable": [
+       "NATIVECCD"
+      ],
+      "reset_forward": false,
+      "fetch": false,
+      "nconmax": null,
+      "njmax": null
+     },
+     "gpu_temp_c": "83",
+     "steps_per_s": {
+      "median": 3324089.399956386,
+      "min": 3314538.7213752824,
+      "max": 3334605.2706641853,
+      "std": 8276.209823511015,
+      "n": 5
+     },
+     "sim_seconds_per_s": {
+      "median": 6648.178799912772,
+      "min": 6629.077442750565,
+      "max": 6669.210541328371,
+      "std": 16.55241964702203,
+      "n": 5
+     },
+     "timestep": 0.002,
+     "success": {
+      "k": 4096,
+      "n": 4096,
+      "rate": 1.0,
+      "lo": 0.9991,
+      "hi": 1.0
+     },
+     "overflow": 0,
+     "unstable": 0,
+     "solver_limit": 0,
+     "vs_shipped": {
+      "flips": 0,
+      "lost": 0,
+      "gained": 0,
+      "difference_ci": [
+       -0.0009,
+       0.0009
+      ]
+     }
+    }
+   ],
+   "options": [
+    {
+     "name": "library default buffers",
+     "config": {
+      "nconmax": 48,
+      "njmax": 64
+     },
+     "gpu_temp_c": "81",
+     "steps_per_s": {
+      "median": 3433260.9436618504,
+      "min": 3423128.690967531,
+      "max": 3440178.596795955,
+      "std": 8575.311056588265,
+      "n": 3
+     },
+     "sim_seconds_per_s": {
+      "median": 6866.521887323701,
+      "min": 6846.257381935062,
+      "max": 6880.357193591911,
+      "std": 17.150622113176727,
+      "n": 3
+     },
+     "timestep": 0.002,
+     "success": {
+      "k": 4096,
+      "n": 4096,
+      "rate": 1.0,
+      "lo": 0.9991,
+      "hi": 1.0
+     },
+     "overflow": 0,
+     "unstable": 0,
+     "solver_limit": 0,
+     "vs_shipped": {
+      "flips": 0,
+      "lost": 0,
+      "gained": 0,
+      "difference_ci": [
+       -0.0009,
+       0.0009
+      ]
+     }
+    },
+    {
+     "name": "10 control ticks per graph",
+     "config": {
+      "graph_ticks": 10
+     },
+     "gpu_temp_c": "80",
+     "steps_per_s": {
+      "median": 3356707.9448322207,
+      "min": 3343281.392882577,
+      "max": 3360413.3255003467,
+      "std": 9013.926802195181,
+      "n": 3
+     },
+     "sim_seconds_per_s": {
+      "median": 6713.415889664441,
+      "min": 6686.562785765154,
+      "max": 6720.826651000693,
+      "std": 18.02785360439028,
+      "n": 3
+     },
+     "timestep": 0.002,
+     "success": {
+      "k": 4096,
+      "n": 4096,
+      "rate": 1.0,
+      "lo": 0.9991,
+      "hi": 1.0
+     },
+     "overflow": 0,
+     "unstable": 0,
+     "solver_limit": 0,
+     "vs_shipped": {
+      "flips": 0,
+      "lost": 0,
+      "gained": 0,
+      "difference_ci": [
+       -0.0009,
+       0.0009
+      ]
+     }
+    },
+    {
+     "name": "sweep-and-prune broadphase",
+     "config": {
+      "mjw_options": {
+       "broadphase": 1
+      }
+     },
+     "gpu_temp_c": "81",
+     "steps_per_s": {
+      "median": 3235919.229601415,
+      "min": 3233757.91733708,
+      "max": 3244984.3063708614,
+      "std": 5956.4908332245595,
+      "n": 3
+     },
+     "sim_seconds_per_s": {
+      "median": 6471.83845920283,
+      "min": 6467.51583467416,
+      "max": 6489.968612741723,
+      "std": 11.912981666449056,
+      "n": 3
+     },
+     "timestep": 0.002,
+     "success": {
+      "k": 4096,
+      "n": 4096,
+      "rate": 1.0,
+      "lo": 0.9991,
+      "hi": 1.0
+     },
+     "overflow": 0,
+     "unstable": 0,
+     "solver_limit": 0,
+     "vs_shipped": {
+      "flips": 0,
+      "lost": 0,
+      "gained": 0,
+      "difference_ci": [
+       -0.0009,
+       0.0009
+      ]
+     }
+    },
+    {
+     "name": "solver iterations 20 -> 5",
+     "config": {
+      "option": {
+       "iterations": 5
+      }
+     },
+     "gpu_temp_c": "82",
+     "steps_per_s": {
+      "median": 3240028.532243474,
+      "min": 3075284.9136309037,
+      "max": 3341162.2262867,
+      "std": 134200.86272043915,
+      "n": 3
+     },
+     "sim_seconds_per_s": {
+      "median": 6480.057064486948,
+      "min": 6150.569827261807,
+      "max": 6682.3244525734,
+      "std": 268.4017254408782,
+      "n": 3
+     },
+     "timestep": 0.002,
+     "success": {
+      "k": 4096,
+      "n": 4096,
+      "rate": 1.0,
+      "lo": 0.9991,
+      "hi": 1.0
+     },
+     "overflow": 0,
+     "unstable": 0,
+     "solver_limit": 628,
+     "vs_shipped": {
+      "flips": 0,
+      "lost": 0,
+      "gained": 0,
+      "difference_ci": [
+       -0.0009,
+       0.0009
+      ]
+     },
+     "cpu_same_setting": {
+      "success": {
+       "k": 4096,
+       "n": 4096,
+       "rate": 1.0,
+       "lo": 0.9991,
+       "hi": 1.0
+      },
+      "overflow": 0,
+      "unstable": 0,
+      "solver_limit": 0,
+      "vs_shipped": {
+       "flips": 0,
+       "lost": 0,
+       "gained": 0,
+       "difference_ci": [
+        -0.0009,
+        0.0009
+       ]
+      }
+     }
+    },
+    {
+     "name": "solver iterations 20 -> 2",
+     "config": {
+      "option": {
+       "iterations": 2
+      }
+     },
+     "gpu_temp_c": "84",
+     "steps_per_s": {
+      "median": 3654573.373907689,
+      "min": 3647531.519988686,
+      "max": 3660363.1392298555,
+      "std": 6425.982952730489,
+      "n": 3
+     },
+     "sim_seconds_per_s": {
+      "median": 7309.146747815378,
+      "min": 7295.063039977372,
+      "max": 7320.7262784597115,
+      "std": 12.851965905461165,
+      "n": 3
+     },
+     "timestep": 0.002,
+     "success": {
+      "k": 4096,
+      "n": 4096,
+      "rate": 1.0,
+      "lo": 0.9991,
+      "hi": 1.0
+     },
+     "overflow": 0,
+     "unstable": 0,
+     "solver_limit": 4096,
+     "vs_shipped": {
+      "flips": 0,
+      "lost": 0,
+      "gained": 0,
+      "difference_ci": [
+       -0.0009,
+       0.0009
+      ]
+     },
+     "cpu_same_setting": {
+      "success": {
+       "k": 4094,
+       "n": 4096,
+       "rate": 0.9995,
+       "lo": 0.9982,
+       "hi": 0.9999
+      },
+      "overflow": 0,
+      "unstable": 0,
+      "solver_limit": 0,
+      "vs_shipped": {
+       "flips": 2,
+       "lost": 2,
+       "gained": 0,
+       "difference_ci": [
+        -0.0018,
+        0.0005
+       ]
+      }
+     }
+    },
+    {
+     "name": "solver iterations 20 -> 1",
+     "config": {
+      "option": {
+       "iterations": 1
+      }
+     },
+     "gpu_temp_c": "82",
+     "steps_per_s": {
+      "median": 3880107.8273575823,
+      "min": 3879652.5503782495,
+      "max": 3881862.101732253,
+      "std": 1166.681397205783,
+      "n": 3
+     },
+     "sim_seconds_per_s": {
+      "median": 7760.215654715164,
+      "min": 7759.305100756499,
+      "max": 7763.724203464506,
+      "std": 2.333362794411439,
+      "n": 3
+     },
+     "timestep": 0.002,
+     "success": {
+      "k": 4096,
+      "n": 4096,
+      "rate": 1.0,
+      "lo": 0.9991,
+      "hi": 1.0
+     },
+     "overflow": 0,
+     "unstable": 0,
+     "solver_limit": 4096,
+     "vs_shipped": {
+      "flips": 0,
+      "lost": 0,
+      "gained": 0,
+      "difference_ci": [
+       -0.0009,
+       0.0009
+      ]
+     },
+     "cpu_same_setting": {
+      "success": {
+       "k": 2544,
+       "n": 4096,
+       "rate": 0.6211,
+       "lo": 0.6061,
+       "hi": 0.6358
+      },
+      "overflow": 0,
+      "unstable": 1425,
+      "solver_limit": 0,
+      "vs_shipped": {
+       "flips": 1552,
+       "lost": 1552,
+       "gained": 0,
+       "difference_ci": [
+        -0.3939,
+        -0.3641
+       ]
+      }
+     }
+    },
+    {
+     "name": "line search 10 -> 4",
+     "config": {
+      "option": {
+       "ls_iterations": 4
+      }
+     },
+     "gpu_temp_c": "81",
+     "steps_per_s": {
+      "median": 3358868.684559115,
+      "min": 3357427.199026337,
+      "max": 3367031.963305922,
+      "std": 5179.58327322573,
+      "n": 3
+     },
+     "sim_seconds_per_s": {
+      "median": 6717.73736911823,
+      "min": 6714.854398052674,
+      "max": 6734.063926611844,
+      "std": 10.359166546451362,
+      "n": 3
+     },
+     "timestep": 0.002,
+     "success": {
+      "k": 4096,
+      "n": 4096,
+      "rate": 1.0,
+      "lo": 0.9991,
+      "hi": 1.0
+     },
+     "overflow": 0,
+     "unstable": 0,
+     "solver_limit": 0,
+     "vs_shipped": {
+      "flips": 0,
+      "lost": 0,
+      "gained": 0,
+      "difference_ci": [
+       -0.0009,
+       0.0009
+      ]
+     },
+     "cpu_same_setting": {
+      "success": {
+       "k": 3644,
+       "n": 4096,
+       "rate": 0.8896,
+       "lo": 0.8797,
+       "hi": 0.8989
+      },
+      "overflow": 0,
+      "unstable": 0,
+      "solver_limit": 0,
+      "vs_shipped": {
+       "flips": 452,
+       "lost": 452,
+       "gained": 0,
+       "difference_ci": [
+        -0.1203,
+        -0.1011
+       ]
+      }
+     }
+    },
+    {
+     "name": "CG instead of Newton",
+     "config": {
+      "option": {
+       "solver": "cg"
+      }
+     },
+     "gpu_temp_c": "82",
+     "steps_per_s": {
+      "median": 1812051.261084712,
+      "min": 1810363.1786065493,
+      "max": 1814766.7364974285,
+      "std": 2221.664213619762,
+      "n": 3
+     },
+     "sim_seconds_per_s": {
+      "median": 3624.1025221694244,
+      "min": 3620.7263572130987,
+      "max": 3629.533472994857,
+      "std": 4.443328427239553,
+      "n": 3
+     },
+     "timestep": 0.002,
+     "success": {
+      "k": 4096,
+      "n": 4096,
+      "rate": 1.0,
+      "lo": 0.9991,
+      "hi": 1.0
+     },
+     "overflow": 0,
+     "unstable": 0,
+     "solver_limit": 3950,
+     "vs_shipped": {
+      "flips": 0,
+      "lost": 0,
+      "gained": 0,
+      "difference_ci": [
+       -0.0009,
+       0.0009
+      ]
+     },
+     "cpu_same_setting": {
+      "success": {
+       "k": 4096,
+       "n": 4096,
+       "rate": 1.0,
+       "lo": 0.9991,
+       "hi": 1.0
+      },
+      "overflow": 0,
+      "unstable": 0,
+      "solver_limit": 0,
+      "vs_shipped": {
+       "flips": 0,
+       "lost": 0,
+       "gained": 0,
+       "difference_ci": [
+        -0.0009,
+        0.0009
+       ]
+      }
+     }
+    },
+    {
+     "name": "timestep 2 -> 4 ms",
+     "config": {
+      "option": {
+       "timestep": 0.004
+      }
+     },
+     "gpu_temp_c": "82",
+     "steps_per_s": {
+      "median": 3135578.321625293,
+      "min": 3132527.5379663603,
+      "max": 3143196.0926733846,
+      "std": 5494.782012836056,
+      "n": 3
+     },
+     "sim_seconds_per_s": {
+      "median": 12542.313286501174,
+      "min": 12530.110151865441,
+      "max": 12572.784370693538,
+      "std": 21.979128051344016,
+      "n": 3
+     },
+     "timestep": 0.004,
+     "success": {
+      "k": 4096,
+      "n": 4096,
+      "rate": 1.0,
+      "lo": 0.9991,
+      "hi": 1.0
+     },
+     "overflow": 0,
+     "unstable": 0,
+     "solver_limit": 0,
+     "vs_shipped": {
+      "flips": 0,
+      "lost": 0,
+      "gained": 0,
+      "difference_ci": [
+       -0.0009,
+       0.0009
+      ]
+     },
+     "cpu_same_setting": {
+      "success": {
+       "k": 4096,
+       "n": 4096,
+       "rate": 1.0,
+       "lo": 0.9991,
+       "hi": 1.0
+      },
+      "overflow": 0,
+      "unstable": 0,
+      "solver_limit": 0,
+      "vs_shipped": {
+       "flips": 0,
+       "lost": 0,
+       "gained": 0,
+       "difference_ci": [
+        -0.0009,
+        0.0009
+       ]
+      }
+     }
+    },
+    {
+     "name": "timestep 2 -> 10 ms",
+     "config": {
+      "option": {
+       "timestep": 0.01
+      }
+     },
+     "gpu_temp_c": "82",
+     "steps_per_s": {
+      "median": 2879290.84950531,
+      "min": 2864976.5212645805,
+      "max": 2887976.6754644606,
+      "std": 11614.29190548051,
+      "n": 3
+     },
+     "sim_seconds_per_s": {
+      "median": 28792.9084950531,
+      "min": 28649.765212645805,
+      "max": 28879.766754644606,
+      "std": 116.14291905480533,
+      "n": 3
+     },
+     "timestep": 0.01,
+     "success": {
+      "k": 4096,
+      "n": 4096,
+      "rate": 1.0,
+      "lo": 0.9991,
+      "hi": 1.0
+     },
+     "overflow": 0,
+     "unstable": 0,
+     "solver_limit": 0,
+     "vs_shipped": {
+      "flips": 0,
+      "lost": 0,
+      "gained": 0,
+      "difference_ci": [
+       -0.0009,
+       0.0009
+      ]
+     },
+     "cpu_same_setting": {
+      "success": {
+       "k": 4096,
+       "n": 4096,
+       "rate": 1.0,
+       "lo": 0.9991,
+       "hi": 1.0
+      },
+      "overflow": 0,
+      "unstable": 0,
+      "solver_limit": 0,
+      "vs_shipped": {
+       "flips": 0,
+       "lost": 0,
+       "gained": 0,
+       "difference_ci": [
+        -0.0009,
+        0.0009
+       ]
+      }
+     }
+    },
+    {
+     "name": "contact tracking every step",
+     "config": {
+      "track": "step"
+     },
+     "gpu_temp_c": "80",
+     "steps_per_s": {
+      "median": 3345805.804335514,
+      "min": 3341890.879226471,
+      "max": 3354192.4290472274,
+      "std": 6284.77314171711,
+      "n": 3
+     },
+     "sim_seconds_per_s": {
+      "median": 6691.611608671028,
+      "min": 6683.781758452942,
+      "max": 6708.384858094455,
+      "std": 12.569546283434198,
+      "n": 3
+     },
+     "timestep": 0.002,
+     "success": {
+      "k": 4096,
+      "n": 4096,
+      "rate": 1.0,
+      "lo": 0.9991,
+      "hi": 1.0
+     },
+     "overflow": 0,
+     "unstable": 0,
+     "solver_limit": 0,
+     "vs_shipped": {
+      "flips": 0,
+      "lost": 0,
+      "gained": 0,
+      "difference_ci": [
+       -0.0009,
+       0.0009
+      ]
+     }
+    }
+   ],
+   "shipped": {
+    "runs": [
+     3353352.298031506,
+     3360361.12215332,
+     3354438.770471806,
+     3307634.3829398947,
+     3317516.0587150045,
+     3325081.4123922624,
+     3359468.4163710135,
+     3364620.9798993766,
+     3368486.5940617085,
+     3355033.085906717,
+     3359278.626326204,
+     3364701.490652107,
+     3367171.5457378463,
+     3372468.097545969,
+     3376099.6577895544,
+     3359785.740167767,
+     3364544.4544557263,
+     3371232.5836643805
+    ],
+    "success": {
+     "k": 4096,
+     "n": 4096,
+     "rate": 1.0,
+     "lo": 0.9991,
+     "hi": 1.0
+    },
+    "overflow": 0,
+    "unstable": 0,
+    "solver_limit": 0,
+    "steps_per_s": {
+     "median": 3360073.431160543,
+     "min": 3307634.3829398947,
+     "max": 3376099.6577895544,
+     "std": 19175.959371552803,
+     "n": 18
+    },
+    "sim_seconds_per_s": {
+     "median": 6720.146862321088,
+     "min": 6615.2687658797895,
+     "max": 6752.199315579109,
+     "std": 38.35191874310563,
+     "n": 18
+    },
+    "timestep": 0.002
+   },
+   "cpu_shipped": {
+    "success": {
+     "k": 4096,
+     "n": 4096,
+     "rate": 1.0,
+     "lo": 0.9991,
+     "hi": 1.0
+    },
+    "overflow": 0,
+    "unstable": 0,
+    "solver_limit": 0
+   }
+  }
+ },
+ "cpu_system": {
+  "time": "2026-12-25T11:59:40",
+  "python": "3.12.3",
+  "packages": {
+   "mujoco": "4.1.0",
+   "mujoco-mjx": "4.1.0",
+   "mujoco-warp": "4.1.0",
+   "warp-lang": "1.20.1",
+   "jax": "0.12.1",
+   "numpy": "2.5.5"
+  },
+  "cpu": "AMD Ryzen 5 8645HS w/ Radeon 760M Graphics",
+  "logical_cpus": 12,
+  "load_avg": [
+   1.14,
+   1.97,
+   2.89
+  ],
+  "gpu": {
+   "name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+   "driver": "610.91",
+   "memory_total_mb": "6141",
+   "memory_used_mb": "761",
+   "utilization_pct": "33",
+   "sm_clock_mhz": "510",
+   "temp_c": "54",
+   "power_w": "7.11"
+  }
+ }
+}

@@ -1,0 +1,5212 @@
+{
+ "rules": [
+  {
+   "time": "2026-12-25T08:48",
+   "rule": "A point is marked disturbed if one non-System Windows process used at least one core (0.95 or more in the 15 s log, where a saturated core reads 0.98-0.99) in more than 25 % of the samples between the end of the previous point and the end of this one. Marked points stay on record. A marked point that is a headline candidate or decides a crossover is repeated once at the end, and both values are reported. Applies to all points of the session."
+  },
+  {
+   "time": "2026-12-25T08:59 to 09:20",
+   "rule": "Stop rule changed: the 2 core, 2 minute limit counts Windows load outside WSL without the kernel System process, which carries load from the GPU points themselves. Before, it was included."
+  }
+ ],
+ "pauses": [
+  "08:50:49 to 09:20:34",
+  "10:06:31 to 10:20:44"
+ ],
+ "notes": [
+  "From 08:45 to 08:49 two unrelated scripts used one core of the machine.",
+  "drawer, C MuJoCo, 768 environments ran in the same minutes and reached 617k steps/s against 746k in the tuning run. It is not marked, because the 12 workers left the other process slightly less than a full core. The best pool of the comparison comes from the tuning run and is not affected.",
+  "drawer, MuJoCo Warp, 128 environments is next to the crossover and was repeated once at the end (scaling_repeats.json)."
+ ],
+ "points": [
+  {
+   "end": "08:26:23",
+   "point": "peg_in_hole cpu N=64 w=1",
+   "samples": 1,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.29,
+    "mean": 0.29,
+    "max": 0.29
+   },
+   "cpu_mhz": {
+    "min": 4473.0,
+    "mean": 4473.0,
+    "max": 4473.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 210.0,
+    "max": 210.0
+   },
+   "gpu_c": {
+    "min": 56.0,
+    "mean": 56.0,
+    "max": 56.0
+   },
+   "gpu_w": {
+    "min": 3.97,
+    "mean": 3.97,
+    "max": 3.97
+   }
+  },
+  {
+   "end": "08:26:31",
+   "point": "peg_in_hole cpu N=256 w=4",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.29,
+    "mean": 0.29,
+    "max": 0.29
+   },
+   "cpu_mhz": {
+    "min": 4344.0,
+    "mean": 4408.5,
+    "max": 4473.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 210.0,
+    "max": 210.0
+   },
+   "gpu_c": {
+    "min": 56.0,
+    "mean": 57.0,
+    "max": 58.0
+   },
+   "gpu_w": {
+    "min": 3.97,
+    "mean": 4.04,
+    "max": 4.11
+   }
+  },
+  {
+   "end": "08:26:44",
+   "point": "peg_in_hole cpu N=512 w=8",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.29,
+    "mean": 0.42,
+    "max": 0.55
+   },
+   "cpu_mhz": {
+    "min": 4258.0,
+    "mean": 4301.0,
+    "max": 4344.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 210.0,
+    "max": 210.0
+   },
+   "gpu_c": {
+    "min": 58.0,
+    "mean": 59.0,
+    "max": 60.0
+   },
+   "gpu_w": {
+    "min": 4.11,
+    "mean": 4.13,
+    "max": 4.16
+   }
+  },
+  {
+   "end": "08:27:01",
+   "point": "peg_in_hole cpu N=768 w=12",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.55,
+    "mean": 0.56,
+    "max": 0.56
+   },
+   "cpu_mhz": {
+    "min": 4258.0,
+    "mean": 4301.0,
+    "max": 4344.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 210.0,
+    "max": 210.0
+   },
+   "gpu_c": {
+    "min": 60.0,
+    "mean": 60.5,
+    "max": 61.0
+   },
+   "gpu_w": {
+    "min": 4.16,
+    "mean": 4.21,
+    "max": 4.27
+   }
+  },
+  {
+   "end": "08:27:09",
+   "point": "peg_in_hole cpu N=256 w=8",
+   "samples": 1,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.56,
+    "mean": 0.56,
+    "max": 0.56
+   },
+   "cpu_mhz": {
+    "min": 4344.0,
+    "mean": 4344.0,
+    "max": 4344.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 210.0,
+    "max": 210.0
+   },
+   "gpu_c": {
+    "min": 61.0,
+    "mean": 61.0,
+    "max": 61.0
+   },
+   "gpu_w": {
+    "min": 4.27,
+    "mean": 4.27,
+    "max": 4.27
+   }
+  },
+  {
+   "end": "08:27:31",
+   "point": "peg_in_hole cpu N=1024 w=8",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.32,
+    "mean": 0.44,
+    "max": 0.56
+   },
+   "cpu_mhz": {
+    "min": 4258.0,
+    "mean": 4301.0,
+    "max": 4344.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 210.0,
+    "max": 210.0
+   },
+   "gpu_c": {
+    "min": 61.0,
+    "mean": 61.0,
+    "max": 61.0
+   },
+   "gpu_w": {
+    "min": 4.26,
+    "mean": 4.26,
+    "max": 4.27
+   }
+  },
+  {
+   "end": "08:27:42",
+   "point": "peg_in_hole cpu N=384 w=12",
+   "samples": 1,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.57,
+    "mean": 0.57,
+    "max": 0.57
+   },
+   "cpu_mhz": {
+    "min": 4602.0,
+    "mean": 4602.0,
+    "max": 4602.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 210.0,
+    "max": 210.0
+   },
+   "gpu_c": {
+    "min": 62.0,
+    "mean": 62.0,
+    "max": 62.0
+   },
+   "gpu_w": {
+    "min": 4.27,
+    "mean": 4.27,
+    "max": 4.27
+   }
+  },
+  {
+   "end": "08:28:11",
+   "point": "peg_in_hole cpu N=1536 w=12",
+   "samples": 3,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.46,
+    "mean": 0.56,
+    "max": 0.64
+   },
+   "cpu_mhz": {
+    "min": 4086.0,
+    "mean": 4286.67,
+    "max": 4602.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 210.0,
+    "max": 210.0
+   },
+   "gpu_c": {
+    "min": 61.0,
+    "mean": 61.67,
+    "max": 62.0
+   },
+   "gpu_w": {
+    "min": 4.25,
+    "mean": 4.27,
+    "max": 4.3
+   }
+  },
+  {
+   "end": "08:28:39",
+   "point": "stack3 cpu N=64 w=1",
+   "samples": 3,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.31,
+    "mean": 0.58,
+    "max": 0.8
+   },
+   "cpu_mhz": {
+    "min": 4086.0,
+    "mean": 4301.0,
+    "max": 4430.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 210.0,
+    "max": 210.0
+   },
+   "gpu_c": {
+    "min": 59.0,
+    "mean": 59.67,
+    "max": 61.0
+   },
+   "gpu_w": {
+    "min": 4.06,
+    "mean": 4.33,
+    "max": 4.69
+   }
+  },
+  {
+   "end": "08:29:12",
+   "point": "stack3 cpu N=256 w=4",
+   "samples": 3,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.31,
+    "mean": 0.42,
+    "max": 0.48
+   },
+   "cpu_mhz": {
+    "min": 4258.0,
+    "mean": 4372.67,
+    "max": 4473.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 210.0,
+    "max": 210.0
+   },
+   "gpu_c": {
+    "min": 59.0,
+    "mean": 59.0,
+    "max": 59.0
+   },
+   "gpu_w": {
+    "min": 4.1,
+    "mean": 4.32,
+    "max": 4.69
+   }
+  },
+  {
+   "end": "08:29:57",
+   "point": "stack3 cpu N=512 w=8",
+   "samples": 4,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.21,
+    "mean": 0.39,
+    "max": 0.6
+   },
+   "cpu_mhz": {
+    "min": 4172.0,
+    "mean": 4225.75,
+    "max": 4258.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 210.0,
+    "max": 210.0
+   },
+   "gpu_c": {
+    "min": 59.0,
+    "mean": 59.75,
+    "max": 60.0
+   },
+   "gpu_w": {
+    "min": 4.12,
+    "mean": 4.16,
+    "max": 4.19
+   }
+  },
+  {
+   "end": "08:30:58",
+   "point": "stack3 cpu N=768 w=12",
+   "samples": 5,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.27,
+    "mean": 0.36,
+    "max": 0.6
+   },
+   "cpu_mhz": {
+    "min": 4129.0,
+    "mean": 4163.4,
+    "max": 4215.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 210.0,
+    "max": 210.0
+   },
+   "gpu_c": {
+    "min": 60.0,
+    "mean": 60.8,
+    "max": 61.0
+   },
+   "gpu_w": {
+    "min": 4.19,
+    "mean": 4.24,
+    "max": 4.26
+   }
+  },
+  {
+   "end": "08:31:23",
+   "point": "stack3 cpu N=256 w=8",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.36,
+    "mean": 0.41,
+    "max": 0.47
+   },
+   "cpu_mhz": {
+    "min": 4215.0,
+    "mean": 4236.5,
+    "max": 4258.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 210.0,
+    "max": 210.0
+   },
+   "gpu_c": {
+    "min": 61.0,
+    "mean": 61.0,
+    "max": 61.0
+   },
+   "gpu_w": {
+    "min": 4.26,
+    "mean": 4.27,
+    "max": 4.28
+   }
+  },
+  {
+   "end": "08:32:48",
+   "point": "stack3 cpu N=1024 w=8",
+   "samples": 7,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.24,
+    "mean": 0.33,
+    "max": 0.47
+   },
+   "cpu_mhz": {
+    "min": 4129.0,
+    "mean": 4190.43,
+    "max": 4258.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 210.0,
+    "max": 210.0
+   },
+   "gpu_c": {
+    "min": 61.0,
+    "mean": 61.0,
+    "max": 61.0
+   },
+   "gpu_w": {
+    "min": 3.93,
+    "mean": 4.2,
+    "max": 4.28
+   }
+  },
+  {
+   "end": "08:33:22",
+   "point": "stack3 cpu N=384 w=12",
+   "samples": 3,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.33,
+    "mean": 0.39,
+    "max": 0.43
+   },
+   "cpu_mhz": {
+    "min": 4129.0,
+    "mean": 4157.67,
+    "max": 4215.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 210.0,
+    "max": 210.0
+   },
+   "gpu_c": {
+    "min": 61.0,
+    "mean": 61.33,
+    "max": 62.0
+   },
+   "gpu_w": {
+    "min": 4.23,
+    "mean": 4.24,
+    "max": 4.26
+   }
+  },
+  {
+   "end": "08:35:16",
+   "point": "stack3 cpu N=1536 w=12",
+   "samples": 8,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.27,
+    "mean": 0.33,
+    "max": 0.43
+   },
+   "cpu_mhz": {
+    "min": 4086.0,
+    "mean": 4150.5,
+    "max": 4215.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 210.0,
+    "max": 210.0
+   },
+   "gpu_c": {
+    "min": 57.0,
+    "mean": 60.38,
+    "max": 62.0
+   },
+   "gpu_w": {
+    "min": 3.95,
+    "mean": 4.18,
+    "max": 4.31
+   }
+  },
+  {
+   "end": "08:35:26",
+   "point": "drawer cpu N=64 w=1",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.38,
+    "mean": 0.61,
+    "max": 0.84
+   },
+   "cpu_mhz": {
+    "min": 4215.0,
+    "mean": 4322.5,
+    "max": 4430.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 210.0,
+    "max": 210.0
+   },
+   "gpu_c": {
+    "min": 56.0,
+    "mean": 56.5,
+    "max": 57.0
+   },
+   "gpu_w": {
+    "min": 3.94,
+    "mean": 3.95,
+    "max": 3.95
+   }
+  },
+  {
+   "end": "08:35:38",
+   "point": "drawer cpu N=256 w=4",
+   "samples": 1,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.84,
+    "mean": 0.84,
+    "max": 0.84
+   },
+   "cpu_mhz": {
+    "min": 4430.0,
+    "mean": 4430.0,
+    "max": 4430.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 210.0,
+    "max": 210.0
+   },
+   "gpu_c": {
+    "min": 56.0,
+    "mean": 56.0,
+    "max": 56.0
+   },
+   "gpu_w": {
+    "min": 3.94,
+    "mean": 3.94,
+    "max": 3.94
+   }
+  },
+  {
+   "end": "08:35:55",
+   "point": "drawer cpu N=512 w=8",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.47,
+    "mean": 0.53,
+    "max": 0.6
+   },
+   "cpu_mhz": {
+    "min": 4258.0,
+    "mean": 4301.0,
+    "max": 4344.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 210.0,
+    "max": 210.0
+   },
+   "gpu_c": {
+    "min": 56.0,
+    "mean": 56.0,
+    "max": 56.0
+   },
+   "gpu_w": {
+    "min": 4.0,
+    "mean": 4.0,
+    "max": 4.01
+   }
+  },
+  {
+   "end": "08:36:18",
+   "point": "drawer cpu N=768 w=12",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.37,
+    "mean": 0.48,
+    "max": 0.6
+   },
+   "cpu_mhz": {
+    "min": 4258.0,
+    "mean": 4322.5,
+    "max": 4387.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 210.0,
+    "max": 210.0
+   },
+   "gpu_c": {
+    "min": 56.0,
+    "mean": 56.0,
+    "max": 56.0
+   },
+   "gpu_w": {
+    "min": 4.0,
+    "mean": 4.02,
+    "max": 4.04
+   }
+  },
+  {
+   "end": "08:36:28",
+   "point": "drawer cpu N=256 w=8",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.37,
+    "mean": 0.55,
+    "max": 0.73
+   },
+   "cpu_mhz": {
+    "min": 4344.0,
+    "mean": 4365.5,
+    "max": 4387.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 210.0,
+    "max": 210.0
+   },
+   "gpu_c": {
+    "min": 56.0,
+    "mean": 56.0,
+    "max": 56.0
+   },
+   "gpu_w": {
+    "min": 4.01,
+    "mean": 4.03,
+    "max": 4.04
+   }
+  },
+  {
+   "end": "08:36:57",
+   "point": "drawer cpu N=1024 w=8",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.34,
+    "mean": 0.54,
+    "max": 0.73
+   },
+   "cpu_mhz": {
+    "min": 4344.0,
+    "mean": 4344.0,
+    "max": 4344.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 210.0,
+    "max": 210.0
+   },
+   "gpu_c": {
+    "min": 56.0,
+    "mean": 56.0,
+    "max": 56.0
+   },
+   "gpu_w": {
+    "min": 3.98,
+    "mean": 4.0,
+    "max": 4.01
+   }
+  },
+  {
+   "end": "08:37:12",
+   "point": "drawer cpu N=384 w=12",
+   "samples": 1,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.49,
+    "mean": 0.49,
+    "max": 0.49
+   },
+   "cpu_mhz": {
+    "min": 4344.0,
+    "mean": 4344.0,
+    "max": 4344.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 210.0,
+    "max": 210.0
+   },
+   "gpu_c": {
+    "min": 56.0,
+    "mean": 56.0,
+    "max": 56.0
+   },
+   "gpu_w": {
+    "min": 4.0,
+    "mean": 4.0,
+    "max": 4.0
+   }
+  },
+  {
+   "end": "08:37:50",
+   "point": "drawer cpu N=1536 w=12",
+   "samples": 3,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.31,
+    "mean": 0.45,
+    "max": 0.58
+   },
+   "cpu_mhz": {
+    "min": 4172.0,
+    "mean": 4272.33,
+    "max": 4387.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 1015.0,
+    "max": 2625.0
+   },
+   "gpu_c": {
+    "min": 56.0,
+    "mean": 60.67,
+    "max": 70.0
+   },
+   "gpu_w": {
+    "min": 3.99,
+    "mean": 25.01,
+    "max": 67.01
+   }
+  },
+  {
+   "end": "08:41:44",
+   "point": "peg_in_hole warp N=2048",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.44,
+    "mean": 0.69,
+    "max": 0.95
+   },
+   "cpu_mhz": {
+    "min": 4086.0,
+    "mean": 4129.0,
+    "max": 4172.0
+   },
+   "gpu_mhz": {
+    "min": 2550.0,
+    "mean": 2602.5,
+    "max": 2655.0
+   },
+   "gpu_c": {
+    "min": 82.0,
+    "mean": 82.0,
+    "max": 82.0
+   },
+   "gpu_w": {
+    "min": 58.92,
+    "mean": 64.17,
+    "max": 69.42
+   }
+  },
+  {
+   "end": "08:44:34",
+   "point": "stack3 warp N=4096",
+   "samples": 12,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.35,
+    "mean": 0.62,
+    "max": 1.17
+   },
+   "cpu_mhz": {
+    "min": 4129.0,
+    "mean": 4229.33,
+    "max": 4344.0
+   },
+   "gpu_mhz": {
+    "min": 2445.0,
+    "mean": 2532.5,
+    "max": 2655.0
+   },
+   "gpu_c": {
+    "min": 79.0,
+    "mean": 83.75,
+    "max": 86.0
+   },
+   "gpu_w": {
+    "min": 44.18,
+    "mean": 66.88,
+    "max": 69.96
+   }
+  },
+  {
+   "end": "08:45:00",
+   "point": "stack3 warp N=256",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.48,
+    "mean": 0.65,
+    "max": 0.82
+   },
+   "cpu_mhz": {
+    "min": 4215.0,
+    "mean": 4215.0,
+    "max": 4215.0
+   },
+   "gpu_mhz": {
+    "min": 570.0,
+    "mean": 1612.5,
+    "max": 2655.0
+   },
+   "gpu_c": {
+    "min": 69.0,
+    "mean": 74.0,
+    "max": 79.0
+   },
+   "gpu_w": {
+    "min": 19.31,
+    "mean": 31.74,
+    "max": 44.18
+   }
+  },
+  {
+   "end": "08:47:19",
+   "point": "stack3 mjx N=1",
+   "samples": 10,
+   "share_with_a_saturating_process": 0.7,
+   "disturbed": true,
+   "other_cores": {
+    "min": 0.48,
+    "mean": 1.15,
+    "max": 1.46
+   },
+   "cpu_mhz": {
+    "min": 4129.0,
+    "mean": 4245.1,
+    "max": 4344.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 1675.5,
+    "max": 2685.0
+   },
+   "gpu_c": {
+    "min": 58.0,
+    "mean": 62.7,
+    "max": 69.0
+   },
+   "gpu_w": {
+    "min": 4.19,
+    "mean": 17.23,
+    "max": 26.66
+   }
+  },
+  {
+   "end": "08:47:31",
+   "point": "drawer warp N=1",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.62,
+    "mean": 1.36,
+    "max": 2.1
+   },
+   "cpu_mhz": {
+    "min": 4258.0,
+    "mean": 4301.0,
+    "max": 4344.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 1170.0,
+    "max": 2130.0
+   },
+   "gpu_c": {
+    "min": 57.0,
+    "mean": 57.5,
+    "max": 58.0
+   },
+   "gpu_w": {
+    "min": 4.37,
+    "mean": 6.88,
+    "max": 9.38
+   }
+  },
+  {
+   "end": "08:48:17",
+   "point": "drawer cpu N=768 w=12",
+   "samples": 4,
+   "share_with_a_saturating_process": 0.25,
+   "disturbed": false,
+   "other_cores": {
+    "min": 1.35,
+    "mean": 1.94,
+    "max": 2.24
+   },
+   "cpu_mhz": {
+    "min": 4172.0,
+    "mean": 4258.0,
+    "max": 4344.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 828.75,
+    "max": 2685.0
+   },
+   "gpu_c": {
+    "min": 57.0,
+    "mean": 58.0,
+    "max": 61.0
+   },
+   "gpu_w": {
+    "min": 4.27,
+    "mean": 10.65,
+    "max": 29.67
+   }
+  },
+  {
+   "end": "08:48:31",
+   "point": "drawer warp N=128",
+   "samples": 2,
+   "share_with_a_saturating_process": 1.0,
+   "disturbed": true,
+   "other_cores": {
+    "min": 2.09,
+    "mean": 2.17,
+    "max": 2.24
+   },
+   "cpu_mhz": {
+    "min": 4172.0,
+    "mean": 4193.5,
+    "max": 4215.0
+   },
+   "gpu_mhz": {
+    "min": 2685.0,
+    "mean": 2685.0,
+    "max": 2685.0
+   },
+   "gpu_c": {
+    "min": 59.0,
+    "mean": 60.0,
+    "max": 61.0
+   },
+   "gpu_w": {
+    "min": 20.8,
+    "mean": 25.23,
+    "max": 29.67
+   }
+  },
+  {
+   "end": "08:48:41",
+   "point": "peg_in_hole warp N=1",
+   "samples": 1,
+   "share_with_a_saturating_process": 1.0,
+   "disturbed": true,
+   "other_cores": {
+    "min": 2.09,
+    "mean": 2.09,
+    "max": 2.09
+   },
+   "cpu_mhz": {
+    "min": 4215.0,
+    "mean": 4215.0,
+    "max": 4215.0
+   },
+   "gpu_mhz": {
+    "min": 2685.0,
+    "mean": 2685.0,
+    "max": 2685.0
+   },
+   "gpu_c": {
+    "min": 59.0,
+    "mean": 59.0,
+    "max": 59.0
+   },
+   "gpu_w": {
+    "min": 20.8,
+    "mean": 20.8,
+    "max": 20.8
+   }
+  },
+  {
+   "end": "08:48:53",
+   "point": "peg_in_hole warp N=64",
+   "samples": 1,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.62,
+    "mean": 0.62,
+    "max": 0.62
+   },
+   "cpu_mhz": {
+    "min": 4301.0,
+    "mean": 4301.0,
+    "max": 4301.0
+   },
+   "gpu_mhz": {
+    "min": 2130.0,
+    "mean": 2130.0,
+    "max": 2130.0
+   },
+   "gpu_c": {
+    "min": 57.0,
+    "mean": 57.0,
+    "max": 57.0
+   },
+   "gpu_w": {
+    "min": 13.66,
+    "mean": 13.66,
+    "max": 13.66
+   }
+  },
+  {
+   "end": "08:49:11",
+   "point": "drawer warp N=1024",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.53,
+    "mean": 0.57,
+    "max": 0.62
+   },
+   "cpu_mhz": {
+    "min": 4301.0,
+    "mean": 4301.0,
+    "max": 4301.0
+   },
+   "gpu_mhz": {
+    "min": 705.0,
+    "mean": 1417.5,
+    "max": 2130.0
+   },
+   "gpu_c": {
+    "min": 57.0,
+    "mean": 58.5,
+    "max": 60.0
+   },
+   "gpu_w": {
+    "min": 13.66,
+    "mean": 17.2,
+    "max": 20.73
+   }
+  },
+  {
+   "end": "08:50:48",
+   "point": "drawer warp N=32768",
+   "samples": 7,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.37,
+    "mean": 0.46,
+    "max": 0.58
+   },
+   "cpu_mhz": {
+    "min": 4172.0,
+    "mean": 4288.71,
+    "max": 4344.0
+   },
+   "gpu_mhz": {
+    "min": 705.0,
+    "mean": 2361.43,
+    "max": 2670.0
+   },
+   "gpu_c": {
+    "min": 60.0,
+    "mean": 75.0,
+    "max": 80.0
+   },
+   "gpu_w": {
+    "min": 20.73,
+    "mean": 62.08,
+    "max": 69.89
+   }
+  },
+  {
+   "end": "09:23:53",
+   "point": "peg_in_hole cpu N=48 w=12",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.41,
+    "mean": 0.82,
+    "max": 1.23
+   },
+   "cpu_mhz": {
+    "min": 4086.0,
+    "mean": 4107.5,
+    "max": 4129.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 210.0,
+    "max": 210.0
+   },
+   "gpu_c": {
+    "min": 63.0,
+    "mean": 65.0,
+    "max": 67.0
+   },
+   "gpu_w": {
+    "min": 4.44,
+    "mean": 6.93,
+    "max": 9.41
+   }
+  },
+  {
+   "end": "09:23:55",
+   "point": "drawer cpu N=1 w=1",
+   "samples": 1,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 1.23,
+    "mean": 1.23,
+    "max": 1.23
+   },
+   "cpu_mhz": {
+    "min": 4129.0,
+    "mean": 4129.0,
+    "max": 4129.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 210.0,
+    "max": 210.0
+   },
+   "gpu_c": {
+    "min": 63.0,
+    "mean": 63.0,
+    "max": 63.0
+   },
+   "gpu_w": {
+    "min": 4.44,
+    "mean": 4.44,
+    "max": 4.44
+   }
+  },
+  {
+   "end": "09:24:35",
+   "point": "drawer cpu N=1536 w=12",
+   "samples": 3,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.27,
+    "mean": 0.64,
+    "max": 1.23
+   },
+   "cpu_mhz": {
+    "min": 4129.0,
+    "mean": 4315.33,
+    "max": 4602.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 210.0,
+    "max": 210.0
+   },
+   "gpu_c": {
+    "min": 60.0,
+    "mean": 61.33,
+    "max": 63.0
+   },
+   "gpu_w": {
+    "min": 4.23,
+    "mean": 4.34,
+    "max": 4.44
+   }
+  },
+  {
+   "end": "09:24:36",
+   "point": "peg_in_hole cpu N=1 w=1",
+   "samples": 1,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.42,
+    "mean": 0.42,
+    "max": 0.42
+   },
+   "cpu_mhz": {
+    "min": 4602.0,
+    "mean": 4602.0,
+    "max": 4602.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 210.0,
+    "max": 210.0
+   },
+   "gpu_c": {
+    "min": 60.0,
+    "mean": 60.0,
+    "max": 60.0
+   },
+   "gpu_w": {
+    "min": 4.23,
+    "mean": 4.23,
+    "max": 4.23
+   }
+  },
+  {
+   "end": "09:26:25",
+   "point": "stack3 cpu N=768 w=12",
+   "samples": 8,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.28,
+    "mean": 0.36,
+    "max": 0.59
+   },
+   "cpu_mhz": {
+    "min": 4129.0,
+    "mean": 4247.25,
+    "max": 4602.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 450.0,
+    "max": 2130.0
+   },
+   "gpu_c": {
+    "min": 60.0,
+    "mean": 60.12,
+    "max": 61.0
+   },
+   "gpu_w": {
+    "min": 4.2,
+    "mean": 5.56,
+    "max": 14.68
+   }
+  },
+  {
+   "end": "09:26:43",
+   "point": "stack3 warp N=16",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.3,
+    "mean": 0.59,
+    "max": 0.89
+   },
+   "cpu_mhz": {
+    "min": 4172.0,
+    "mean": 4301.0,
+    "max": 4430.0
+   },
+   "gpu_mhz": {
+    "min": 2130.0,
+    "mean": 2407.5,
+    "max": 2685.0
+   },
+   "gpu_c": {
+    "min": 61.0,
+    "mean": 62.0,
+    "max": 63.0
+   },
+   "gpu_w": {
+    "min": 14.68,
+    "mean": 17.91,
+    "max": 21.15
+   }
+  },
+  {
+   "end": "09:27:48",
+   "point": "peg_in_hole mjx N=1",
+   "samples": 6,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.22,
+    "mean": 0.43,
+    "max": 0.89
+   },
+   "cpu_mhz": {
+    "min": 4258.0,
+    "mean": 4422.83,
+    "max": 4516.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 1887.5,
+    "max": 2685.0
+   },
+   "gpu_c": {
+    "min": 59.0,
+    "mean": 63.83,
+    "max": 76.0
+   },
+   "gpu_w": {
+    "min": 4.17,
+    "mean": 26.79,
+    "max": 69.92
+   }
+  },
+  {
+   "end": "09:28:19",
+   "point": "peg_in_hole warp N=16384",
+   "samples": 3,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.28,
+    "mean": 0.43,
+    "max": 0.66
+   },
+   "cpu_mhz": {
+    "min": 4387.0,
+    "mean": 4430.0,
+    "max": 4516.0
+   },
+   "gpu_mhz": {
+    "min": 2130.0,
+    "mean": 2425.0,
+    "max": 2580.0
+   },
+   "gpu_c": {
+    "min": 64.0,
+    "mean": 73.33,
+    "max": 80.0
+   },
+   "gpu_w": {
+    "min": 12.07,
+    "mean": 50.66,
+    "max": 70.0
+   }
+  },
+  {
+   "end": "09:28:30",
+   "point": "peg_in_hole warp N=256",
+   "samples": 1,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.36,
+    "mean": 0.36,
+    "max": 0.36
+   },
+   "cpu_mhz": {
+    "min": 4387.0,
+    "mean": 4387.0,
+    "max": 4387.0
+   },
+   "gpu_mhz": {
+    "min": 2130.0,
+    "mean": 2130.0,
+    "max": 2130.0
+   },
+   "gpu_c": {
+    "min": 64.0,
+    "mean": 64.0,
+    "max": 64.0
+   },
+   "gpu_w": {
+    "min": 12.07,
+    "mean": 12.07,
+    "max": 12.07
+   }
+  },
+  {
+   "end": "09:29:52",
+   "point": "stack3 warp N=2048",
+   "samples": 6,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.15,
+    "mean": 0.24,
+    "max": 0.36
+   },
+   "cpu_mhz": {
+    "min": 4301.0,
+    "mean": 4422.83,
+    "max": 4559.0
+   },
+   "gpu_mhz": {
+    "min": 2130.0,
+    "mean": 2532.5,
+    "max": 2670.0
+   },
+   "gpu_c": {
+    "min": 64.0,
+    "mean": 77.0,
+    "max": 82.0
+   },
+   "gpu_w": {
+    "min": 12.07,
+    "mean": 59.06,
+    "max": 70.1
+   }
+  },
+  {
+   "end": "09:30:39",
+   "point": "drawer warp N=16384",
+   "samples": 4,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.2,
+    "mean": 0.24,
+    "max": 0.34
+   },
+   "cpu_mhz": {
+    "min": 4129.0,
+    "mean": 4365.5,
+    "max": 4516.0
+   },
+   "gpu_mhz": {
+    "min": 1530.0,
+    "mean": 2310.0,
+    "max": 2580.0
+   },
+   "gpu_c": {
+    "min": 65.0,
+    "mean": 78.0,
+    "max": 83.0
+   },
+   "gpu_w": {
+    "min": 15.22,
+    "mean": 56.32,
+    "max": 70.08
+   }
+  },
+  {
+   "end": "09:34:39",
+   "point": "drawer mjx N=4096",
+   "samples": 16,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.18,
+    "mean": 0.25,
+    "max": 0.42
+   },
+   "cpu_mhz": {
+    "min": 4129.0,
+    "mean": 4249.94,
+    "max": 4430.0
+   },
+   "gpu_mhz": {
+    "min": 1530.0,
+    "mean": 2542.5,
+    "max": 2670.0
+   },
+   "gpu_c": {
+    "min": 65.0,
+    "mean": 81.12,
+    "max": 85.0
+   },
+   "gpu_w": {
+    "min": 15.22,
+    "mean": 62.0,
+    "max": 69.81
+   }
+  },
+  {
+   "end": "09:36:04",
+   "point": "drawer mjx N=1024",
+   "samples": 6,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.2,
+    "mean": 0.26,
+    "max": 0.28
+   },
+   "cpu_mhz": {
+    "min": 4258.0,
+    "mean": 4293.83,
+    "max": 4430.0
+   },
+   "gpu_mhz": {
+    "min": 330.0,
+    "mean": 2190.0,
+    "max": 2670.0
+   },
+   "gpu_c": {
+    "min": 66.0,
+    "mean": 74.17,
+    "max": 78.0
+   },
+   "gpu_w": {
+    "min": 8.25,
+    "mean": 39.69,
+    "max": 54.37
+   }
+  },
+  {
+   "end": "09:36:13",
+   "point": "peg_in_hole warp N=16",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.27,
+    "mean": 0.35,
+    "max": 0.44
+   },
+   "cpu_mhz": {
+    "min": 4301.0,
+    "mean": 4344.0,
+    "max": 4387.0
+   },
+   "gpu_mhz": {
+    "min": 330.0,
+    "mean": 1492.5,
+    "max": 2655.0
+   },
+   "gpu_c": {
+    "min": 66.0,
+    "mean": 72.5,
+    "max": 79.0
+   },
+   "gpu_w": {
+    "min": 8.25,
+    "mean": 38.01,
+    "max": 67.77
+   }
+  },
+  {
+   "end": "09:36:52",
+   "point": "drawer warp N=4096",
+   "samples": 3,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.22,
+    "mean": 0.32,
+    "max": 0.44
+   },
+   "cpu_mhz": {
+    "min": 4344.0,
+    "mean": 4358.33,
+    "max": 4387.0
+   },
+   "gpu_mhz": {
+    "min": 2655.0,
+    "mean": 2660.0,
+    "max": 2670.0
+   },
+   "gpu_c": {
+    "min": 71.0,
+    "mean": 77.0,
+    "max": 81.0
+   },
+   "gpu_w": {
+    "min": 32.97,
+    "mean": 56.27,
+    "max": 68.07
+   }
+  },
+  {
+   "end": "09:37:39",
+   "point": "peg_in_hole warp N=8192",
+   "samples": 4,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.2,
+    "mean": 0.27,
+    "max": 0.31
+   },
+   "cpu_mhz": {
+    "min": 4258.0,
+    "mean": 4311.75,
+    "max": 4387.0
+   },
+   "gpu_mhz": {
+    "min": 2610.0,
+    "mean": 2643.75,
+    "max": 2670.0
+   },
+   "gpu_c": {
+    "min": 71.0,
+    "mean": 77.0,
+    "max": 83.0
+   },
+   "gpu_w": {
+    "min": 23.18,
+    "mean": 48.78,
+    "max": 69.64
+   }
+  },
+  {
+   "end": "09:39:38",
+   "point": "stack3 cpu N=1536 w=12",
+   "samples": 9,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.22,
+    "mean": 0.5,
+    "max": 1.18
+   },
+   "cpu_mhz": {
+    "min": 3871.0,
+    "mean": 4086.0,
+    "max": 4258.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 756.67,
+    "max": 2670.0
+   },
+   "gpu_c": {
+    "min": 59.0,
+    "mean": 63.0,
+    "max": 73.0
+   },
+   "gpu_w": {
+    "min": 4.22,
+    "mean": 13.15,
+    "max": 64.89
+   }
+  },
+  {
+   "end": "09:40:24",
+   "point": "stack3 warp N=1024",
+   "samples": 4,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.33,
+    "mean": 0.68,
+    "max": 1.18
+   },
+   "cpu_mhz": {
+    "min": 4129.0,
+    "mean": 4268.75,
+    "max": 4344.0
+   },
+   "gpu_mhz": {
+    "min": 2130.0,
+    "mean": 2531.25,
+    "max": 2670.0
+   },
+   "gpu_c": {
+    "min": 65.0,
+    "mean": 74.0,
+    "max": 80.0
+   },
+   "gpu_w": {
+    "min": 15.14,
+    "mean": 53.41,
+    "max": 66.93
+   }
+  },
+  {
+   "end": "09:43:17",
+   "point": "peg_in_hole mjx N=1024",
+   "samples": 12,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.22,
+    "mean": 0.36,
+    "max": 0.51
+   },
+   "cpu_mhz": {
+    "min": 4215.0,
+    "mean": 4286.67,
+    "max": 4344.0
+   },
+   "gpu_mhz": {
+    "min": 2130.0,
+    "mean": 2621.25,
+    "max": 2670.0
+   },
+   "gpu_c": {
+    "min": 65.0,
+    "mean": 76.08,
+    "max": 80.0
+   },
+   "gpu_w": {
+    "min": 15.14,
+    "mean": 57.01,
+    "max": 67.77
+   }
+  },
+  {
+   "end": "09:43:43",
+   "point": "peg_in_hole warp N=4096",
+   "samples": 3,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.21,
+    "mean": 0.29,
+    "max": 0.43
+   },
+   "cpu_mhz": {
+    "min": 4172.0,
+    "mean": 4272.33,
+    "max": 4344.0
+   },
+   "gpu_mhz": {
+    "min": 240.0,
+    "mean": 1850.0,
+    "max": 2655.0
+   },
+   "gpu_c": {
+    "min": 64.0,
+    "mean": 75.33,
+    "max": 82.0
+   },
+   "gpu_w": {
+    "min": 8.36,
+    "mean": 48.25,
+    "max": 68.61
+   }
+  },
+  {
+   "end": "09:45:12",
+   "point": "drawer mjx N=1",
+   "samples": 6,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.23,
+    "mean": 0.29,
+    "max": 0.35
+   },
+   "cpu_mhz": {
+    "min": 4172.0,
+    "mean": 4322.5,
+    "max": 4473.0
+   },
+   "gpu_mhz": {
+    "min": 240.0,
+    "mean": 1910.0,
+    "max": 2685.0
+   },
+   "gpu_c": {
+    "min": 59.0,
+    "mean": 62.83,
+    "max": 66.0
+   },
+   "gpu_w": {
+    "min": 8.15,
+    "mean": 18.86,
+    "max": 26.62
+   }
+  },
+  {
+   "end": "09:45:39",
+   "point": "peg_in_hole cpu N=768 w=12",
+   "samples": 3,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.33,
+    "mean": 0.41,
+    "max": 0.45
+   },
+   "cpu_mhz": {
+    "min": 4215.0,
+    "mean": 4258.0,
+    "max": 4301.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 1125.0,
+    "max": 2685.0
+   },
+   "gpu_c": {
+    "min": 59.0,
+    "mean": 62.0,
+    "max": 68.0
+   },
+   "gpu_w": {
+    "min": 4.26,
+    "mean": 18.89,
+    "max": 44.26
+   }
+  },
+  {
+   "end": "09:45:52",
+   "point": "peg_in_hole warp N=1024",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.45,
+    "mean": 0.64,
+    "max": 0.83
+   },
+   "cpu_mhz": {
+    "min": 3957.0,
+    "mean": 4107.5,
+    "max": 4258.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 1447.5,
+    "max": 2685.0
+   },
+   "gpu_c": {
+    "min": 60.0,
+    "mean": 64.0,
+    "max": 68.0
+   },
+   "gpu_w": {
+    "min": 4.31,
+    "mean": 24.29,
+    "max": 44.26
+   }
+  },
+  {
+   "end": "09:46:23",
+   "point": "peg_in_hole cpu N=1536 w=12",
+   "samples": 3,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.36,
+    "mean": 0.69,
+    "max": 0.87
+   },
+   "cpu_mhz": {
+    "min": 3957.0,
+    "mean": 4014.33,
+    "max": 4129.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 1035.0,
+    "max": 2685.0
+   },
+   "gpu_c": {
+    "min": 59.0,
+    "mean": 61.33,
+    "max": 65.0
+   },
+   "gpu_w": {
+    "min": 4.23,
+    "mean": 13.31,
+    "max": 31.38
+   }
+  },
+  {
+   "end": "09:46:36",
+   "point": "drawer warp N=256",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.45,
+    "mean": 0.66,
+    "max": 0.87
+   },
+   "cpu_mhz": {
+    "min": 4129.0,
+    "mean": 4322.5,
+    "max": 4516.0
+   },
+   "gpu_mhz": {
+    "min": 2580.0,
+    "mean": 2632.5,
+    "max": 2685.0
+   },
+   "gpu_c": {
+    "min": 65.0,
+    "mean": 70.0,
+    "max": 75.0
+   },
+   "gpu_w": {
+    "min": 31.38,
+    "mean": 50.66,
+    "max": 69.95
+   }
+  },
+  {
+   "end": "09:51:58",
+   "point": "stack3 warp N=8192",
+   "samples": 21,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.18,
+    "mean": 0.26,
+    "max": 0.45
+   },
+   "cpu_mhz": {
+    "min": 4215.0,
+    "mean": 4403.38,
+    "max": 4516.0
+   },
+   "gpu_mhz": {
+    "min": 630.0,
+    "mean": 2423.57,
+    "max": 2580.0
+   },
+   "gpu_c": {
+    "min": 72.0,
+    "mean": 81.86,
+    "max": 85.0
+   },
+   "gpu_w": {
+    "min": 22.53,
+    "mean": 67.67,
+    "max": 70.03
+   }
+  },
+  {
+   "end": "09:52:11",
+   "point": "drawer warp N=64",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.34,
+    "mean": 0.38,
+    "max": 0.41
+   },
+   "cpu_mhz": {
+    "min": 4215.0,
+    "mean": 4387.0,
+    "max": 4559.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 420.0,
+    "max": 630.0
+   },
+   "gpu_c": {
+    "min": 66.0,
+    "mean": 69.0,
+    "max": 72.0
+   },
+   "gpu_w": {
+    "min": 4.66,
+    "mean": 13.6,
+    "max": 22.53
+   }
+  },
+  {
+   "end": "09:52:14",
+   "point": "stack3 cpu N=1 w=1",
+   "samples": 1,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.34,
+    "mean": 0.34,
+    "max": 0.34
+   },
+   "cpu_mhz": {
+    "min": 4559.0,
+    "mean": 4559.0,
+    "max": 4559.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 210.0,
+    "max": 210.0
+   },
+   "gpu_c": {
+    "min": 66.0,
+    "mean": 66.0,
+    "max": 66.0
+   },
+   "gpu_w": {
+    "min": 4.66,
+    "mean": 4.66,
+    "max": 4.66
+   }
+  },
+  {
+   "end": "09:52:29",
+   "point": "drawer cpu N=192 w=12",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.34,
+    "mean": 0.57,
+    "max": 0.8
+   },
+   "cpu_mhz": {
+    "min": 4086.0,
+    "mean": 4322.5,
+    "max": 4559.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 1170.0,
+    "max": 2130.0
+   },
+   "gpu_c": {
+    "min": 64.0,
+    "mean": 65.0,
+    "max": 66.0
+   },
+   "gpu_w": {
+    "min": 4.66,
+    "mean": 9.51,
+    "max": 14.36
+   }
+  },
+  {
+   "end": "09:52:54",
+   "point": "drawer warp N=2048",
+   "samples": 3,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.26,
+    "mean": 0.65,
+    "max": 0.9
+   },
+   "cpu_mhz": {
+    "min": 4086.0,
+    "mean": 4286.67,
+    "max": 4430.0
+   },
+   "gpu_mhz": {
+    "min": 2130.0,
+    "mean": 2490.0,
+    "max": 2670.0
+   },
+   "gpu_c": {
+    "min": 64.0,
+    "mean": 71.0,
+    "max": 78.0
+   },
+   "gpu_w": {
+    "min": 14.36,
+    "mean": 38.9,
+    "max": 61.12
+   }
+  },
+  {
+   "end": "09:53:08",
+   "point": "drawer warp N=512",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.21,
+    "mean": 0.23,
+    "max": 0.26
+   },
+   "cpu_mhz": {
+    "min": 4344.0,
+    "mean": 4365.5,
+    "max": 4387.0
+   },
+   "gpu_mhz": {
+    "min": 2670.0,
+    "mean": 2677.5,
+    "max": 2685.0
+   },
+   "gpu_c": {
+    "min": 67.0,
+    "mean": 69.0,
+    "max": 71.0
+   },
+   "gpu_w": {
+    "min": 30.65,
+    "mean": 35.93,
+    "max": 41.21
+   }
+  },
+  {
+   "end": "09:53:20",
+   "point": "peg_in_hole warp N=128",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.21,
+    "mean": 0.48,
+    "max": 0.75
+   },
+   "cpu_mhz": {
+    "min": 4086.0,
+    "mean": 4236.5,
+    "max": 4387.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 1447.5,
+    "max": 2685.0
+   },
+   "gpu_c": {
+    "min": 60.0,
+    "mean": 63.5,
+    "max": 67.0
+   },
+   "gpu_w": {
+    "min": 4.31,
+    "mean": 17.48,
+    "max": 30.65
+   }
+  },
+  {
+   "end": "09:53:28",
+   "point": "drawer cpu N=48 w=12",
+   "samples": 1,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.75,
+    "mean": 0.75,
+    "max": 0.75
+   },
+   "cpu_mhz": {
+    "min": 4086.0,
+    "mean": 4086.0,
+    "max": 4086.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 210.0,
+    "max": 210.0
+   },
+   "gpu_c": {
+    "min": 60.0,
+    "mean": 60.0,
+    "max": 60.0
+   },
+   "gpu_w": {
+    "min": 4.31,
+    "mean": 4.31,
+    "max": 4.31
+   }
+  },
+  {
+   "end": "09:53:40",
+   "point": "stack3 cpu N=48 w=12",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.62,
+    "mean": 0.69,
+    "max": 0.75
+   },
+   "cpu_mhz": {
+    "min": 4086.0,
+    "mean": 4215.0,
+    "max": 4344.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 1440.0,
+    "max": 2670.0
+   },
+   "gpu_c": {
+    "min": 60.0,
+    "mean": 63.0,
+    "max": 66.0
+   },
+   "gpu_w": {
+    "min": 4.31,
+    "mean": 20.64,
+    "max": 36.96
+   }
+  },
+  {
+   "end": "09:53:52",
+   "point": "peg_in_hole warp N=512",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.5,
+    "mean": 0.56,
+    "max": 0.62
+   },
+   "cpu_mhz": {
+    "min": 4344.0,
+    "mean": 4430.0,
+    "max": 4516.0
+   },
+   "gpu_mhz": {
+    "min": 2670.0,
+    "mean": 2670.0,
+    "max": 2670.0
+   },
+   "gpu_c": {
+    "min": 66.0,
+    "mean": 71.0,
+    "max": 76.0
+   },
+   "gpu_w": {
+    "min": 36.96,
+    "mean": 53.12,
+    "max": 69.29
+   }
+  },
+  {
+   "end": "09:55:03",
+   "point": "drawer warp N=8192",
+   "samples": 5,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.2,
+    "mean": 0.32,
+    "max": 0.5
+   },
+   "cpu_mhz": {
+    "min": 4387.0,
+    "mean": 4430.0,
+    "max": 4516.0
+   },
+   "gpu_mhz": {
+    "min": 2520.0,
+    "mean": 2595.0,
+    "max": 2670.0
+   },
+   "gpu_c": {
+    "min": 76.0,
+    "mean": 79.6,
+    "max": 82.0
+   },
+   "gpu_w": {
+    "min": 57.64,
+    "mean": 67.29,
+    "max": 70.01
+   }
+  },
+  {
+   "end": "09:56:03",
+   "point": "peg_in_hole warp N=32768",
+   "samples": 5,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.2,
+    "mean": 0.24,
+    "max": 0.3
+   },
+   "cpu_mhz": {
+    "min": 4344.0,
+    "mean": 4412.8,
+    "max": 4473.0
+   },
+   "gpu_mhz": {
+    "min": 2535.0,
+    "mean": 2595.0,
+    "max": 2670.0
+   },
+   "gpu_c": {
+    "min": 70.0,
+    "mean": 79.2,
+    "max": 83.0
+   },
+   "gpu_w": {
+    "min": 28.42,
+    "mean": 59.17,
+    "max": 69.96
+   }
+  },
+  {
+   "end": "09:56:14",
+   "point": "drawer warp N=16",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.2,
+    "mean": 0.23,
+    "max": 0.25
+   },
+   "cpu_mhz": {
+    "min": 4344.0,
+    "mean": 4365.5,
+    "max": 4387.0
+   },
+   "gpu_mhz": {
+    "min": 2670.0,
+    "mean": 2670.0,
+    "max": 2670.0
+   },
+   "gpu_c": {
+    "min": 67.0,
+    "mean": 68.5,
+    "max": 70.0
+   },
+   "gpu_w": {
+    "min": 27.33,
+    "mean": 27.88,
+    "max": 28.42
+   }
+  },
+  {
+   "end": "09:56:31",
+   "point": "stack3 warp N=1",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.2,
+    "mean": 0.27,
+    "max": 0.34
+   },
+   "cpu_mhz": {
+    "min": 4344.0,
+    "mean": 4365.5,
+    "max": 4387.0
+   },
+   "gpu_mhz": {
+    "min": 2565.0,
+    "mean": 2617.5,
+    "max": 2670.0
+   },
+   "gpu_c": {
+    "min": 67.0,
+    "mean": 72.0,
+    "max": 77.0
+   },
+   "gpu_w": {
+    "min": 27.33,
+    "mean": 48.59,
+    "max": 69.85
+   }
+  },
+  {
+   "end": "09:59:51",
+   "point": "stack3 warp N=16384",
+   "samples": 14,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.17,
+    "mean": 0.32,
+    "max": 0.65
+   },
+   "cpu_mhz": {
+    "min": 3871.0,
+    "mean": 4285.64,
+    "max": 4473.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 2347.5,
+    "max": 2565.0
+   },
+   "gpu_c": {
+    "min": 66.0,
+    "mean": 80.86,
+    "max": 84.0
+   },
+   "gpu_w": {
+    "min": 4.82,
+    "mean": 65.28,
+    "max": 70.01
+   }
+  },
+  {
+   "end": "10:00:28",
+   "point": "stack3 cpu N=192 w=12",
+   "samples": 3,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.52,
+    "mean": 0.69,
+    "max": 0.9
+   },
+   "cpu_mhz": {
+    "min": 3871.0,
+    "mean": 3942.67,
+    "max": 4086.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 1035.0,
+    "max": 2685.0
+   },
+   "gpu_c": {
+    "min": 63.0,
+    "mean": 65.33,
+    "max": 67.0
+   },
+   "gpu_w": {
+    "min": 4.65,
+    "mean": 14.68,
+    "max": 34.57
+   }
+  },
+  {
+   "end": "10:00:51",
+   "point": "stack3 warp N=128",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.74,
+    "mean": 0.82,
+    "max": 0.9
+   },
+   "cpu_mhz": {
+    "min": 4086.0,
+    "mean": 4193.5,
+    "max": 4301.0
+   },
+   "gpu_mhz": {
+    "min": 2685.0,
+    "mean": 2685.0,
+    "max": 2685.0
+   },
+   "gpu_c": {
+    "min": 64.0,
+    "mean": 65.5,
+    "max": 67.0
+   },
+   "gpu_w": {
+    "min": 22.08,
+    "mean": 28.32,
+    "max": 34.57
+   }
+  },
+  {
+   "end": "10:06:23",
+   "point": "stack3 mjx N=1024",
+   "samples": 22,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.28,
+    "mean": 0.38,
+    "max": 0.74
+   },
+   "cpu_mhz": {
+    "min": 4000.0,
+    "mean": 4179.82,
+    "max": 4387.0
+   },
+   "gpu_mhz": {
+    "min": 2130.0,
+    "mean": 2646.82,
+    "max": 2685.0
+   },
+   "gpu_c": {
+    "min": 60.0,
+    "mean": 74.23,
+    "max": 77.0
+   },
+   "gpu_w": {
+    "min": 19.46,
+    "mean": 53.8,
+    "max": 58.55
+   }
+  },
+  {
+   "end": "10:23:46",
+   "point": "stack3 warp N=64",
+   "samples": 3,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.2,
+    "mean": 0.21,
+    "max": 0.23
+   },
+   "cpu_mhz": {
+    "min": 4344.0,
+    "mean": 4372.67,
+    "max": 4387.0
+   },
+   "gpu_mhz": {
+    "min": 2130.0,
+    "mean": 2490.0,
+    "max": 2670.0
+   },
+   "gpu_c": {
+    "min": 61.0,
+    "mean": 66.67,
+    "max": 70.0
+   },
+   "gpu_w": {
+    "min": 14.51,
+    "mean": 24.96,
+    "max": 32.17
+   }
+  },
+  {
+   "end": "10:32:09",
+   "point": "peg_in_hole mjx N=4096",
+   "samples": 33,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.16,
+    "mean": 0.24,
+    "max": 0.46
+   },
+   "cpu_mhz": {
+    "min": 3957.0,
+    "mean": 4337.48,
+    "max": 4430.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 2575.0,
+    "max": 2670.0
+   },
+   "gpu_c": {
+    "min": 61.0,
+    "mean": 75.61,
+    "max": 79.0
+   },
+   "gpu_w": {
+    "min": 4.58,
+    "mean": 57.53,
+    "max": 63.6
+   }
+  },
+  {
+   "end": "10:32:21",
+   "point": "peg_in_hole cpu N=192 w=12",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.46,
+    "mean": 0.75,
+    "max": 1.04
+   },
+   "cpu_mhz": {
+    "min": 3957.0,
+    "mean": 4150.5,
+    "max": 4344.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 210.0,
+    "max": 210.0
+   },
+   "gpu_c": {
+    "min": 61.0,
+    "mean": 62.5,
+    "max": 64.0
+   },
+   "gpu_w": {
+    "min": 4.26,
+    "mean": 4.42,
+    "max": 4.58
+   }
+  },
+  {
+   "end": "10:44:00",
+   "point": "stack3 mjx N=4096",
+   "samples": 45,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.17,
+    "mean": 0.31,
+    "max": 1.04
+   },
+   "cpu_mhz": {
+    "min": 4129.0,
+    "mean": 4307.69,
+    "max": 4430.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 2602.0,
+    "max": 2670.0
+   },
+   "gpu_c": {
+    "min": 61.0,
+    "mean": 79.49,
+    "max": 82.0
+   },
+   "gpu_w": {
+    "min": 4.26,
+    "mean": 61.98,
+    "max": 66.17
+   }
+  },
+  {
+   "end": "10:44:31",
+   "point": "stack3 warp N=512",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.36,
+    "mean": 0.46,
+    "max": 0.56
+   },
+   "cpu_mhz": {
+    "min": 4301.0,
+    "mean": 4408.5,
+    "max": 4516.0
+   },
+   "gpu_mhz": {
+    "min": 2670.0,
+    "mean": 2670.0,
+    "max": 2670.0
+   },
+   "gpu_c": {
+    "min": 72.0,
+    "mean": 75.5,
+    "max": 79.0
+   },
+   "gpu_w": {
+    "min": 29.36,
+    "mean": 43.03,
+    "max": 56.7
+   }
+  },
+  {
+   "end": "10:46:30",
+   "point": "peg_in_hole shipped",
+   "samples": 1,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.32,
+    "mean": 0.32,
+    "max": 0.32
+   },
+   "cpu_mhz": {
+    "min": 4344.0,
+    "mean": 4344.0,
+    "max": 4344.0
+   },
+   "gpu_mhz": {
+    "min": 2670.0,
+    "mean": 2670.0,
+    "max": 2670.0
+   },
+   "gpu_c": {
+    "min": 80.0,
+    "mean": 80.0,
+    "max": 80.0
+   },
+   "gpu_w": {
+    "min": 49.55,
+    "mean": 49.55,
+    "max": 49.55
+   }
+  },
+  {
+   "end": "10:46:38",
+   "point": "peg_in_hole solver iterations 20 -> 2",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.2,
+    "mean": 0.26,
+    "max": 0.32
+   },
+   "cpu_mhz": {
+    "min": 4344.0,
+    "mean": 4408.5,
+    "max": 4473.0
+   },
+   "gpu_mhz": {
+    "min": 2655.0,
+    "mean": 2662.5,
+    "max": 2670.0
+   },
+   "gpu_c": {
+    "min": 80.0,
+    "mean": 80.0,
+    "max": 80.0
+   },
+   "gpu_w": {
+    "min": 46.61,
+    "mean": 48.08,
+    "max": 49.55
+   }
+  },
+  {
+   "end": "10:46:49",
+   "point": "peg_in_hole buffers sized from measurements",
+   "samples": 1,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.2,
+    "mean": 0.2,
+    "max": 0.2
+   },
+   "cpu_mhz": {
+    "min": 4473.0,
+    "mean": 4473.0,
+    "max": 4473.0
+   },
+   "gpu_mhz": {
+    "min": 2655.0,
+    "mean": 2655.0,
+    "max": 2655.0
+   },
+   "gpu_c": {
+    "min": 80.0,
+    "mean": 80.0,
+    "max": 80.0
+   },
+   "gpu_w": {
+    "min": 46.61,
+    "mean": 46.61,
+    "max": 46.61
+   }
+  },
+  {
+   "end": "10:46:52",
+   "point": "peg_in_hole timestep 2 -> 10 ms",
+   "samples": 1,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.2,
+    "mean": 0.2,
+    "max": 0.2
+   },
+   "cpu_mhz": {
+    "min": 4473.0,
+    "mean": 4473.0,
+    "max": 4473.0
+   },
+   "gpu_mhz": {
+    "min": 2655.0,
+    "mean": 2655.0,
+    "max": 2655.0
+   },
+   "gpu_c": {
+    "min": 80.0,
+    "mean": 80.0,
+    "max": 80.0
+   },
+   "gpu_w": {
+    "min": 46.61,
+    "mean": 46.61,
+    "max": 46.61
+   }
+  },
+  {
+   "end": "10:46:57",
+   "point": "peg_in_hole timestep 2 -> 4 ms",
+   "samples": 1,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.21,
+    "mean": 0.21,
+    "max": 0.21
+   },
+   "cpu_mhz": {
+    "min": 4387.0,
+    "mean": 4387.0,
+    "max": 4387.0
+   },
+   "gpu_mhz": {
+    "min": 2655.0,
+    "mean": 2655.0,
+    "max": 2655.0
+   },
+   "gpu_c": {
+    "min": 81.0,
+    "mean": 81.0,
+    "max": 81.0
+   },
+   "gpu_w": {
+    "min": 60.47,
+    "mean": 60.47,
+    "max": 60.47
+   }
+  },
+  {
+   "end": "10:47:02",
+   "point": "peg_in_hole shipped",
+   "samples": 1,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.21,
+    "mean": 0.21,
+    "max": 0.21
+   },
+   "cpu_mhz": {
+    "min": 4387.0,
+    "mean": 4387.0,
+    "max": 4387.0
+   },
+   "gpu_mhz": {
+    "min": 2655.0,
+    "mean": 2655.0,
+    "max": 2655.0
+   },
+   "gpu_c": {
+    "min": 81.0,
+    "mean": 81.0,
+    "max": 81.0
+   },
+   "gpu_w": {
+    "min": 60.47,
+    "mean": 60.47,
+    "max": 60.47
+   }
+  },
+  {
+   "end": "10:47:10",
+   "point": "peg_in_hole solver iterations 20 -> 5",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.21,
+    "mean": 0.22,
+    "max": 0.24
+   },
+   "cpu_mhz": {
+    "min": 4301.0,
+    "mean": 4344.0,
+    "max": 4387.0
+   },
+   "gpu_mhz": {
+    "min": 2655.0,
+    "mean": 2655.0,
+    "max": 2655.0
+   },
+   "gpu_c": {
+    "min": 80.0,
+    "mean": 80.5,
+    "max": 81.0
+   },
+   "gpu_w": {
+    "min": 52.65,
+    "mean": 56.56,
+    "max": 60.47
+   }
+  },
+  {
+   "end": "10:47:26",
+   "point": "peg_in_hole direct port",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.24,
+    "mean": 0.27,
+    "max": 0.3
+   },
+   "cpu_mhz": {
+    "min": 4301.0,
+    "mean": 4322.5,
+    "max": 4344.0
+   },
+   "gpu_mhz": {
+    "min": 2655.0,
+    "mean": 2655.0,
+    "max": 2655.0
+   },
+   "gpu_c": {
+    "min": 80.0,
+    "mean": 80.0,
+    "max": 80.0
+   },
+   "gpu_w": {
+    "min": 52.65,
+    "mean": 54.58,
+    "max": 56.51
+   }
+  },
+  {
+   "end": "10:47:36",
+   "point": "peg_in_hole sweep-and-prune broadphase",
+   "samples": 1,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.3,
+    "mean": 0.3,
+    "max": 0.3
+   },
+   "cpu_mhz": {
+    "min": 4344.0,
+    "mean": 4344.0,
+    "max": 4344.0
+   },
+   "gpu_mhz": {
+    "min": 2655.0,
+    "mean": 2655.0,
+    "max": 2655.0
+   },
+   "gpu_c": {
+    "min": 80.0,
+    "mean": 80.0,
+    "max": 80.0
+   },
+   "gpu_w": {
+    "min": 56.51,
+    "mean": 56.51,
+    "max": 56.51
+   }
+  },
+  {
+   "end": "10:47:51",
+   "point": "peg_in_hole CG instead of Newton",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.21,
+    "mean": 0.26,
+    "max": 0.3
+   },
+   "cpu_mhz": {
+    "min": 4172.0,
+    "mean": 4258.0,
+    "max": 4344.0
+   },
+   "gpu_mhz": {
+    "min": 2655.0,
+    "mean": 2655.0,
+    "max": 2655.0
+   },
+   "gpu_c": {
+    "min": 80.0,
+    "mean": 80.0,
+    "max": 80.0
+   },
+   "gpu_w": {
+    "min": 56.51,
+    "mean": 57.88,
+    "max": 59.24
+   }
+  },
+  {
+   "end": "10:47:56",
+   "point": "peg_in_hole shipped",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.21,
+    "mean": 0.22,
+    "max": 0.23
+   },
+   "cpu_mhz": {
+    "min": 4172.0,
+    "mean": 4236.5,
+    "max": 4301.0
+   },
+   "gpu_mhz": {
+    "min": 2655.0,
+    "mean": 2655.0,
+    "max": 2655.0
+   },
+   "gpu_c": {
+    "min": 79.0,
+    "mean": 79.5,
+    "max": 80.0
+   },
+   "gpu_w": {
+    "min": 57.42,
+    "mean": 58.33,
+    "max": 59.24
+   }
+  },
+  {
+   "end": "10:48:10",
+   "point": "peg_in_hole analytic box-box contacts",
+   "samples": 1,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.23,
+    "mean": 0.23,
+    "max": 0.23
+   },
+   "cpu_mhz": {
+    "min": 4301.0,
+    "mean": 4301.0,
+    "max": 4301.0
+   },
+   "gpu_mhz": {
+    "min": 2655.0,
+    "mean": 2655.0,
+    "max": 2655.0
+   },
+   "gpu_c": {
+    "min": 79.0,
+    "mean": 79.0,
+    "max": 79.0
+   },
+   "gpu_w": {
+    "min": 57.42,
+    "mean": 57.42,
+    "max": 57.42
+   }
+  },
+  {
+   "end": "10:48:20",
+   "point": "peg_in_hole library default buffers",
+   "samples": 1,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.22,
+    "mean": 0.22,
+    "max": 0.22
+   },
+   "cpu_mhz": {
+    "min": 4344.0,
+    "mean": 4344.0,
+    "max": 4344.0
+   },
+   "gpu_mhz": {
+    "min": 2670.0,
+    "mean": 2670.0,
+    "max": 2670.0
+   },
+   "gpu_c": {
+    "min": 80.0,
+    "mean": 80.0,
+    "max": 80.0
+   },
+   "gpu_w": {
+    "min": 62.9,
+    "mean": 62.9,
+    "max": 62.9
+   }
+  },
+  {
+   "end": "10:48:30",
+   "point": "peg_in_hole solver iterations 20 -> 1",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.22,
+    "mean": 0.23,
+    "max": 0.24
+   },
+   "cpu_mhz": {
+    "min": 4344.0,
+    "mean": 4344.0,
+    "max": 4344.0
+   },
+   "gpu_mhz": {
+    "min": 2670.0,
+    "mean": 2670.0,
+    "max": 2670.0
+   },
+   "gpu_c": {
+    "min": 77.0,
+    "mean": 78.5,
+    "max": 80.0
+   },
+   "gpu_w": {
+    "min": 58.11,
+    "mean": 60.5,
+    "max": 62.9
+   }
+  },
+  {
+   "end": "10:48:41",
+   "point": "peg_in_hole line search 10 -> 4",
+   "samples": 1,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.24,
+    "mean": 0.24,
+    "max": 0.24
+   },
+   "cpu_mhz": {
+    "min": 4344.0,
+    "mean": 4344.0,
+    "max": 4344.0
+   },
+   "gpu_mhz": {
+    "min": 2670.0,
+    "mean": 2670.0,
+    "max": 2670.0
+   },
+   "gpu_c": {
+    "min": 77.0,
+    "mean": 77.0,
+    "max": 77.0
+   },
+   "gpu_w": {
+    "min": 58.11,
+    "mean": 58.11,
+    "max": 58.11
+   }
+  },
+  {
+   "end": "10:48:48",
+   "point": "peg_in_hole shipped",
+   "samples": 1,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.21,
+    "mean": 0.21,
+    "max": 0.21
+   },
+   "cpu_mhz": {
+    "min": 4344.0,
+    "mean": 4344.0,
+    "max": 4344.0
+   },
+   "gpu_mhz": {
+    "min": 2670.0,
+    "mean": 2670.0,
+    "max": 2670.0
+   },
+   "gpu_c": {
+    "min": 69.0,
+    "mean": 69.0,
+    "max": 69.0
+   },
+   "gpu_w": {
+    "min": 31.96,
+    "mean": 31.96,
+    "max": 31.96
+   }
+  },
+  {
+   "end": "10:48:59",
+   "point": "peg_in_hole 10 control ticks per graph",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.21,
+    "mean": 0.24,
+    "max": 0.28
+   },
+   "cpu_mhz": {
+    "min": 4301.0,
+    "mean": 4322.5,
+    "max": 4344.0
+   },
+   "gpu_mhz": {
+    "min": 2670.0,
+    "mean": 2670.0,
+    "max": 2670.0
+   },
+   "gpu_c": {
+    "min": 69.0,
+    "mean": 73.0,
+    "max": 77.0
+   },
+   "gpu_w": {
+    "min": 31.96,
+    "mean": 43.75,
+    "max": 55.53
+   }
+  },
+  {
+   "end": "10:49:14",
+   "point": "peg_in_hole observations and rewards stay on the device",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.27,
+    "mean": 0.28,
+    "max": 0.28
+   },
+   "cpu_mhz": {
+    "min": 4301.0,
+    "mean": 4322.5,
+    "max": 4344.0
+   },
+   "gpu_mhz": {
+    "min": 2670.0,
+    "mean": 2670.0,
+    "max": 2670.0
+   },
+   "gpu_c": {
+    "min": 77.0,
+    "mean": 77.0,
+    "max": 77.0
+   },
+   "gpu_w": {
+    "min": 55.53,
+    "mean": 55.68,
+    "max": 55.83
+   }
+  },
+  {
+   "end": "10:49:22",
+   "point": "peg_in_hole contact tracking every step",
+   "samples": 1,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.27,
+    "mean": 0.27,
+    "max": 0.27
+   },
+   "cpu_mhz": {
+    "min": 4344.0,
+    "mean": 4344.0,
+    "max": 4344.0
+   },
+   "gpu_mhz": {
+    "min": 2670.0,
+    "mean": 2670.0,
+    "max": 2670.0
+   },
+   "gpu_c": {
+    "min": 77.0,
+    "mean": 77.0,
+    "max": 77.0
+   },
+   "gpu_w": {
+    "min": 55.83,
+    "mean": 55.83,
+    "max": 55.83
+   }
+  },
+  {
+   "end": "10:49:37",
+   "point": "peg_in_hole no visual geometry in the model",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.27,
+    "mean": 0.28,
+    "max": 0.28
+   },
+   "cpu_mhz": {
+    "min": 4344.0,
+    "mean": 4344.0,
+    "max": 4344.0
+   },
+   "gpu_mhz": {
+    "min": 2670.0,
+    "mean": 2670.0,
+    "max": 2670.0
+   },
+   "gpu_c": {
+    "min": 77.0,
+    "mean": 77.5,
+    "max": 78.0
+   },
+   "gpu_w": {
+    "min": 45.85,
+    "mean": 50.84,
+    "max": 55.83
+   }
+  },
+  {
+   "end": "10:49:42",
+   "point": "peg_in_hole shipped",
+   "samples": 1,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.28,
+    "mean": 0.28,
+    "max": 0.28
+   },
+   "cpu_mhz": {
+    "min": 4344.0,
+    "mean": 4344.0,
+    "max": 4344.0
+   },
+   "gpu_mhz": {
+    "min": 2670.0,
+    "mean": 2670.0,
+    "max": 2670.0
+   },
+   "gpu_c": {
+    "min": 78.0,
+    "mean": 78.0,
+    "max": 78.0
+   },
+   "gpu_w": {
+    "min": 45.85,
+    "mean": 45.85,
+    "max": 45.85
+   }
+  },
+  {
+   "end": "10:49:55",
+   "point": "peg_in_hole reset inside the graph, no forward pass",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.25,
+    "mean": 0.27,
+    "max": 0.28
+   },
+   "cpu_mhz": {
+    "min": 4344.0,
+    "mean": 4387.0,
+    "max": 4430.0
+   },
+   "gpu_mhz": {
+    "min": 2670.0,
+    "mean": 2670.0,
+    "max": 2670.0
+   },
+   "gpu_c": {
+    "min": 78.0,
+    "mean": 78.0,
+    "max": 78.0
+   },
+   "gpu_w": {
+    "min": 45.85,
+    "mean": 52.8,
+    "max": 59.76
+   }
+  },
+  {
+   "end": "10:50:00",
+   "point": "peg_in_hole shipped",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.23,
+    "mean": 0.24,
+    "max": 0.25
+   },
+   "cpu_mhz": {
+    "min": 4430.0,
+    "mean": 4451.5,
+    "max": 4473.0
+   },
+   "gpu_mhz": {
+    "min": 2655.0,
+    "mean": 2662.5,
+    "max": 2670.0
+   },
+   "gpu_c": {
+    "min": 78.0,
+    "mean": 80.0,
+    "max": 82.0
+   },
+   "gpu_w": {
+    "min": 59.76,
+    "mean": 64.69,
+    "max": 69.63
+   }
+  },
+  {
+   "end": "10:50:49",
+   "point": "stack3 shipped",
+   "samples": 4,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.19,
+    "mean": 0.24,
+    "max": 0.31
+   },
+   "cpu_mhz": {
+    "min": 4258.0,
+    "mean": 4365.5,
+    "max": 4473.0
+   },
+   "gpu_mhz": {
+    "min": 2535.0,
+    "mean": 2583.75,
+    "max": 2655.0
+   },
+   "gpu_c": {
+    "min": 82.0,
+    "mean": 82.5,
+    "max": 83.0
+   },
+   "gpu_w": {
+    "min": 69.63,
+    "mean": 69.78,
+    "max": 69.92
+   }
+  },
+  {
+   "end": "10:51:36",
+   "point": "stack3 solver iterations 20 -> 2",
+   "samples": 4,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.17,
+    "mean": 0.22,
+    "max": 0.31
+   },
+   "cpu_mhz": {
+    "min": 4344.0,
+    "mean": 4419.25,
+    "max": 4473.0
+   },
+   "gpu_mhz": {
+    "min": 2535.0,
+    "mean": 2538.75,
+    "max": 2550.0
+   },
+   "gpu_c": {
+    "min": 83.0,
+    "mean": 83.75,
+    "max": 84.0
+   },
+   "gpu_w": {
+    "min": 69.82,
+    "mean": 69.89,
+    "max": 69.93
+   }
+  },
+  {
+   "end": "10:52:40",
+   "point": "stack3 buffers sized from measurements",
+   "samples": 5,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.2,
+    "mean": 0.28,
+    "max": 0.39
+   },
+   "cpu_mhz": {
+    "min": 4215.0,
+    "mean": 4318.2,
+    "max": 4387.0
+   },
+   "gpu_mhz": {
+    "min": 2535.0,
+    "mean": 2556.0,
+    "max": 2595.0
+   },
+   "gpu_c": {
+    "min": 84.0,
+    "mean": 84.6,
+    "max": 85.0
+   },
+   "gpu_w": {
+    "min": 69.9,
+    "mean": 69.98,
+    "max": 70.11
+   }
+  },
+  {
+   "end": "10:52:52",
+   "point": "stack3 timestep 2 -> 10 ms",
+   "samples": 1,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.23,
+    "mean": 0.23,
+    "max": 0.23
+   },
+   "cpu_mhz": {
+    "min": 4301.0,
+    "mean": 4301.0,
+    "max": 4301.0
+   },
+   "gpu_mhz": {
+    "min": 2595.0,
+    "mean": 2595.0,
+    "max": 2595.0
+   },
+   "gpu_c": {
+    "min": 85.0,
+    "mean": 85.0,
+    "max": 85.0
+   },
+   "gpu_w": {
+    "min": 69.9,
+    "mean": 69.9,
+    "max": 69.9
+   }
+  },
+  {
+   "end": "10:53:18",
+   "point": "stack3 timestep 2 -> 4 ms",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.19,
+    "mean": 0.23,
+    "max": 0.26
+   },
+   "cpu_mhz": {
+    "min": 4387.0,
+    "mean": 4408.5,
+    "max": 4430.0
+   },
+   "gpu_mhz": {
+    "min": 2535.0,
+    "mean": 2542.5,
+    "max": 2550.0
+   },
+   "gpu_c": {
+    "min": 85.0,
+    "mean": 85.0,
+    "max": 85.0
+   },
+   "gpu_w": {
+    "min": 69.75,
+    "mean": 69.91,
+    "max": 70.08
+   }
+  },
+  {
+   "end": "10:53:49",
+   "point": "stack3 shipped",
+   "samples": 3,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.19,
+    "mean": 0.24,
+    "max": 0.32
+   },
+   "cpu_mhz": {
+    "min": 4344.0,
+    "mean": 4387.0,
+    "max": 4430.0
+   },
+   "gpu_mhz": {
+    "min": 2520.0,
+    "mean": 2540.0,
+    "max": 2550.0
+   },
+   "gpu_c": {
+    "min": 85.0,
+    "mean": 85.0,
+    "max": 85.0
+   },
+   "gpu_w": {
+    "min": 69.82,
+    "mean": 69.93,
+    "max": 70.08
+   }
+  },
+  {
+   "end": "10:54:38",
+   "point": "stack3 solver iterations 20 -> 5",
+   "samples": 4,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.19,
+    "mean": 0.24,
+    "max": 0.28
+   },
+   "cpu_mhz": {
+    "min": 4258.0,
+    "mean": 4354.75,
+    "max": 4430.0
+   },
+   "gpu_mhz": {
+    "min": 2535.0,
+    "mean": 2553.75,
+    "max": 2580.0
+   },
+   "gpu_c": {
+    "min": 85.0,
+    "mean": 85.25,
+    "max": 86.0
+   },
+   "gpu_w": {
+    "min": 69.42,
+    "mean": 69.81,
+    "max": 70.06
+   }
+  },
+  {
+   "end": "10:55:54",
+   "point": "stack3 direct port",
+   "samples": 6,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.17,
+    "mean": 0.21,
+    "max": 0.27
+   },
+   "cpu_mhz": {
+    "min": 4258.0,
+    "mean": 4286.67,
+    "max": 4344.0
+   },
+   "gpu_mhz": {
+    "min": 2535.0,
+    "mean": 2587.5,
+    "max": 2640.0
+   },
+   "gpu_c": {
+    "min": 85.0,
+    "mean": 85.33,
+    "max": 86.0
+   },
+   "gpu_w": {
+    "min": 69.42,
+    "mean": 69.65,
+    "max": 69.86
+   }
+  },
+  {
+   "end": "10:56:44",
+   "point": "stack3 sweep-and-prune broadphase",
+   "samples": 4,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.17,
+    "mean": 0.21,
+    "max": 0.28
+   },
+   "cpu_mhz": {
+    "min": 4258.0,
+    "mean": 4333.25,
+    "max": 4387.0
+   },
+   "gpu_mhz": {
+    "min": 2535.0,
+    "mean": 2576.25,
+    "max": 2655.0
+   },
+   "gpu_c": {
+    "min": 85.0,
+    "mean": 85.25,
+    "max": 86.0
+   },
+   "gpu_w": {
+    "min": 66.98,
+    "mean": 69.08,
+    "max": 69.94
+   }
+  },
+  {
+   "end": "10:58:11",
+   "point": "stack3 CG instead of Newton",
+   "samples": 7,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.19,
+    "mean": 0.24,
+    "max": 0.29
+   },
+   "cpu_mhz": {
+    "min": 4301.0,
+    "mean": 4374.71,
+    "max": 4473.0
+   },
+   "gpu_mhz": {
+    "min": 2505.0,
+    "mean": 2524.29,
+    "max": 2580.0
+   },
+   "gpu_c": {
+    "min": 85.0,
+    "mean": 86.43,
+    "max": 87.0
+   },
+   "gpu_w": {
+    "min": 66.98,
+    "mean": 69.47,
+    "max": 70.09
+   }
+  },
+  {
+   "end": "10:58:42",
+   "point": "stack3 shipped",
+   "samples": 3,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.18,
+    "mean": 0.19,
+    "max": 0.19
+   },
+   "cpu_mhz": {
+    "min": 4258.0,
+    "mean": 4329.67,
+    "max": 4430.0
+   },
+   "gpu_mhz": {
+    "min": 2535.0,
+    "mean": 2555.0,
+    "max": 2580.0
+   },
+   "gpu_c": {
+    "min": 85.0,
+    "mean": 85.67,
+    "max": 86.0
+   },
+   "gpu_w": {
+    "min": 69.86,
+    "mean": 69.92,
+    "max": 69.95
+   }
+  },
+  {
+   "end": "10:59:50",
+   "point": "stack3 analytic box-box contacts",
+   "samples": 5,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.18,
+    "mean": 0.3,
+    "max": 0.52
+   },
+   "cpu_mhz": {
+    "min": 4258.0,
+    "mean": 4283.8,
+    "max": 4387.0
+   },
+   "gpu_mhz": {
+    "min": 2550.0,
+    "mean": 2586.0,
+    "max": 2610.0
+   },
+   "gpu_c": {
+    "min": 86.0,
+    "mean": 86.0,
+    "max": 86.0
+   },
+   "gpu_w": {
+    "min": 69.73,
+    "mean": 69.86,
+    "max": 70.01
+   }
+  },
+  {
+   "end": "11:00:38",
+   "point": "stack3 library default buffers",
+   "samples": 4,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.2,
+    "mean": 0.31,
+    "max": 0.52
+   },
+   "cpu_mhz": {
+    "min": 4258.0,
+    "mean": 4344.0,
+    "max": 4387.0
+   },
+   "gpu_mhz": {
+    "min": 2535.0,
+    "mean": 2561.25,
+    "max": 2595.0
+   },
+   "gpu_c": {
+    "min": 86.0,
+    "mean": 86.0,
+    "max": 86.0
+   },
+   "gpu_w": {
+    "min": 54.15,
+    "mean": 65.94,
+    "max": 69.91
+   }
+  },
+  {
+   "end": "11:01:25",
+   "point": "stack3 solver iterations 20 -> 1",
+   "samples": 4,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.17,
+    "mean": 0.23,
+    "max": 0.26
+   },
+   "cpu_mhz": {
+    "min": 4344.0,
+    "mean": 4376.25,
+    "max": 4387.0
+   },
+   "gpu_mhz": {
+    "min": 2520.0,
+    "mean": 2538.75,
+    "max": 2565.0
+   },
+   "gpu_c": {
+    "min": 85.0,
+    "mean": 85.75,
+    "max": 86.0
+   },
+   "gpu_w": {
+    "min": 54.15,
+    "mean": 66.0,
+    "max": 70.19
+   }
+  },
+  {
+   "end": "11:02:13",
+   "point": "stack3 line search 10 -> 4",
+   "samples": 4,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.22,
+    "mean": 0.26,
+    "max": 0.33
+   },
+   "cpu_mhz": {
+    "min": 4301.0,
+    "mean": 4354.75,
+    "max": 4387.0
+   },
+   "gpu_mhz": {
+    "min": 2475.0,
+    "mean": 2535.0,
+    "max": 2580.0
+   },
+   "gpu_c": {
+    "min": 85.0,
+    "mean": 85.75,
+    "max": 86.0
+   },
+   "gpu_w": {
+    "min": 69.74,
+    "mean": 69.94,
+    "max": 70.1
+   }
+  },
+  {
+   "end": "11:02:45",
+   "point": "stack3 shipped",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.17,
+    "mean": 0.2,
+    "max": 0.23
+   },
+   "cpu_mhz": {
+    "min": 4344.0,
+    "mean": 4344.0,
+    "max": 4344.0
+   },
+   "gpu_mhz": {
+    "min": 2550.0,
+    "mean": 2550.0,
+    "max": 2550.0
+   },
+   "gpu_c": {
+    "min": 86.0,
+    "mean": 86.0,
+    "max": 86.0
+   },
+   "gpu_w": {
+    "min": 69.87,
+    "mean": 69.93,
+    "max": 69.98
+   }
+  },
+  {
+   "end": "11:03:35",
+   "point": "stack3 10 control ticks per graph",
+   "samples": 4,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.21,
+    "mean": 0.23,
+    "max": 0.26
+   },
+   "cpu_mhz": {
+    "min": 4258.0,
+    "mean": 4311.75,
+    "max": 4387.0
+   },
+   "gpu_mhz": {
+    "min": 2520.0,
+    "mean": 2561.25,
+    "max": 2610.0
+   },
+   "gpu_c": {
+    "min": 86.0,
+    "mean": 86.0,
+    "max": 86.0
+   },
+   "gpu_w": {
+    "min": 69.69,
+    "mean": 69.93,
+    "max": 70.05
+   }
+  },
+  {
+   "end": "11:04:50",
+   "point": "stack3 observations and rewards stay on the device",
+   "samples": 5,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.19,
+    "mean": 0.25,
+    "max": 0.32
+   },
+   "cpu_mhz": {
+    "min": 4258.0,
+    "mean": 4283.8,
+    "max": 4344.0
+   },
+   "gpu_mhz": {
+    "min": 2550.0,
+    "mean": 2589.0,
+    "max": 2640.0
+   },
+   "gpu_c": {
+    "min": 86.0,
+    "mean": 86.0,
+    "max": 86.0
+   },
+   "gpu_w": {
+    "min": 69.51,
+    "mean": 69.87,
+    "max": 70.01
+   }
+  },
+  {
+   "end": "11:05:40",
+   "point": "stack3 contact tracking every step",
+   "samples": 4,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.18,
+    "mean": 0.29,
+    "max": 0.47
+   },
+   "cpu_mhz": {
+    "min": 4258.0,
+    "mean": 4333.25,
+    "max": 4387.0
+   },
+   "gpu_mhz": {
+    "min": 2535.0,
+    "mean": 2572.5,
+    "max": 2610.0
+   },
+   "gpu_c": {
+    "min": 85.0,
+    "mean": 85.5,
+    "max": 86.0
+   },
+   "gpu_w": {
+    "min": 69.75,
+    "mean": 69.89,
+    "max": 69.97
+   }
+  },
+  {
+   "end": "11:06:53",
+   "point": "stack3 no visual geometry in the model",
+   "samples": 5,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.2,
+    "mean": 0.28,
+    "max": 0.47
+   },
+   "cpu_mhz": {
+    "min": 4258.0,
+    "mean": 4266.6,
+    "max": 4301.0
+   },
+   "gpu_mhz": {
+    "min": 2550.0,
+    "mean": 2604.0,
+    "max": 2655.0
+   },
+   "gpu_c": {
+    "min": 83.0,
+    "mean": 85.4,
+    "max": 86.0
+   },
+   "gpu_w": {
+    "min": 50.03,
+    "mean": 65.92,
+    "max": 70.04
+   }
+  },
+  {
+   "end": "11:07:24",
+   "point": "stack3 shipped",
+   "samples": 3,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.2,
+    "mean": 0.24,
+    "max": 0.31
+   },
+   "cpu_mhz": {
+    "min": 4258.0,
+    "mean": 4372.67,
+    "max": 4430.0
+   },
+   "gpu_mhz": {
+    "min": 2520.0,
+    "mean": 2580.0,
+    "max": 2655.0
+   },
+   "gpu_c": {
+    "min": 83.0,
+    "mean": 84.67,
+    "max": 86.0
+   },
+   "gpu_w": {
+    "min": 50.03,
+    "mean": 57.7,
+    "max": 69.96
+   }
+  },
+  {
+   "end": "11:08:31",
+   "point": "stack3 reset inside the graph, no forward pass",
+   "samples": 6,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.2,
+    "mean": 0.25,
+    "max": 0.31
+   },
+   "cpu_mhz": {
+    "min": 4301.0,
+    "mean": 4372.67,
+    "max": 4430.0
+   },
+   "gpu_mhz": {
+    "min": 2550.0,
+    "mean": 2557.5,
+    "max": 2565.0
+   },
+   "gpu_c": {
+    "min": 85.0,
+    "mean": 85.83,
+    "max": 86.0
+   },
+   "gpu_w": {
+    "min": 53.12,
+    "mean": 67.15,
+    "max": 70.01
+   }
+  },
+  {
+   "end": "11:09:02",
+   "point": "stack3 shipped",
+   "samples": 3,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.2,
+    "mean": 0.29,
+    "max": 0.37
+   },
+   "cpu_mhz": {
+    "min": 4301.0,
+    "mean": 4329.67,
+    "max": 4387.0
+   },
+   "gpu_mhz": {
+    "min": 2535.0,
+    "mean": 2580.0,
+    "max": 2655.0
+   },
+   "gpu_c": {
+    "min": 80.0,
+    "mean": 84.0,
+    "max": 86.0
+   },
+   "gpu_w": {
+    "min": 44.45,
+    "mean": 61.42,
+    "max": 69.91
+   }
+  },
+  {
+   "end": "11:09:14",
+   "point": "drawer shipped",
+   "samples": 1,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.37,
+    "mean": 0.37,
+    "max": 0.37
+   },
+   "cpu_mhz": {
+    "min": 4301.0,
+    "mean": 4301.0,
+    "max": 4301.0
+   },
+   "gpu_mhz": {
+    "min": 2655.0,
+    "mean": 2655.0,
+    "max": 2655.0
+   },
+   "gpu_c": {
+    "min": 80.0,
+    "mean": 80.0,
+    "max": 80.0
+   },
+   "gpu_w": {
+    "min": 44.45,
+    "mean": 44.45,
+    "max": 44.45
+   }
+  },
+  {
+   "end": "11:09:26",
+   "point": "drawer solver iterations 20 -> 2",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.37,
+    "mean": 0.41,
+    "max": 0.45
+   },
+   "cpu_mhz": {
+    "min": 4172.0,
+    "mean": 4236.5,
+    "max": 4301.0
+   },
+   "gpu_mhz": {
+    "min": 2655.0,
+    "mean": 2655.0,
+    "max": 2655.0
+   },
+   "gpu_c": {
+    "min": 80.0,
+    "mean": 82.0,
+    "max": 84.0
+   },
+   "gpu_w": {
+    "min": 44.45,
+    "mean": 53.96,
+    "max": 63.47
+   }
+  },
+  {
+   "end": "11:09:43",
+   "point": "drawer buffers sized from measurements",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.45,
+    "mean": 0.46,
+    "max": 0.46
+   },
+   "cpu_mhz": {
+    "min": 4172.0,
+    "mean": 4236.5,
+    "max": 4301.0
+   },
+   "gpu_mhz": {
+    "min": 2655.0,
+    "mean": 2655.0,
+    "max": 2655.0
+   },
+   "gpu_c": {
+    "min": 82.0,
+    "mean": 83.0,
+    "max": 84.0
+   },
+   "gpu_w": {
+    "min": 46.21,
+    "mean": 54.84,
+    "max": 63.47
+   }
+  },
+  {
+   "end": "11:09:46",
+   "point": "drawer timestep 2 -> 10 ms",
+   "samples": 1,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.46,
+    "mean": 0.46,
+    "max": 0.46
+   },
+   "cpu_mhz": {
+    "min": 4301.0,
+    "mean": 4301.0,
+    "max": 4301.0
+   },
+   "gpu_mhz": {
+    "min": 2655.0,
+    "mean": 2655.0,
+    "max": 2655.0
+   },
+   "gpu_c": {
+    "min": 82.0,
+    "mean": 82.0,
+    "max": 82.0
+   },
+   "gpu_w": {
+    "min": 46.21,
+    "mean": 46.21,
+    "max": 46.21
+   }
+  },
+  {
+   "end": "11:09:54",
+   "point": "drawer timestep 2 -> 4 ms",
+   "samples": 1,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.66,
+    "mean": 0.66,
+    "max": 0.66
+   },
+   "cpu_mhz": {
+    "min": 4215.0,
+    "mean": 4215.0,
+    "max": 4215.0
+   },
+   "gpu_mhz": {
+    "min": 2655.0,
+    "mean": 2655.0,
+    "max": 2655.0
+   },
+   "gpu_c": {
+    "min": 83.0,
+    "mean": 83.0,
+    "max": 83.0
+   },
+   "gpu_w": {
+    "min": 63.04,
+    "mean": 63.04,
+    "max": 63.04
+   }
+  },
+  {
+   "end": "11:10:02",
+   "point": "drawer shipped",
+   "samples": 1,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.66,
+    "mean": 0.66,
+    "max": 0.66
+   },
+   "cpu_mhz": {
+    "min": 4215.0,
+    "mean": 4215.0,
+    "max": 4215.0
+   },
+   "gpu_mhz": {
+    "min": 2655.0,
+    "mean": 2655.0,
+    "max": 2655.0
+   },
+   "gpu_c": {
+    "min": 83.0,
+    "mean": 83.0,
+    "max": 83.0
+   },
+   "gpu_w": {
+    "min": 63.04,
+    "mean": 63.04,
+    "max": 63.04
+   }
+  },
+  {
+   "end": "11:10:15",
+   "point": "drawer solver iterations 20 -> 5",
+   "samples": 1,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.62,
+    "mean": 0.62,
+    "max": 0.62
+   },
+   "cpu_mhz": {
+    "min": 4258.0,
+    "mean": 4258.0,
+    "max": 4258.0
+   },
+   "gpu_mhz": {
+    "min": 2655.0,
+    "mean": 2655.0,
+    "max": 2655.0
+   },
+   "gpu_c": {
+    "min": 82.0,
+    "mean": 82.0,
+    "max": 82.0
+   },
+   "gpu_w": {
+    "min": 61.5,
+    "mean": 61.5,
+    "max": 61.5
+   }
+  },
+  {
+   "end": "11:10:38",
+   "point": "drawer direct port",
+   "samples": 3,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.17,
+    "mean": 0.36,
+    "max": 0.62
+   },
+   "cpu_mhz": {
+    "min": 4172.0,
+    "mean": 4272.33,
+    "max": 4387.0
+   },
+   "gpu_mhz": {
+    "min": 2655.0,
+    "mean": 2655.0,
+    "max": 2655.0
+   },
+   "gpu_c": {
+    "min": 81.0,
+    "mean": 81.67,
+    "max": 82.0
+   },
+   "gpu_w": {
+    "min": 60.14,
+    "mean": 61.43,
+    "max": 62.65
+   }
+  },
+  {
+   "end": "11:10:51",
+   "point": "drawer sweep-and-prune broadphase",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.28,
+    "mean": 0.28,
+    "max": 0.28
+   },
+   "cpu_mhz": {
+    "min": 4387.0,
+    "mean": 4387.0,
+    "max": 4387.0
+   },
+   "gpu_mhz": {
+    "min": 2655.0,
+    "mean": 2655.0,
+    "max": 2655.0
+   },
+   "gpu_c": {
+    "min": 82.0,
+    "mean": 83.0,
+    "max": 84.0
+   },
+   "gpu_w": {
+    "min": 62.65,
+    "mean": 63.88,
+    "max": 65.11
+   }
+  },
+  {
+   "end": "11:11:13",
+   "point": "drawer CG instead of Newton",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.24,
+    "mean": 0.26,
+    "max": 0.28
+   },
+   "cpu_mhz": {
+    "min": 4344.0,
+    "mean": 4365.5,
+    "max": 4387.0
+   },
+   "gpu_mhz": {
+    "min": 2655.0,
+    "mean": 2655.0,
+    "max": 2655.0
+   },
+   "gpu_c": {
+    "min": 82.0,
+    "mean": 83.0,
+    "max": 84.0
+   },
+   "gpu_w": {
+    "min": 62.85,
+    "mean": 63.98,
+    "max": 65.11
+   }
+  },
+  {
+   "end": "11:11:22",
+   "point": "drawer shipped",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.19,
+    "mean": 0.21,
+    "max": 0.24
+   },
+   "cpu_mhz": {
+    "min": 4258.0,
+    "mean": 4301.0,
+    "max": 4344.0
+   },
+   "gpu_mhz": {
+    "min": 2655.0,
+    "mean": 2655.0,
+    "max": 2655.0
+   },
+   "gpu_c": {
+    "min": 82.0,
+    "mean": 82.0,
+    "max": 82.0
+   },
+   "gpu_w": {
+    "min": 49.09,
+    "mean": 55.97,
+    "max": 62.85
+   }
+  },
+  {
+   "end": "11:11:41",
+   "point": "drawer analytic box-box contacts",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.19,
+    "mean": 0.19,
+    "max": 0.19
+   },
+   "cpu_mhz": {
+    "min": 4258.0,
+    "mean": 4301.0,
+    "max": 4344.0
+   },
+   "gpu_mhz": {
+    "min": 2655.0,
+    "mean": 2655.0,
+    "max": 2655.0
+   },
+   "gpu_c": {
+    "min": 81.0,
+    "mean": 81.5,
+    "max": 82.0
+   },
+   "gpu_w": {
+    "min": 49.09,
+    "mean": 54.97,
+    "max": 60.85
+   }
+  },
+  {
+   "end": "11:11:53",
+   "point": "drawer library default buffers",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.19,
+    "mean": 0.21,
+    "max": 0.24
+   },
+   "cpu_mhz": {
+    "min": 4344.0,
+    "mean": 4408.5,
+    "max": 4473.0
+   },
+   "gpu_mhz": {
+    "min": 2655.0,
+    "mean": 2655.0,
+    "max": 2655.0
+   },
+   "gpu_c": {
+    "min": 81.0,
+    "mean": 81.5,
+    "max": 82.0
+   },
+   "gpu_w": {
+    "min": 60.85,
+    "mean": 61.75,
+    "max": 62.65
+   }
+  },
+  {
+   "end": "11:12:03",
+   "point": "drawer solver iterations 20 -> 1",
+   "samples": 1,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.24,
+    "mean": 0.24,
+    "max": 0.24
+   },
+   "cpu_mhz": {
+    "min": 4473.0,
+    "mean": 4473.0,
+    "max": 4473.0
+   },
+   "gpu_mhz": {
+    "min": 2655.0,
+    "mean": 2655.0,
+    "max": 2655.0
+   },
+   "gpu_c": {
+    "min": 82.0,
+    "mean": 82.0,
+    "max": 82.0
+   },
+   "gpu_w": {
+    "min": 62.65,
+    "mean": 62.65,
+    "max": 62.65
+   }
+  },
+  {
+   "end": "11:12:17",
+   "point": "drawer line search 10 -> 4",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.22,
+    "mean": 0.23,
+    "max": 0.24
+   },
+   "cpu_mhz": {
+    "min": 4301.0,
+    "mean": 4387.0,
+    "max": 4473.0
+   },
+   "gpu_mhz": {
+    "min": 2655.0,
+    "mean": 2655.0,
+    "max": 2655.0
+   },
+   "gpu_c": {
+    "min": 81.0,
+    "mean": 81.5,
+    "max": 82.0
+   },
+   "gpu_w": {
+    "min": 62.65,
+    "mean": 62.7,
+    "max": 62.76
+   }
+  },
+  {
+   "end": "11:12:25",
+   "point": "drawer shipped",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.22,
+    "mean": 0.26,
+    "max": 0.29
+   },
+   "cpu_mhz": {
+    "min": 4215.0,
+    "mean": 4258.0,
+    "max": 4301.0
+   },
+   "gpu_mhz": {
+    "min": 2655.0,
+    "mean": 2655.0,
+    "max": 2655.0
+   },
+   "gpu_c": {
+    "min": 81.0,
+    "mean": 81.0,
+    "max": 81.0
+   },
+   "gpu_w": {
+    "min": 60.47,
+    "mean": 61.61,
+    "max": 62.76
+   }
+  },
+  {
+   "end": "11:12:38",
+   "point": "drawer 10 control ticks per graph",
+   "samples": 1,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.29,
+    "mean": 0.29,
+    "max": 0.29
+   },
+   "cpu_mhz": {
+    "min": 4215.0,
+    "mean": 4215.0,
+    "max": 4215.0
+   },
+   "gpu_mhz": {
+    "min": 2655.0,
+    "mean": 2655.0,
+    "max": 2655.0
+   },
+   "gpu_c": {
+    "min": 81.0,
+    "mean": 81.0,
+    "max": 81.0
+   },
+   "gpu_w": {
+    "min": 60.47,
+    "mean": 60.47,
+    "max": 60.47
+   }
+  },
+  {
+   "end": "11:13:00",
+   "point": "drawer observations and rewards stay on the device",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.16,
+    "mean": 0.22,
+    "max": 0.29
+   },
+   "cpu_mhz": {
+    "min": 4258.0,
+    "mean": 4301.0,
+    "max": 4344.0
+   },
+   "gpu_mhz": {
+    "min": 2655.0,
+    "mean": 2655.0,
+    "max": 2655.0
+   },
+   "gpu_c": {
+    "min": 80.0,
+    "mean": 80.5,
+    "max": 81.0
+   },
+   "gpu_w": {
+    "min": 46.77,
+    "mean": 54.42,
+    "max": 62.07
+   }
+  },
+  {
+   "end": "11:13:13",
+   "point": "drawer contact tracking every step",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.16,
+    "mean": 0.22,
+    "max": 0.29
+   },
+   "cpu_mhz": {
+    "min": 4301.0,
+    "mean": 4322.5,
+    "max": 4344.0
+   },
+   "gpu_mhz": {
+    "min": 2655.0,
+    "mean": 2655.0,
+    "max": 2655.0
+   },
+   "gpu_c": {
+    "min": 80.0,
+    "mean": 80.5,
+    "max": 81.0
+   },
+   "gpu_w": {
+    "min": 46.77,
+    "mean": 53.9,
+    "max": 61.03
+   }
+  },
+  {
+   "end": "11:13:34",
+   "point": "drawer no visual geometry in the model",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.16,
+    "mean": 0.22,
+    "max": 0.29
+   },
+   "cpu_mhz": {
+    "min": 4301.0,
+    "mean": 4322.5,
+    "max": 4344.0
+   },
+   "gpu_mhz": {
+    "min": 2655.0,
+    "mean": 2655.0,
+    "max": 2655.0
+   },
+   "gpu_c": {
+    "min": 81.0,
+    "mean": 81.0,
+    "max": 81.0
+   },
+   "gpu_w": {
+    "min": 61.03,
+    "mean": 61.77,
+    "max": 62.51
+   }
+  },
+  {
+   "end": "11:13:42",
+   "point": "drawer shipped",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.29,
+    "mean": 0.32,
+    "max": 0.34
+   },
+   "cpu_mhz": {
+    "min": 4301.0,
+    "mean": 4322.5,
+    "max": 4344.0
+   },
+   "gpu_mhz": {
+    "min": 2655.0,
+    "mean": 2662.5,
+    "max": 2670.0
+   },
+   "gpu_c": {
+    "min": 75.0,
+    "mean": 78.0,
+    "max": 81.0
+   },
+   "gpu_w": {
+    "min": 47.37,
+    "mean": 54.94,
+    "max": 62.51
+   }
+  },
+  {
+   "end": "11:14:01",
+   "point": "drawer reset inside the graph, no forward pass",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.23,
+    "mean": 0.29,
+    "max": 0.34
+   },
+   "cpu_mhz": {
+    "min": 4301.0,
+    "mean": 4365.5,
+    "max": 4430.0
+   },
+   "gpu_mhz": {
+    "min": 360.0,
+    "mean": 1515.0,
+    "max": 2670.0
+   },
+   "gpu_c": {
+    "min": 67.0,
+    "mean": 71.0,
+    "max": 75.0
+   },
+   "gpu_w": {
+    "min": 9.45,
+    "mean": 28.41,
+    "max": 47.37
+   }
+  },
+  {
+   "end": "11:14:09",
+   "point": "drawer shipped",
+   "samples": 1,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.23,
+    "mean": 0.23,
+    "max": 0.23
+   },
+   "cpu_mhz": {
+    "min": 4430.0,
+    "mean": 4430.0,
+    "max": 4430.0
+   },
+   "gpu_mhz": {
+    "min": 360.0,
+    "mean": 360.0,
+    "max": 360.0
+   },
+   "gpu_c": {
+    "min": 67.0,
+    "mean": 67.0,
+    "max": 67.0
+   },
+   "gpu_w": {
+    "min": 9.45,
+    "mean": 9.45,
+    "max": 9.45
+   }
+  },
+  {
+   "end": "11:20:00",
+   "point": "peg_in_hole warp",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.21,
+    "mean": 0.39,
+    "max": 0.56
+   },
+   "cpu_mhz": {
+    "min": 3957.0,
+    "mean": 4150.5,
+    "max": 4344.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 1432.5,
+    "max": 2655.0
+   },
+   "gpu_c": {
+    "min": 66.0,
+    "mean": 75.0,
+    "max": 84.0
+   },
+   "gpu_w": {
+    "min": 4.69,
+    "mean": 35.56,
+    "max": 66.43
+   }
+  },
+  {
+   "end": "11:21:24",
+   "point": "peg_in_hole cpu",
+   "samples": 6,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.29,
+    "mean": 0.45,
+    "max": 0.86
+   },
+   "cpu_mhz": {
+    "min": 3957.0,
+    "mean": 4136.17,
+    "max": 4301.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 210.0,
+    "max": 210.0
+   },
+   "gpu_c": {
+    "min": 58.0,
+    "mean": 60.83,
+    "max": 66.0
+   },
+   "gpu_w": {
+    "min": 4.19,
+    "mean": 4.45,
+    "max": 4.84
+   }
+  },
+  {
+   "end": "11:25:55",
+   "point": "stack3 warp",
+   "samples": 8,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.2,
+    "mean": 0.28,
+    "max": 0.5
+   },
+   "cpu_mhz": {
+    "min": 3871.0,
+    "mean": 4290.25,
+    "max": 4430.0
+   },
+   "gpu_mhz": {
+    "min": 450.0,
+    "mean": 2300.62,
+    "max": 2655.0
+   },
+   "gpu_c": {
+    "min": 69.0,
+    "mean": 81.25,
+    "max": 85.0
+   },
+   "gpu_w": {
+    "min": 9.85,
+    "mean": 61.7,
+    "max": 70.05
+   }
+  },
+  {
+   "end": "11:31:59",
+   "point": "stack3 cpu",
+   "samples": 24,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.23,
+    "mean": 0.35,
+    "max": 0.55
+   },
+   "cpu_mhz": {
+    "min": 3871.0,
+    "mean": 4146.92,
+    "max": 4258.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 220.0,
+    "max": 450.0
+   },
+   "gpu_c": {
+    "min": 59.0,
+    "mean": 60.42,
+    "max": 69.0
+   },
+   "gpu_w": {
+    "min": 4.14,
+    "mean": 4.51,
+    "max": 9.85
+   }
+  },
+  {
+   "end": "11:35:19",
+   "point": "drawer warp",
+   "samples": 2,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.22,
+    "mean": 0.32,
+    "max": 0.42
+   },
+   "cpu_mhz": {
+    "min": 3957.0,
+    "mean": 4064.5,
+    "max": 4172.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 1432.5,
+    "max": 2655.0
+   },
+   "gpu_c": {
+    "min": 67.0,
+    "mean": 75.0,
+    "max": 83.0
+   },
+   "gpu_w": {
+    "min": 6.41,
+    "mean": 36.6,
+    "max": 66.79
+   }
+  },
+  {
+   "end": "11:37:10",
+   "point": "drawer cpu",
+   "samples": 8,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.26,
+    "mean": 0.36,
+    "max": 0.65
+   },
+   "cpu_mhz": {
+    "min": 3957.0,
+    "mean": 4102.12,
+    "max": 4258.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 210.0,
+    "max": 210.0
+   },
+   "gpu_c": {
+    "min": 58.0,
+    "mean": 60.5,
+    "max": 67.0
+   },
+   "gpu_w": {
+    "min": 4.21,
+    "mean": 4.56,
+    "max": 6.41
+   }
+  },
+  {
+   "end": "11:37:10",
+   "point": "peg_in_hole",
+   "samples": 1,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.65,
+    "mean": 0.65,
+    "max": 0.65
+   },
+   "cpu_mhz": {
+    "min": 4172.0,
+    "mean": 4172.0,
+    "max": 4172.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 210.0,
+    "max": 210.0
+   },
+   "gpu_c": {
+    "min": 58.0,
+    "mean": 58.0,
+    "max": 58.0
+   },
+   "gpu_w": {
+    "min": 4.21,
+    "mean": 4.21,
+    "max": 4.21
+   }
+  },
+  {
+   "end": "11:37:10",
+   "point": "stack3",
+   "samples": 1,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.65,
+    "mean": 0.65,
+    "max": 0.65
+   },
+   "cpu_mhz": {
+    "min": 4172.0,
+    "mean": 4172.0,
+    "max": 4172.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 210.0,
+    "max": 210.0
+   },
+   "gpu_c": {
+    "min": 58.0,
+    "mean": 58.0,
+    "max": 58.0
+   },
+   "gpu_w": {
+    "min": 4.21,
+    "mean": 4.21,
+    "max": 4.21
+   }
+  },
+  {
+   "end": "11:37:10",
+   "point": "drawer",
+   "samples": 1,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.65,
+    "mean": 0.65,
+    "max": 0.65
+   },
+   "cpu_mhz": {
+    "min": 4172.0,
+    "mean": 4172.0,
+    "max": 4172.0
+   },
+   "gpu_mhz": {
+    "min": 210.0,
+    "mean": 210.0,
+    "max": 210.0
+   },
+   "gpu_c": {
+    "min": 58.0,
+    "mean": 58.0,
+    "max": 58.0
+   },
+   "gpu_w": {
+    "min": 4.21,
+    "mean": 4.21,
+    "max": 4.21
+   }
+  },
+  {
+   "end": "11:41:02",
+   "point": "drawer warp N=128",
+   "samples": 1,
+   "share_with_a_saturating_process": 0.0,
+   "disturbed": false,
+   "other_cores": {
+    "min": 0.37,
+    "mean": 0.37,
+    "max": 0.37
+   },
+   "cpu_mhz": {
+    "min": 4387.0,
+    "mean": 4387.0,
+    "max": 4387.0
+   },
+   "gpu_mhz": {
+    "min": 225.0,
+    "mean": 225.0,
+    "max": 225.0
+   },
+   "gpu_c": {
+    "min": 64.0,
+    "mean": 64.0,
+    "max": 64.0
+   },
+   "gpu_w": {
+    "min": 5.88,
+    "mean": 5.88,
+    "max": 5.88
+   }
+  }
+ ],
+ "disturbed": [
+  "stack3 mjx N=1",
+  "drawer warp N=128",
+  "peg_in_hole warp N=1"
+ ]
+}

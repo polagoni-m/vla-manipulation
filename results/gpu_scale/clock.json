@@ -1,0 +1,33 @@
+{
+ "timing_clock": "CLOCK_MONOTONIC_RAW",
+ "measurements": [
+  {
+   "when": "session start",
+   "time": "2026-12-25T08:25:41",
+   "raw_s": 34.9766,
+   "monotonic_over_raw": 1.00067,
+   "wall_over_raw": 1.00067
+  },
+  {
+   "when": "session start",
+   "time": "2026-12-25T09:20:35",
+   "raw_s": 34.9872,
+   "monotonic_over_raw": 1.00037,
+   "wall_over_raw": 1.00037
+  },
+  {
+   "when": "session start",
+   "time": "2026-12-25T10:20:44",
+   "raw_s": 34.9766,
+   "monotonic_over_raw": 1.00067,
+   "wall_over_raw": 1.00067
+  },
+  {
+   "when": "session end",
+   "time": "2026-12-25T11:37:12",
+   "raw_s": 35.6842,
+   "monotonic_over_raw": 0.98083,
+   "wall_over_raw": 0.99697
+  }
+ ]
+}

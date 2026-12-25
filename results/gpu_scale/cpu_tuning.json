@@ -1,0 +1,1195 @@
+{
+ "note": "idle machine, 12 workers",
+ "sessions": [
+  {
+   "note": "idle machine, 12 workers",
+   "time": "2026-12-25T08:26:16",
+   "python": "3.12.3",
+   "packages": {
+    "mujoco": "4.1.0",
+    "mujoco-mjx": "4.1.0",
+    "mujoco-warp": "4.1.0",
+    "warp-lang": "1.20.1",
+    "jax": "0.12.1",
+    "numpy": "2.5.5"
+   },
+   "cpu": "AMD Ryzen 5 8645HS w/ Radeon 760M Graphics",
+   "logical_cpus": 12,
+   "load_avg": [
+    0.11,
+    0.03,
+    0.23
+   ],
+   "gpu": {
+    "name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "driver": "610.91",
+    "memory_total_mb": "6141",
+    "memory_used_mb": "565",
+    "utilization_pct": "2",
+    "sm_clock_mhz": "210",
+    "temp_c": "54",
+    "power_w": "3.64"
+   }
+  }
+ ],
+ "points": [
+  {
+   "task": "peg_in_hole",
+   "backend": "cpu",
+   "n": 64,
+   "ticks": 250,
+   "n_sub": 10,
+   "env_args": {},
+   "workers": 1,
+   "env": {
+    "wall_s": [
+     0.9829,
+     1.00193,
+     1.01193,
+     0.99326,
+     0.99911
+    ],
+    "steps_per_s": {
+     "median": 160142.2221471841,
+     "min": 158113.33148759036,
+     "max": 162784.11246578617,
+     "std": 1727.934698689538,
+     "n": 5
+    },
+    "control_steps_per_s": 16014.222214718411,
+    "real_time_factor": 320.2844442943682
+   },
+   "start_s": 1.41,
+   "first_run_s": 0.09,
+   "compile_s": 1.41,
+   "episodes": {
+    "n": 320,
+    "success": 192,
+    "overflow": 0,
+    "unstable": 0
+   },
+   "load_before": 0.11,
+   "during": {
+    "load_1min": {
+     "min": 0.10595703125,
+     "mean": 0.2,
+     "max": 0.177734375
+    }
+   },
+   "per_worker": 64,
+   "stage": "workers",
+   "repeats": 5
+  },
+  {
+   "task": "peg_in_hole",
+   "backend": "cpu",
+   "n": 256,
+   "ticks": 250,
+   "n_sub": 10,
+   "env_args": {},
+   "workers": 4,
+   "env": {
+    "wall_s": [
+     1.23637,
+     1.19031,
+     1.16769,
+     1.27732,
+     1.20541
+    ],
+    "steps_per_s": {
+     "median": 530937.6193535739,
+     "min": 501049.45159797784,
+     "max": 548090.8545257662,
+     "std": 18270.363988720575,
+     "n": 5
+    },
+    "control_steps_per_s": 53093.76193535739,
+    "real_time_factor": 1061.875238707148
+   },
+   "start_s": 2.29,
+   "first_run_s": 0.12,
+   "compile_s": 2.29,
+   "episodes": {
+    "n": 1280,
+    "success": 791,
+    "overflow": 0,
+    "unstable": 0
+   },
+   "load_before": 0.18,
+   "during": {
+    "load_1min": {
+     "min": 0.48388671875,
+     "mean": 0.6,
+     "max": 0.765625
+    }
+   },
+   "per_worker": 64,
+   "stage": "workers",
+   "repeats": 5
+  },
+  {
+   "task": "peg_in_hole",
+   "backend": "cpu",
+   "n": 512,
+   "ticks": 250,
+   "n_sub": 10,
+   "env_args": {},
+   "workers": 8,
+   "env": {
+    "wall_s": [
+     1.6421,
+     1.64512,
+     1.66508,
+     1.7185,
+     1.61849
+    ],
+    "steps_per_s": {
+     "median": 778056.9537977016,
+     "min": 744835.2817505151,
+     "max": 790858.3120834101,
+     "std": 17293.51488694163,
+     "n": 5
+    },
+    "control_steps_per_s": 77805.69537977016,
+    "real_time_factor": 1556.1139075954034
+   },
+   "start_s": 3.74,
+   "first_run_s": 0.17,
+   "compile_s": 3.74,
+   "episodes": {
+    "n": 2560,
+    "success": 1615,
+    "overflow": 0,
+    "unstable": 0
+   },
+   "load_before": 0.77,
+   "during": {
+    "load_1min": {
+     "min": 1.34521484375,
+     "mean": 1.7,
+     "max": 1.87841796875
+    }
+   },
+   "per_worker": 64,
+   "stage": "workers",
+   "repeats": 5
+  },
+  {
+   "task": "peg_in_hole",
+   "backend": "cpu",
+   "n": 768,
+   "ticks": 250,
+   "n_sub": 10,
+   "env_args": {},
+   "workers": 12,
+   "env": {
+    "wall_s": [
+     2.16514,
+     2.1443,
+     2.19253,
+     2.27946,
+     2.3003
+    ],
+    "steps_per_s": {
+     "median": 875698.9000247573,
+     "min": 834673.7382097538,
+     "max": 895396.6357808305,
+     "std": 27055.453417326316,
+     "n": 5
+    },
+    "control_steps_per_s": 87569.89000247573,
+    "real_time_factor": 1751.3978000495144
+   },
+   "start_s": 5.33,
+   "first_run_s": 0.24,
+   "compile_s": 5.35,
+   "episodes": {
+    "n": 3840,
+    "success": 2399,
+    "overflow": 0,
+    "unstable": 0
+   },
+   "load_before": 1.88,
+   "during": {
+    "load_1min": {
+     "min": 2.99267578125,
+     "mean": 3.6,
+     "max": 4.3779296875
+    }
+   },
+   "per_worker": 64,
+   "stage": "workers",
+   "repeats": 5
+  },
+  {
+   "task": "peg_in_hole",
+   "backend": "cpu",
+   "n": 256,
+   "ticks": 250,
+   "n_sub": 10,
+   "env_args": {},
+   "workers": 8,
+   "env": {
+    "wall_s": [
+     0.87365,
+     0.87438,
+     0.88037,
+     0.92036,
+     0.86605
+    ],
+    "steps_per_s": {
+     "median": 731943.0797374249,
+     "min": 695377.1431834254,
+     "max": 738985.3998108509,
+     "std": 17191.80061557407,
+     "n": 5
+    },
+    "control_steps_per_s": 73194.30797374249,
+    "real_time_factor": 1463.8861594748498
+   },
+   "start_s": 3.76,
+   "first_run_s": 0.09,
+   "compile_s": 3.76,
+   "episodes": {
+    "n": 1280,
+    "success": 791,
+    "overflow": 0,
+    "unstable": 0
+   },
+   "load_before": 4.38,
+   "during": {
+    "load_1min": {
+     "min": 4.66845703125,
+     "mean": 4.7,
+     "max": 4.66845703125
+    }
+   },
+   "per_worker": 32,
+   "stage": "batch",
+   "repeats": 5
+  },
+  {
+   "task": "peg_in_hole",
+   "backend": "cpu",
+   "n": 1024,
+   "ticks": 250,
+   "n_sub": 10,
+   "env_args": {},
+   "workers": 8,
+   "env": {
+    "wall_s": [
+     3.34881,
+     3.36782,
+     3.30553,
+     3.35062,
+     3.31551
+    ],
+    "steps_per_s": {
+     "median": 764450.533477765,
+     "min": 760135.7412040842,
+     "max": 774460.354663372,
+     "std": 6006.931689146593,
+     "n": 5
+    },
+    "control_steps_per_s": 76445.0533477765,
+    "real_time_factor": 1528.90106695553
+   },
+   "start_s": 4.07,
+   "first_run_s": 0.34,
+   "compile_s": 4.08,
+   "episodes": {
+    "n": 5120,
+    "success": 3176,
+    "overflow": 0,
+    "unstable": 0
+   },
+   "load_before": 4.94,
+   "during": {
+    "load_1min": {
+     "min": 5.18115234375,
+     "mean": 5.4,
+     "max": 5.806640625
+    }
+   },
+   "per_worker": 128,
+   "stage": "batch",
+   "repeats": 5
+  },
+  {
+   "task": "peg_in_hole",
+   "backend": "cpu",
+   "n": 384,
+   "ticks": 250,
+   "n_sub": 10,
+   "env_args": {},
+   "workers": 12,
+   "env": {
+    "wall_s": [
+     1.14424,
+     1.14789,
+     1.1365,
+     1.14168,
+     1.20499
+    ],
+    "steps_per_s": {
+     "median": 838982.6924826108,
+     "min": 796684.4892853834,
+     "max": 844696.5000783674,
+     "std": 19704.97664643988,
+     "n": 5
+    },
+    "control_steps_per_s": 83898.26924826109,
+    "real_time_factor": 1677.9653849652216
+   },
+   "start_s": 5.35,
+   "first_run_s": 0.11,
+   "compile_s": 5.34,
+   "episodes": {
+    "n": 1920,
+    "success": 1198,
+    "overflow": 0,
+    "unstable": 0
+   },
+   "load_before": 5.81,
+   "during": {
+    "load_1min": {
+     "min": 6.302734375,
+     "mean": 6.6,
+     "max": 6.75927734375
+    }
+   },
+   "per_worker": 32,
+   "stage": "batch",
+   "repeats": 5
+  },
+  {
+   "task": "peg_in_hole",
+   "backend": "cpu",
+   "n": 1536,
+   "ticks": 250,
+   "n_sub": 10,
+   "env_args": {},
+   "workers": 12,
+   "env": {
+    "wall_s": [
+     4.44147,
+     4.38111,
+     4.43137,
+     4.47276,
+     4.3267
+    ],
+    "steps_per_s": {
+     "median": 866548.5178917525,
+     "min": 858530.397682366,
+     "max": 887511.7151845634,
+     "std": 11390.382648832752,
+     "n": 5
+    },
+    "control_steps_per_s": 86654.85178917526,
+    "real_time_factor": 1733.0970357835051
+   },
+   "start_s": 5.49,
+   "first_run_s": 0.43,
+   "compile_s": 5.47,
+   "episodes": {
+    "n": 7680,
+    "success": 4740,
+    "overflow": 0,
+    "unstable": 0
+   },
+   "load_before": 6.76,
+   "during": {
+    "load_1min": {
+     "min": 11.02783203125,
+     "mean": 11.2,
+     "max": 11.3046875
+    }
+   },
+   "per_worker": 128,
+   "stage": "batch",
+   "repeats": 5
+  },
+  {
+   "task": "stack3",
+   "backend": "cpu",
+   "n": 64,
+   "ticks": 580,
+   "n_sub": 10,
+   "env_args": {},
+   "workers": 1,
+   "env": {
+    "wall_s": [
+     5.2543,
+     5.23358,
+     5.25169,
+     5.21235,
+     5.16745
+    ],
+    "steps_per_s": {
+     "median": 70926.62252812172,
+     "min": 70646.85688816229,
+     "max": 71834.20906678592,
+     "std": 488.58627563115573,
+     "n": 5
+    },
+    "control_steps_per_s": 7092.662252812172,
+    "real_time_factor": 141.85324505624345
+   },
+   "start_s": 1.42,
+   "first_run_s": 0.2,
+   "compile_s": 1.4,
+   "episodes": {
+    "n": 320,
+    "success": 320,
+    "overflow": 0,
+    "unstable": 0
+   },
+   "load_before": 11.3,
+   "during": {
+    "load_1min": {
+     "min": 7.78759765625,
+     "mean": 9.2,
+     "max": 11.3046875
+    }
+   },
+   "per_worker": 64,
+   "stage": "workers",
+   "repeats": 5
+  },
+  {
+   "task": "stack3",
+   "backend": "cpu",
+   "n": 256,
+   "ticks": 580,
+   "n_sub": 10,
+   "env_args": {},
+   "workers": 4,
+   "env": {
+    "wall_s": [
+     6.24142,
+     5.95996,
+     6.10012,
+     6.0623,
+     6.02119
+    ],
+    "steps_per_s": {
+     "median": 244923.4568860764,
+     "min": 237894.58381637273,
+     "max": 249129.294792502,
+     "std": 4206.291436974869,
+     "n": 5
+    },
+    "control_steps_per_s": 24492.34568860764,
+    "real_time_factor": 489.8469137721528
+   },
+   "start_s": 2.31,
+   "first_run_s": 0.24,
+   "compile_s": 2.28,
+   "episodes": {
+    "n": 1280,
+    "success": 1280,
+    "overflow": 0,
+    "unstable": 0
+   },
+   "load_before": 7.79,
+   "during": {
+    "load_1min": {
+     "min": 6.02685546875,
+     "mean": 6.6,
+     "max": 7.24365234375
+    }
+   },
+   "per_worker": 64,
+   "stage": "workers",
+   "repeats": 5
+  },
+  {
+   "task": "stack3",
+   "backend": "cpu",
+   "n": 512,
+   "ticks": 580,
+   "n_sub": 10,
+   "env_args": {},
+   "workers": 8,
+   "env": {
+    "wall_s": [
+     8.17475,
+     8.0724,
+     8.12787,
+     8.13125,
+     8.12699
+    ],
+    "steps_per_s": {
+     "median": 365360.0318623147,
+     "min": 363264.7551437959,
+     "max": 367870.7999317091,
+     "std": 1635.5689484936852,
+     "n": 5
+    },
+    "control_steps_per_s": 36536.003186231464,
+    "real_time_factor": 730.7200637246293
+   },
+   "start_s": 3.81,
+   "first_run_s": 0.32,
+   "compile_s": 3.79,
+   "episodes": {
+    "n": 2560,
+    "success": 2560,
+    "overflow": 0,
+    "unstable": 0
+   },
+   "load_before": 6.03,
+   "during": {
+    "load_1min": {
+     "min": 6.18505859375,
+     "mean": 6.6,
+     "max": 6.9736328125
+    }
+   },
+   "per_worker": 64,
+   "stage": "workers",
+   "repeats": 5
+  },
+  {
+   "task": "stack3",
+   "backend": "cpu",
+   "n": 768,
+   "ticks": 580,
+   "n_sub": 10,
+   "env_args": {},
+   "workers": 12,
+   "env": {
+    "wall_s": [
+     10.84331,
+     11.11412,
+     10.52251,
+     10.79795,
+     11.00803
+    ],
+    "steps_per_s": {
+     "median": 410797.0599508147,
+     "min": 400787.3311282605,
+     "max": 423320.9678064854,
+     "std": 8617.975932225057,
+     "n": 5
+    },
+    "control_steps_per_s": 41079.70599508147,
+    "real_time_factor": 821.5941199016294
+   },
+   "start_s": 5.4,
+   "first_run_s": 0.4,
+   "compile_s": 5.33,
+   "episodes": {
+    "n": 3840,
+    "success": 3840,
+    "overflow": 0,
+    "unstable": 0
+   },
+   "load_before": 6.97,
+   "during": {
+    "load_1min": {
+     "min": 7.37646484375,
+     "mean": 9.0,
+     "max": 10.15576171875
+    }
+   },
+   "per_worker": 64,
+   "stage": "workers",
+   "repeats": 5
+  },
+  {
+   "task": "stack3",
+   "backend": "cpu",
+   "n": 256,
+   "ticks": 580,
+   "n_sub": 10,
+   "env_args": {},
+   "workers": 8,
+   "env": {
+    "wall_s": [
+     4.12159,
+     4.13288,
+     4.23945,
+     4.24341,
+     4.19578
+    ],
+    "steps_per_s": {
+     "median": 353879.6047126543,
+     "min": 349906.98563595157,
+     "max": 360249.7579355277,
+     "std": 4879.199406574575,
+     "n": 5
+    },
+    "control_steps_per_s": 35387.96047126543,
+    "real_time_factor": 707.7592094253087
+   },
+   "start_s": 3.78,
+   "first_run_s": 0.17,
+   "compile_s": 3.77,
+   "episodes": {
+    "n": 1280,
+    "success": 1280,
+    "overflow": 0,
+    "unstable": 0
+   },
+   "load_before": 10.16,
+   "during": {
+    "load_1min": {
+     "min": 9.4189453125,
+     "mean": 9.7,
+     "max": 9.98291015625
+    }
+   },
+   "per_worker": 32,
+   "stage": "batch",
+   "repeats": 5
+  },
+  {
+   "task": "stack3",
+   "backend": "cpu",
+   "n": 1024,
+   "ticks": 580,
+   "n_sub": 10,
+   "env_args": {},
+   "workers": 8,
+   "env": {
+    "wall_s": [
+     16.11197,
+     16.07924,
+     16.21973,
+     16.29472,
+     16.13516
+    ],
+    "steps_per_s": {
+     "median": 368090.4554122474,
+     "min": 364486.12840557884,
+     "max": 369370.7667447918,
+     "std": 1989.7591794646305,
+     "n": 5
+    },
+    "control_steps_per_s": 36809.04554122474,
+    "real_time_factor": 736.1809108244948
+   },
+   "start_s": 3.76,
+   "first_run_s": 0.68,
+   "compile_s": 3.75,
+   "episodes": {
+    "n": 5120,
+    "success": 5120,
+    "overflow": 0,
+    "unstable": 0
+   },
+   "load_before": 9.42,
+   "during": {
+    "load_1min": {
+     "min": 8.15576171875,
+     "mean": 8.5,
+     "max": 9.30517578125
+    }
+   },
+   "per_worker": 128,
+   "stage": "batch",
+   "repeats": 5
+  },
+  {
+   "task": "stack3",
+   "backend": "cpu",
+   "n": 384,
+   "ticks": 580,
+   "n_sub": 10,
+   "env_args": {},
+   "workers": 12,
+   "env": {
+    "wall_s": [
+     5.57724,
+     5.61933,
+     5.62585,
+     5.75058,
+     5.4253
+    ],
+    "steps_per_s": {
+     "median": 396345.9404943471,
+     "min": 387299.99777787225,
+     "max": 410520.7504417317,
+     "std": 8369.222625220867,
+     "n": 5
+    },
+    "control_steps_per_s": 39634.59404943471,
+    "real_time_factor": 792.6918809886942
+   },
+   "start_s": 5.33,
+   "first_run_s": 0.21,
+   "compile_s": 5.3,
+   "episodes": {
+    "n": 1920,
+    "success": 1920,
+    "overflow": 0,
+    "unstable": 0
+   },
+   "load_before": 8.16,
+   "during": {
+    "load_1min": {
+     "min": 12.2294921875,
+     "mean": 12.4,
+     "max": 12.8720703125
+    }
+   },
+   "per_worker": 32,
+   "stage": "batch",
+   "repeats": 5
+  },
+  {
+   "task": "stack3",
+   "backend": "cpu",
+   "n": 1536,
+   "ticks": 580,
+   "n_sub": 10,
+   "env_args": {},
+   "workers": 12,
+   "env": {
+    "wall_s": [
+     21.69812,
+     21.56219,
+     21.57236,
+     21.23708,
+     21.40572
+    ],
+    "steps_per_s": {
+     "median": 413167.63568639633,
+     "min": 410579.4141433154,
+     "max": 419492.6944715336,
+     "std": 3437.018528792078,
+     "n": 5
+    },
+    "control_steps_per_s": 41316.76356863963,
+    "real_time_factor": 826.3352713727927
+   },
+   "start_s": 5.42,
+   "first_run_s": 0.88,
+   "compile_s": 5.36,
+   "episodes": {
+    "n": 7680,
+    "success": 7680,
+    "overflow": 0,
+    "unstable": 0
+   },
+   "load_before": 12.23,
+   "during": {
+    "load_1min": {
+     "min": 11.37939453125,
+     "mean": 11.9,
+     "max": 12.19384765625
+    }
+   },
+   "per_worker": 128,
+   "stage": "batch",
+   "repeats": 5
+  },
+  {
+   "task": "drawer",
+   "backend": "cpu",
+   "n": 64,
+   "ticks": 320,
+   "n_sub": 10,
+   "env_args": {},
+   "workers": 1,
+   "env": {
+    "wall_s": [
+     1.4977,
+     1.57049,
+     1.63692,
+     1.59379,
+     1.57305
+    ],
+    "steps_per_s": {
+     "median": 130193.32388214329,
+     "min": 125112.97807283638,
+     "max": 136743.00886408784,
+     "std": 4231.5966534081135,
+     "n": 5
+    },
+    "control_steps_per_s": 13019.332388214329,
+    "real_time_factor": 260.3866477642866
+   },
+   "start_s": 1.38,
+   "first_run_s": 0.1,
+   "compile_s": 1.37,
+   "episodes": {
+    "n": 320,
+    "success": 320,
+    "overflow": 0,
+    "unstable": 0
+   },
+   "load_before": 11.56,
+   "during": {
+    "load_1min": {
+     "min": 9.93310546875,
+     "mean": 10.7,
+     "max": 11.556640625
+    }
+   },
+   "per_worker": 64,
+   "stage": "workers",
+   "repeats": 5
+  },
+  {
+   "task": "drawer",
+   "backend": "cpu",
+   "n": 256,
+   "ticks": 320,
+   "n_sub": 10,
+   "env_args": {},
+   "workers": 4,
+   "env": {
+    "wall_s": [
+     1.85234,
+     1.92022,
+     1.98289,
+     1.83422,
+     1.89478
+    ],
+    "steps_per_s": {
+     "median": 432345.1618812109,
+     "min": 413134.7082650728,
+     "max": 446619.1942414722,
+     "std": 13262.810633170824,
+     "n": 5
+    },
+    "control_steps_per_s": 43234.516188121095,
+    "real_time_factor": 864.6903237624218
+   },
+   "start_s": 2.37,
+   "first_run_s": 0.13,
+   "compile_s": 2.36,
+   "episodes": {
+    "n": 1280,
+    "success": 1280,
+    "overflow": 0,
+    "unstable": 0
+   },
+   "load_before": 9.93,
+   "during": {
+    "load_1min": {
+     "min": 9.10009765625,
+     "mean": 9.4,
+     "max": 9.93310546875
+    }
+   },
+   "per_worker": 64,
+   "stage": "workers",
+   "repeats": 5
+  },
+  {
+   "task": "drawer",
+   "backend": "cpu",
+   "n": 512,
+   "ticks": 320,
+   "n_sub": 10,
+   "env_args": {},
+   "workers": 8,
+   "env": {
+    "wall_s": [
+     2.42883,
+     2.45406,
+     2.43794,
+     2.47652,
+     2.51321
+    ],
+    "steps_per_s": {
+     "median": 667629.2744727563,
+     "min": 651915.0277885884,
+     "max": 674562.36730092,
+     "std": 9075.177937566417,
+     "n": 5
+    },
+    "control_steps_per_s": 66762.92744727564,
+    "real_time_factor": 1335.2585489455128
+   },
+   "start_s": 3.97,
+   "first_run_s": 0.17,
+   "compile_s": 3.95,
+   "episodes": {
+    "n": 2560,
+    "success": 2560,
+    "overflow": 0,
+    "unstable": 0
+   },
+   "load_before": 9.1,
+   "during": {
+    "load_1min": {
+     "min": 11.4375,
+     "mean": 11.7,
+     "max": 11.97509765625
+    }
+   },
+   "per_worker": 64,
+   "stage": "workers",
+   "repeats": 5
+  },
+  {
+   "task": "drawer",
+   "backend": "cpu",
+   "n": 768,
+   "ticks": 320,
+   "n_sub": 10,
+   "env_args": {},
+   "workers": 12,
+   "env": {
+    "wall_s": [
+     3.24271,
+     3.23164,
+     3.29422,
+     3.32544,
+     3.30889
+    ],
+    "steps_per_s": {
+     "median": 746034.6921957225,
+     "min": 739030.1093229715,
+     "max": 760479.6325968622,
+     "std": 9460.353699636918,
+     "n": 5
+    },
+    "control_steps_per_s": 74603.46921957225,
+    "real_time_factor": 1492.069384391445
+   },
+   "start_s": 5.66,
+   "first_run_s": 0.22,
+   "compile_s": 5.63,
+   "episodes": {
+    "n": 3840,
+    "success": 3840,
+    "overflow": 0,
+    "unstable": 0
+   },
+   "load_before": 11.16,
+   "during": {
+    "load_1min": {
+     "min": 11.2294921875,
+     "mean": 11.3,
+     "max": 11.40087890625
+    }
+   },
+   "per_worker": 64,
+   "stage": "workers",
+   "repeats": 5
+  },
+  {
+   "task": "drawer",
+   "backend": "cpu",
+   "n": 256,
+   "ticks": 320,
+   "n_sub": 10,
+   "env_args": {},
+   "workers": 8,
+   "env": {
+    "wall_s": [
+     1.20735,
+     1.24721,
+     1.27918,
+     1.26719,
+     1.27357
+    ],
+    "steps_per_s": {
+     "median": 646472.0121239108,
+     "min": 640408.8510200236,
+     "max": 678508.167571702,
+     "std": 15507.23099958539,
+     "n": 5
+    },
+    "control_steps_per_s": 64647.20121239108,
+    "real_time_factor": 1292.9440242478217
+   },
+   "start_s": 3.92,
+   "first_run_s": 0.09,
+   "compile_s": 3.91,
+   "episodes": {
+    "n": 1280,
+    "success": 1280,
+    "overflow": 0,
+    "unstable": 0
+   },
+   "load_before": 11.4,
+   "during": {
+    "load_1min": {
+     "min": 10.87744140625,
+     "mean": 11.0,
+     "max": 11.12841796875
+    }
+   },
+   "per_worker": 32,
+   "stage": "batch",
+   "repeats": 5
+  },
+  {
+   "task": "drawer",
+   "backend": "cpu",
+   "n": 1024,
+   "ticks": 320,
+   "n_sub": 10,
+   "env_args": {},
+   "workers": 8,
+   "env": {
+    "wall_s": [
+     5.01147,
+     4.84056,
+     4.78687,
+     4.88345,
+     4.8088
+    ],
+    "steps_per_s": {
+     "median": 676946.1469323115,
+     "min": 653859.6972161899,
+     "max": 684539.8730923835,
+     "std": 12128.495545680435,
+     "n": 5
+    },
+    "control_steps_per_s": 67694.61469323115,
+    "real_time_factor": 1353.892293864623
+   },
+   "start_s": 4.14,
+   "first_run_s": 0.36,
+   "compile_s": 4.11,
+   "episodes": {
+    "n": 5120,
+    "success": 5120,
+    "overflow": 0,
+    "unstable": 0
+   },
+   "load_before": 10.88,
+   "during": {
+    "load_1min": {
+     "min": 11.58984375,
+     "mean": 12.4,
+     "max": 13.4501953125
+    }
+   },
+   "per_worker": 128,
+   "stage": "batch",
+   "repeats": 5
+  },
+  {
+   "task": "drawer",
+   "backend": "cpu",
+   "n": 384,
+   "ticks": 320,
+   "n_sub": 10,
+   "env_args": {},
+   "workers": 12,
+   "env": {
+    "wall_s": [
+     1.71983,
+     1.66212,
+     1.74683,
+     1.63962,
+     1.63083
+    ],
+    "steps_per_s": {
+     "median": 739295.3569970375,
+     "min": 703446.15863044,
+     "max": 753479.999159298,
+     "std": 22026.695055403296,
+     "n": 5
+    },
+    "control_steps_per_s": 73929.53569970376,
+    "real_time_factor": 1478.590713994075
+   },
+   "start_s": 5.57,
+   "first_run_s": 0.12,
+   "compile_s": 5.55,
+   "episodes": {
+    "n": 1920,
+    "success": 1920,
+    "overflow": 0,
+    "unstable": 0
+   },
+   "load_before": 11.59,
+   "during": {
+    "load_1min": {
+     "min": 11.623046875,
+     "mean": 11.7,
+     "max": 11.68115234375
+    }
+   },
+   "per_worker": 32,
+   "stage": "batch",
+   "repeats": 5
+  },
+  {
+   "task": "drawer",
+   "backend": "cpu",
+   "n": 1536,
+   "ticks": 320,
+   "n_sub": 10,
+   "env_args": {},
+   "workers": 12,
+   "env": {
+    "wall_s": [
+     6.28292,
+     6.44469,
+     6.43342,
+     6.42484,
+     6.17538
+    ],
+    "steps_per_s": {
+     "median": 765031.3155838733,
+     "min": 762674.2109498164,
+     "max": 795934.9197957123,
+     "std": 14652.00501346198,
+     "n": 5
+    },
+    "control_steps_per_s": 76503.13155838734,
+    "real_time_factor": 1530.0626311677468
+   },
+   "start_s": 5.74,
+   "first_run_s": 0.41,
+   "compile_s": 5.66,
+   "episodes": {
+    "n": 7680,
+    "success": 7680,
+    "overflow": 0,
+    "unstable": 0
+   },
+   "load_before": 11.68,
+   "during": {
+    "load_1min": {
+     "min": 11.70703125,
+     "mean": 11.8,
+     "max": 11.82421875
+    }
+   },
+   "per_worker": 128,
+   "stage": "batch",
+   "repeats": 5
+  }
+ ],
+ "system": {
+  "note": "idle machine, 12 workers",
+  "time": "2026-12-25T08:26:16",
+  "python": "3.12.3",
+  "packages": {
+   "mujoco": "4.1.0",
+   "mujoco-mjx": "4.1.0",
+   "mujoco-warp": "4.1.0",
+   "warp-lang": "1.20.1",
+   "jax": "0.12.1",
+   "numpy": "2.5.5"
+  },
+  "cpu": "AMD Ryzen 5 8645HS w/ Radeon 760M Graphics",
+  "logical_cpus": 12,
+  "load_avg": [
+   0.11,
+   0.03,
+   0.23
+  ],
+  "gpu": {
+   "name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+   "driver": "610.91",
+   "memory_total_mb": "6141",
+   "memory_used_mb": "565",
+   "utilization_pct": "2",
+   "sm_clock_mhz": "210",
+   "temp_c": "54",
+   "power_w": "3.64"
+  }
+ }
+}

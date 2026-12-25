@@ -1,0 +1,167 @@
+{
+ "note": "",
+ "option": {
+  "timestep": 0.002,
+  "solver": "newton",
+  "iterations": 20,
+  "ls_iterations": 10,
+  "integrator": "implicitfast",
+  "cone": "pyramidal"
+ },
+ "sessions": [
+  {
+   "note": "",
+   "time": "2026-12-25T11:38:30",
+   "python": "3.12.3",
+   "packages": {
+    "mujoco": "4.1.0",
+    "mujoco-mjx": "4.1.0",
+    "mujoco-warp": "4.1.0",
+    "warp-lang": "1.20.1",
+    "jax": "0.12.1",
+    "numpy": "2.5.5"
+   },
+   "cpu": "AMD Ryzen 5 8645HS w/ Radeon 760M Graphics",
+   "logical_cpus": 12,
+   "load_avg": [
+    2.8,
+    5.98,
+    5.22
+   ],
+   "gpu": {
+    "name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "driver": "610.91",
+    "memory_total_mb": "6141",
+    "memory_used_mb": "565",
+    "utilization_pct": "2",
+    "sm_clock_mhz": "210",
+    "temp_c": "51",
+    "power_w": "3.95"
+   }
+  }
+ ],
+ "points": [
+  {
+   "task": "drawer",
+   "backend": "warp",
+   "n": 128,
+   "ticks": 320,
+   "n_sub": 10,
+   "env_args": {},
+   "workers": null,
+   "env": {
+    "wall_s": [
+     0.77398,
+     0.75581,
+     0.75088,
+     0.75344,
+     0.74905
+    ],
+    "steps_per_s": {
+     "median": 543640.5724205652,
+     "min": 529214.7437056793,
+     "max": 546828.0857063138,
+     "std": 7070.8211744995215,
+     "n": 5
+    },
+    "control_steps_per_s": 54364.057242056515,
+    "real_time_factor": 1087.2811448411303
+   },
+   "physics": {
+    "wall_s": [
+     0.74949,
+     0.74686,
+     0.74809
+    ],
+    "steps_per_s": {
+     "median": 547525.7760662385,
+     "min": 546506.1211879605,
+     "max": 548427.1900160615,
+     "std": 961.140695738939,
+     "n": 3
+    },
+    "control_steps_per_s": 54752.577606623854,
+    "real_time_factor": 1095.0515521324771
+   },
+   "start_s": 2.24,
+   "first_run_s": 1.49,
+   "compile_s": 3.67,
+   "episodes": {
+    "n": 640,
+    "success": 640,
+    "overflow": 0,
+    "unstable": 0
+   },
+   "memory_mb": 174.0,
+   "memory_mb_per_env": 1.3594,
+   "gpu_used_before_mb": 929.0,
+   "buffers": {
+    "contacts": 662,
+    "pairs": 373,
+    "capacity": 3072,
+    "nconmax": 24,
+    "njmax": 96
+   },
+   "load_before": 1.19,
+   "during": {
+    "sm_clock_mhz": {
+     "min": 2670.0,
+     "mean": 2670.0,
+     "max": 2670.0
+    },
+    "gpu_util_pct": {
+     "min": 99.0,
+     "mean": 99.7,
+     "max": 100.0
+    },
+    "gpu_temp_c": {
+     "min": 70.0,
+     "mean": 70.7,
+     "max": 71.0
+    },
+    "gpu_power_w": {
+     "min": 30.37,
+     "mean": 31.5,
+     "max": 32.07
+    },
+    "load_1min": {
+     "min": 1.14404296875,
+     "mean": 1.2,
+     "max": 1.1708984375
+    }
+   },
+   "repeats": 5,
+   "order": 0
+  }
+ ],
+ "system": {
+  "note": "",
+  "time": "2026-12-25T11:38:30",
+  "python": "3.12.3",
+  "packages": {
+   "mujoco": "4.1.0",
+   "mujoco-mjx": "4.1.0",
+   "mujoco-warp": "4.1.0",
+   "warp-lang": "1.20.1",
+   "jax": "0.12.1",
+   "numpy": "2.5.5"
+  },
+  "cpu": "AMD Ryzen 5 8645HS w/ Radeon 760M Graphics",
+  "logical_cpus": 12,
+  "load_avg": [
+   2.8,
+   5.98,
+   5.22
+  ],
+  "gpu": {
+   "name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+   "driver": "610.91",
+   "memory_total_mb": "6141",
+   "memory_used_mb": "565",
+   "utilization_pct": "2",
+   "sm_clock_mhz": "210",
+   "temp_c": "51",
+   "power_w": "3.95"
+  }
+ }
+}
