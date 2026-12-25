@@ -19,6 +19,8 @@ from pathlib import Path
 
 import numpy as np
 
+from benchmark import heat
+
 from vlam.clock import now
 from vlam.contact import scenes as S
 from vlam.scale import make_env
@@ -123,11 +125,13 @@ def main():
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--tasks", default=",".join(S.TASKS))
     ap.add_argument("--note", default="")
+    ap.add_argument("--heat", type=float, default=0, help="seconds (at most) of GPU load before the first measurement")
     ap.add_argument("--out", default=str(RESULTS / "improvements.json"))
     ap.add_argument("--cpu-check", action="store_true", help="add C MuJoCo success rates to an existing result file")
     a = ap.parse_args()
     if a.cpu_check:
         return cpu_check(a)
+    heat(a.heat)
     # Written after every configuration; an existing file is continued.
     out = Path(a.out)
     args = {k: getattr(a, k) for k in ("n", "episodes", "repeats")}

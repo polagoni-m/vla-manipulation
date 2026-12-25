@@ -23,6 +23,8 @@ import json
 
 import numpy as np
 
+from benchmark import heat
+
 from vlam.clock import now
 from vlam.contact import scenes as S
 from vlam.scale import make_env
@@ -114,6 +116,7 @@ def run(a):
     for task in a.tasks.split(","):
         if res["tasks"].get(task, {}).get("warp", {}).get("episodes") == a.episodes:
             continue        # finished in an earlier session
+        heat(a.heat)
         gpu, tg = timed_run(task, "warp", a.n, a.episodes)
         print(task, "warp", tg, flush=True)
         w, n_cpu = (a.workers, a.cpu_envs) if a.cpu_envs else fastest_pool(task, a.workers)
@@ -226,6 +229,7 @@ def main():
     ap.add_argument("--replay", type=int, default=512)
     ap.add_argument("--tasks", default=",".join(S.TASKS))
     ap.add_argument("--note", default="")
+    ap.add_argument("--heat", type=float, default=0, help="seconds (at most) of GPU load before each task")
     a = ap.parse_args()
     if a.mode == "run":
         run(a)

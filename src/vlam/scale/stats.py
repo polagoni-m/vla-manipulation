@@ -58,7 +58,12 @@ def gpu_query(fields: str) -> list[str]:
 
 
 def disk_guard() -> None:
-    """Stop when a watched disk runs low. ``DISK_GUARD="<path>:<GB>"`` sets path and limit."""
+    """Called before every measured point. Stops when a watched disk runs low
+    (``DISK_GUARD="<path>:<GB>"``), or with exit code 75 when the file ``PAUSE_FILE`` exists."""
+    pause = os.environ.get("PAUSE_FILE")
+    if pause and os.path.exists(pause):
+        print("paused before the next point", flush=True)
+        raise SystemExit(75)
     path, _, limit = os.environ.get("DISK_GUARD", "").rpartition(":")
     if path and shutil.disk_usage(path).free < float(limit) * 1024 ** 3:
         raise SystemExit(f"less than {limit} GB free on {path}")
