@@ -132,6 +132,20 @@ def test_a_large_change_is_named_beside_the_headline(doc):
     assert note in top
 
 
+def test_a_slower_cpu_repeat_keeps_the_higher_reference_and_says_so(doc):
+    """As measured: every pool slower than before, the larger stack batch ahead in the session."""
+    D, first, render = doc
+    before = {t: D.speedup(t) for t in D.TASKS}
+    text, readme = render({PEG: 0.73, STACK: 0.79, STACK_L: 0.795, DRAWER: 0.845, DRAWER_L: 0.80})
+    assert {t: D.speedup(t) for t in D.TASKS} == before and not D.larger_batch_used()
+    summary = text[text.index("**Results**"):text.index("## Scope")]
+    top = readme[readme.index(D.BEGIN):readme.index("![64 of 4,096")]
+    for part in (summary, top):
+        assert "lower rates for the CPU pool: peg-in-hole" in part and "kept as the reference, which favours the CPU" in part
+        assert "cause of the difference was not established" in part and "MuJoCo Warp rates repeated within" in part
+    assert "the higher published value remains the reference. The repeats overlap" in text
+
+
 # --------------------------------------------------------------------- the script itself
 @pytest.fixture
 def script(monkeypatch, tmp_path):

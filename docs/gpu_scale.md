@@ -12,7 +12,7 @@ Every measured number below is filled in from the files in `results/gpu_scale` b
 **Results**
 
 - **Speed.** MuJoCo Warp runs the complete environments at 5.01M (peg), 1.56M (stack) and 4.04M
-  (drawer) physics steps per second: 5.7x, 3.8x and 5.3x the fastest C MuJoCo pool found on the same laptop.
+  (drawer) physics steps per second: 5.7x, 3.8x and 5.3x the fastest C MuJoCo pool found on the same laptop. A later repeat gave lower rates for the CPU pool: peg-in-hole 637k instead of 876k (-27.3 %), 3-block stack 325k instead of 413k (-21.2 %), drawer 646k instead of 765k (-15.5 %). The higher first values are kept as the reference, which favours the CPU. The cause of the difference was not established. The MuJoCo Warp rates repeated within 2.7 %.
 - **Agreement.** On 73,728 matched episodes, success rates differ from C MuJoCo by +0.20 (+0.12 to +0.27) percentage points for the
   peg, +0.01 (-0.04 to +0.06) for the stack and +0.00 (-0.01 to +0.01) for the drawer (95 % intervals in brackets).
 - **Where the GPU loses.** MJX on its JAX implementation, measured with 1, 1,024 and 4,096 environments,
@@ -377,6 +377,28 @@ value. The tables and figures show the first measurement. The C MuJoCo drawer po
 ran in the same minutes and is about a fifth slower than in the tuning run. The rule does not mark
 it, and the comparison uses a faster pool.
 
+### Second look at the headline points
+
+Measured later by `spot_check.py`, by rules written before the run (`spot_rules.py`): repeated values never replace the first ones, and a larger CPU batch counts if it beats the smaller one in the same session.
+
+Conditions: In the evening of the day of the timing session, on AC power, with nobody using the machine. Browser windows were open and Windows showed about 10 % background load. No program used a full core. The timing session in the morning had less background load. Background load and CPU clock were not logged per point in this run.
+
+| task | backend | envs | first | repeated | repeated again after a disturbance |
+|---|---|---|---|---|---|
+| peg-in-hole | C MuJoCo pool | 768 | 876k | 637k (-27.3 %) | – |
+| peg-in-hole | MuJoCo Warp | 8,192 | 5.01M | 4.93M (-1.6 %) | – |
+| 3-block stack | C MuJoCo pool | 1,536 | 413k | 325k (-21.2 %) | – |
+| 3-block stack | C MuJoCo pool | 3,072 | – | 328k | – |
+| 3-block stack | MuJoCo Warp | 2,048 | 1.56M | 1.53M (-2.2 %) | – |
+| drawer | C MuJoCo pool | 1,536 | 765k | 646k (-15.5 %) | – |
+| drawer | C MuJoCo pool | 3,072 | – | 612k | – |
+| drawer | MuJoCo Warp | 8,192 | 4.04M | 3.93M (-2.7 %) | – |
+
+**3-block stack:** 256 environments per worker reach 328k, 128 in the same session 325k. The larger batch wins there, but stays below the published 413k, so the higher published value remains the reference. The repeats overlap (315k to 352k against 320k to 339k), so the two batches are not clearly different.
+
+**Drawer:** 256 environments per worker reach 612k, 128 in the same session 646k. The larger batch does not win, and the reference stays. The repeats overlap (560k to 641k against 541k to 660k), so the two batches are not clearly different.
+
+A later repeat gave lower rates for the CPU pool: peg-in-hole 637k instead of 876k (-27.3 %), 3-block stack 325k instead of 413k (-21.2 %), drawer 646k instead of 765k (-15.5 %). The higher first values are kept as the reference, which favours the CPU. The cause of the difference was not established. The MuJoCo Warp rates repeated within 2.7 %.
 
 ### Memory
 

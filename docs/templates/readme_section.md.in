@@ -4,8 +4,8 @@
 **MuJoCo Warp simulates the three contact tasks at {{ tasks_range(lambda t: rate(best(t, "warp")) / 1e6, lambda v: f"{v:.1f}") }} million physics steps per second on a
 laptop GPU, {{ tasks_range(speedup, lambda v: f"{v:.1f}") }} times a tuned {{ cpu_best("peg_in_hole")["workers"] }}-process C MuJoCo pool, with success rates within {{ f"{100 * max(R['robustness']['tasks'][t]['agreement']['largest_difference_not_ruled_out'] for t in TASKS):.2f}" }} percentage points
 of C MuJoCo on {{ num(sum(R["robustness"]["tasks"][t]["episodes"] for t in TASKS)) }} matched episodes.** The speeds are for complete environments: controller,
-domain randomization, observation, reward and per-environment reset included.{{ note_line(" ") }}
-
+domain randomization, observation, reward and per-environment reset included.
+{{ note_line("\n", "\n") }}
 ![64 of 4,096 peg-in-hole environments](results/gpu_scale/media/peg_in_hole_grid.gif)
 
 `src/vlam/scale/` runs the same three tasks behind one interface on three backends: C MuJoCo on

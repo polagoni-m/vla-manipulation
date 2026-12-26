@@ -358,10 +358,22 @@ def change(new, old):
 
 
 def spot_note():
-    """One sentence for the headline when a repeated point differs by more than 5 %, else nothing."""
-    far = [f"{NAME[t]}, {BACKEND[b]}, {num(n)} environments: {big(first)} at first, {big(m)} in the {'repeat' if k == 0 else 'second repeat'} ({change(m, first)})"
-           for (t, b, n), first, meds in (spot_rows() if spot() else []) if first for k, m in enumerate(meds) if m and abs(m / first - 1) > 0.05]
-    return f"A later repeat of the best points differs by more than 5 % for: {'; '.join(far)}." if far else ""
+    """For the headline, when a repeated best point differs by more than 5 %; else nothing."""
+    rows = [(p, first, m) for p, first, meds in (spot_rows() if spot() else []) if first for m in meds if m]
+    far = [r for r in rows if abs(r[2] / r[1] - 1) > 0.05]
+    slow = [r for r in far if r[0][1] == "cpu" and r[2] < r[1]]
+    text = []
+    if slow:
+        text.append("A later repeat gave lower rates for the CPU pool: " + ", ".join(f"{NAME[t]} {big(m)} instead of {big(first)} ({change(m, first)})" for (t, b, n), first, m in slow)
+                    + ". The higher first values are kept as the reference, which favours the CPU. The cause of the difference was not established.")
+        warp = [abs(m / first - 1) for (t, b, n), first, m in rows if b == "warp"]
+        if warp and max(warp) <= 0.05:
+            text.append(f"The MuJoCo Warp rates repeated within {100 * max(warp):.1f} %.")
+    if other := [r for r in far if r not in slow]:
+        text.append("A later repeat differs by more than 5 % for: "
+                    + "; ".join(f"{NAME[t]}, {BACKEND[b]}, {num(n)} environments, {big(m)} instead of {big(first)} ({change(m, first)})" for (t, b, n), first, m in other)
+                    + ". The first values are kept.")
+    return " ".join(text)
 
 
 def note_line(before="", after=""):
@@ -379,22 +391,30 @@ def spot_section():
             lost.append(f"{NAME[t]}, {BACKEND[b]}, {num(n)} environments")
         rows.append([NAME[t], BACKEND[b], num(n), big(first) if first else "–", cells[0], cells[1] if len(cells) > 1 else "–"])
     text = ["### Second look at the headline points",
-            "Measured later on an idle machine by `spot_check.py`, by rules written before the run (`spot_rules.py`): repeated values never replace the first "
+            "Measured later by `spot_check.py`, by rules written before the run (`spot_rules.py`): repeated values never replace the first "
             "ones, and a larger CPU batch counts if it beats the smaller one in the same session.",
             table(["task", "backend", "envs", "first", "repeated", "repeated again after a disturbance"], rows)]
+    if (RESULTS / "spot_check_conditions.json").exists():
+        text.insert(2, "Conditions: " + R["spot_check_conditions"]["text"])
     for t in S.PAIRS:
         state, small, large = S.verdict(spot(), t)
         name = NAME[t][0].upper() + NAME[t][1:]
+        scatter = ""
+        if state != S.MISSING:
+            last = len(S.attempts(spot(), t, "cpu", S.WORKERS * S.SMALL)) - 1
+            x, y = (S.values(spot(), t, "cpu", S.WORKERS * k, last) for k in (S.SMALL, S.LARGE))
+            if max(min(x), min(y)) <= min(max(x), max(y)):
+                scatter = f" The repeats overlap ({big(min(y))} to {big(max(y))} against {big(min(x))} to {big(max(x))}), so the two batches are not clearly different."
         if state == S.MISSING:
             text.append(f"**{name}, {S.LARGE} environments per worker: not measured.** The published CPU reference is kept, and it is open whether the larger batch is faster.")
         elif state == S.HOLDS:
-            text.append(f"**{name}:** {S.LARGE} environments per worker reach {big(large)}, {S.SMALL} in the same session {big(small)}. The larger batch does not win, and the reference stays.")
+            text.append(f"**{name}:** {S.LARGE} environments per worker reach {big(large)}, {S.SMALL} in the same session {big(small)}. The larger batch does not win, and the reference stays.{scatter}")
         elif t in larger_batch_used():
             text.append(f"**{name}:** {S.LARGE} environments per worker reach {big(large)}, {S.SMALL} in the same session {big(small)}. The larger batch wins and is the CPU reference "
-                        f"in the tables above, in place of {big(rate(published_cpu(t)))}.")
+                        f"in the tables above, in place of {big(rate(published_cpu(t)))}.{scatter}")
         else:
             text.append(f"**{name}:** {S.LARGE} environments per worker reach {big(large)}, {S.SMALL} in the same session {big(small)}. The larger batch wins there, but stays below the "
-                        f"published {big(rate(published_cpu(t)))}, so the higher published value remains the reference.")
+                        f"published {big(rate(published_cpu(t)))}, so the higher published value remains the reference.{scatter}")
     if lost:
         text.append("Not measured: " + "; ".join(lost) + ".")
     if spot_note() or not lost:

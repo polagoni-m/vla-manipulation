@@ -247,6 +247,8 @@ laptop GPU, 3.8–5.7 times a tuned 12-process C MuJoCo pool, with success rates
 of C MuJoCo on 73,728 matched episodes.** The speeds are for complete environments: controller,
 domain randomization, observation, reward and per-environment reset included.
 
+A later repeat gave lower rates for the CPU pool: peg-in-hole 637k instead of 876k (-27.3 %), 3-block stack 325k instead of 413k (-21.2 %), drawer 646k instead of 765k (-15.5 %). The higher first values are kept as the reference, which favours the CPU. The cause of the difference was not established. The MuJoCo Warp rates repeated within 2.7 %.
+
 ![64 of 4,096 peg-in-hole environments](results/gpu_scale/media/peg_in_hole_grid.gif)
 
 `src/vlam/scale/` runs the same three tasks behind one interface on three backends: C MuJoCo on
